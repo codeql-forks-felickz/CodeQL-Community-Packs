@@ -1,0 +1,32 @@
+<!DOCTYPE qhelp PUBLIC
+  "-//Semmle//qhelp//EN"
+  "qhelp.dtd">
+<qhelp>
+<overview>
+<p>
+A cross-site request can sign a user out when a logout action does not validate an anti-forgery
+token. This can disrupt the user's session.
+</p>
+<p>
+This query reports ASP.NET Core MVC actions whose names indicate logout or sign-out and that call
+a sign-out method without a recognized anti-forgery check. It recognizes explicit validation
+attributes and validation calls in the action or its called methods. Automatic validation is
+recognized only when the action is restricted to POST, since it does not validate GET requests.
+</p>
+<p>
+The query does not model globally registered or custom filters and may report actions that those
+filters protect. It looks for a manual validation call but does not establish that the call runs
+on every path to sign-out. Custom routing may also affect which request methods reach an action.
+</p>
+</overview>
+<recommendation>
+<p>
+Restrict logout actions to POST and require a valid anti-forgery token, for example by applying
+<code>ValidateAntiForgeryToken</code> or by validating the token explicitly before signing out.
+</p>
+</recommendation>
+<references>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html">OWASP: Cross-Site Request Forgery Prevention Cheat Sheet</a></li>
+<li><a href="https://cwe.mitre.org/data/definitions/352.html">CWE-352: Cross-Site Request Forgery</a></li>
+</references>
+</qhelp>
