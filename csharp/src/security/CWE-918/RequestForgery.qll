@@ -51,16 +51,17 @@ module RequestForgery {
   }
 
   /**
-   * An url argument to a `HttpRequestMessage(method, url)` constructor call
-   * taken as a sink for Server Side Request Forgery(SSRF) Vulnerabilities.
+   * An url argument to a `HttpRequestMessage(method, url)` constructor call, including a
+   * `base(method, url)` constructor initializer of a subclass, taken as a sink for Server
+   * Side Request Forgery(SSRF) Vulnerabilities.
    */
   private class SystemWebHttpRequestMessageSink extends Sink {
     SystemWebHttpRequestMessageSink() {
-      exists(ObjectCreation oc, Constructor c |
-        c = oc.getTarget() and
+      exists(Call call, Constructor c |
+        c = call.getTarget() and
         c.getDeclaringType().hasFullyQualifiedName("System.Net.Http", "HttpRequestMessage") and
         isUrlType(c.getParameter(1).getType()) and
-        this.getExpr() = oc.getArgument(1)
+        this.getExpr() = call.getArgument(1)
       )
     }
   }
@@ -150,13 +151,18 @@ module RequestForgery {
     s.regexpMatch("(?is)(?:[a-z][a-z0-9+.-]*://[^/?#@\\\\]+|[^/?#@\\\\:]+(?::[0-9]+)?)[/?#].*")
   }
 
-  /** Holds if `e` is a constant string, or a local value of one, that fixes the host. */
+  /**
+   * Holds if `e` is a constant string that fixes the host, or an access to a local variable
+   * or field whose every definition assigns such a constant.
+   */
   private predicate isHostFixingPrefixExpr(Expr e) {
     isHostFixingPrefix(e.getValue())
     or
-    exists(StringLiteral lit |
-      DataFlow::localExprFlow(lit, e) and
-      isHostFixingPrefix(lit.getValue())
+    exists(Assignable v | v instanceof LocalVariable or v instanceof Field |
+      e = v.getAnAccess() and
+      forex(AssignableDefinition def | def.getTarget() = v |
+        isHostFixingPrefix(def.getSource().getValue())
+      )
     )
   }
 
@@ -187,15 +193,27 @@ module RequestForgery {
   }
 
   /**
+   * Holds if `e` may be attacker controlled: it is locally tainted by an active threat-model
+   * source, or it is derived from a parameter of the enclosing callable, whose arguments
+   * may themselves be attacker controlled. Values that do not satisfy this predicate, such
+   * as constants, fields or locally constructed values, are trusted by the guards below.
+   */
+  private predicate mayBeUntrusted(Expr e) {
+    isLocallyThreatModelTainted(e)
+    or
+    exists(Parameter p | TaintTracking::localExprTaint(p.getAnAccess(), e))
+  }
+
+  /**
    * A method call which checks the tainted uri against a trusted base with `Uri.IsBaseOf`
    * is assumed to be a guard for Server Side Request Forgery(SSRF) Vulnerabilities.
-   * The base itself must not be tainted, so `target.IsBaseOf(target)` is not a guard.
+   * The base itself must be trusted (see `mayBeUntrusted`), so `target.IsBaseOf(target)` is not a guard.
    */
   private predicate baseUriGuard(Guard g, Expr e, GuardValue v) {
     exists(MethodCall mc | mc = g |
       mc.getTarget().hasFullyQualifiedName("System", "Uri", "IsBaseOf") and
       e = [mc.getArgument(0), mc.getQualifier()] and
-      not isLocallyThreatModelTainted(mc.getQualifier()) and
+      not mayBeUntrusted(mc.getQualifier()) and
       v.asBooleanValue() = true
     )
   }
@@ -215,7 +233,7 @@ module RequestForgery {
   }
 
   /**
-   * A method call which checks that the url is contained in an untainted allowlist, for
+   * A method call which checks that the url is contained in a trusted allowlist, for
    * example `allowed.Contains(url)`, is assumed to be a guard for Server Side Request
    * Forgery(SSRF) Vulnerabilities.
    */
@@ -223,14 +241,14 @@ module RequestForgery {
     exists(MethodCall mc | mc = g |
       mc.getTarget().hasName("Contains") and
       not mc.getQualifier().getType() instanceof StringType and
-      not isLocallyThreatModelTainted(mc.getQualifier()) and
+      not mayBeUntrusted(mc.getQualifier()) and
       e = mc.getArgument(0) and
       v.asBooleanValue() = true
     )
   }
 
   /**
-   * An equality check of the `Host` or `Authority` of the uri against an untainted value,
+   * An equality check of the `Host` or `Authority` of the uri against a trusted value,
    * for example `uri.Host == "example.com"`, is assumed to be a guard for Server Side
    * Request Forgery(SSRF) Vulnerabilities.
    */
@@ -244,7 +262,7 @@ module RequestForgery {
         (
           exists(other.getValue())
           or
-          not isLocallyThreatModelTainted(other)
+          not mayBeUntrusted(other)
         )
       ) and
       e = pa.getQualifier() and

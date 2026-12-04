@@ -185,6 +185,76 @@ namespace RequestForgeryTests
         {
             return await client.GetStringAsync("https://api.example.com/users");
         }
+
+        // BAD: only one of the possible prefixes fixes the host.
+        [HttpGet("mixed-prefix")]
+        public async Task<string> ImportMixedPrefix(string url, bool useDefault)
+        {
+            var prefix = useDefault ? "https://api.example.com/" : url;
+            return await client.GetStringAsync(prefix + "users");
+        }
+
+        // BAD: only one of the possible prefixes fixes the host.
+        [HttpGet("mixed-prefix-check")]
+        public async Task<string> ImportMixedPrefixCheck(string url, string fallback)
+        {
+            var prefix = "https://api.example.com/";
+            if (fallback != null)
+            {
+                prefix = fallback;
+            }
+            if (url.StartsWith(prefix))
+            {
+                return await client.GetStringAsync(url);
+            }
+            return null;
+        }
+
+        // BAD: the helper compares the host against a caller-provided value.
+        [HttpGet("helper-hostcheck")]
+        public async Task<string> ImportViaHelper(string url, string requestedHost)
+        {
+            return await FetchIfHostMatches(url, requestedHost);
+        }
+
+        private async Task<string> FetchIfHostMatches(string url, string host)
+        {
+            var target = new Uri(url);
+            if (target.Host == host)
+            {
+                return await client.GetStringAsync(target);
+            }
+            return null;
+        }
+
+        // BAD: the helper checks the URL against a caller-provided base.
+        [HttpGet("helper-base")]
+        public async Task<string> ImportViaBaseHelper(string url, string baseUrl)
+        {
+            return await FetchIfUnderBase(new Uri(baseUrl), url);
+        }
+
+        private async Task<string> FetchIfUnderBase(Uri trusted, string url)
+        {
+            var target = new Uri(url);
+            if (trusted.IsBaseOf(target))
+            {
+                return await client.GetStringAsync(target);
+            }
+            return null;
+        }
+
+        // BAD: the URL reaches a request message through a subclass constructor.
+        [HttpGet("message-subclass")]
+        public async Task<HttpResponseMessage> ImportMessageSubclass(string url)
+        {
+            return await client.SendAsync(new ImportRequest(url));
+        }
+    }
+
+    public class ImportRequest : HttpRequestMessage
+    {
+        public ImportRequest(string url) : base(HttpMethod.Get, url) { }
     }
 
     [ApiController]
