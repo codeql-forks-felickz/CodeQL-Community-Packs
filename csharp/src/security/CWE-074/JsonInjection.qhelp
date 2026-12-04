@@ -1,0 +1,41 @@
+<!DOCTYPE qhelp PUBLIC "-//Semmle//qhelp//EN" "qhelp.dtd">
+<qhelp>
+  <overview>
+    <p>
+      Building JSON text with unencoded user input can allow an attacker to change
+      the structure of the document. For example, an attacker can add properties
+      or make the JSON invalid.
+    </p>
+    <p>
+      This query finds values inserted into JSON-like text that is subsequently
+      parsed or deserialized with <code>System.Text.Json</code> or
+      <code>Newtonsoft.Json</code>, or sent in a <code>StringContent</code>
+      object with a JSON media type supplied to its constructor.
+    </p>
+    <p>
+      JSON-like text that is only written to a log, response, or file is not
+      reported. Setting the <code>Content-Type</code> header after constructing
+      the <code>StringContent</code> is not recognized.
+    </p>
+  </overview>
+  <recommendation>
+    <p>
+      Construct an object and serialize it with a JSON serializer instead of
+      assembling JSON text by hand. If inserting a value into existing JSON is
+      unavoidable, use an appropriate JSON encoder first.
+    </p>
+  </recommendation>
+  <example>
+    <p>
+      The first example inserts a value directly into JSON text. The second
+      serializes an object so that the value is encoded correctly.
+    </p>
+    <sample src="JsonInjection.cs" />
+  </example>
+  <references>
+    <li><a href="https://owasp.org/www-community/Injection_Theory">OWASP: Injection Theory</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/dotnet/standard/serialization/system-text-json/how-to">Microsoft: Serialize JSON in C#</a></li>
+    <li><a href="https://cwe.mitre.org/data/definitions/74.html">CWE-74: Injection</a></li>
+    <li><a href="https://cwe.mitre.org/data/definitions/116.html">CWE-116: Improper Encoding or Escaping of Output</a></li>
+  </references>
+</qhelp>

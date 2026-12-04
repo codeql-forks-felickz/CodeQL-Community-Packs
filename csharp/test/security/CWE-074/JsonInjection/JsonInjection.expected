@@ -1,0 +1,66 @@
+edges
+| JsonInjection.cs:17:51:17:55 | value : String | JsonInjection.cs:19:37:19:41 | access to parameter value | provenance |  |
+| JsonInjection.cs:22:40:22:44 | value : String | JsonInjection.cs:27:48:27:52 | access to parameter value | provenance |  |
+| JsonInjection.cs:22:40:22:44 | value : String | JsonInjection.cs:28:79:28:83 | access to parameter value | provenance |  |
+| JsonInjection.cs:22:40:22:44 | value : String | JsonInjection.cs:29:85:29:89 | access to parameter value : String | provenance |  |
+| JsonInjection.cs:22:40:22:44 | value : String | JsonInjection.cs:32:37:32:41 | access to parameter value | provenance |  |
+| JsonInjection.cs:22:40:22:44 | value : String | JsonInjection.cs:36:48:36:52 | access to parameter value : String | provenance |  |
+| JsonInjection.cs:22:40:22:44 | value : String | JsonInjection.cs:37:52:37:56 | access to parameter value | provenance |  |
+| JsonInjection.cs:22:40:22:44 | value : String | JsonInjection.cs:38:52:38:56 | access to parameter value | provenance |  |
+| JsonInjection.cs:22:40:22:44 | value : String | JsonInjection.cs:39:52:39:56 | access to parameter value | provenance |  |
+| JsonInjection.cs:22:40:22:44 | value : String | JsonInjection.cs:41:44:41:48 | access to parameter value | provenance |  |
+| JsonInjection.cs:22:40:22:44 | value : String | JsonInjection.cs:42:43:42:47 | access to parameter value | provenance |  |
+| JsonInjection.cs:22:40:22:44 | value : String | JsonInjection.cs:43:43:43:47 | access to parameter value | provenance |  |
+| JsonInjection.cs:22:40:22:44 | value : String | JsonInjection.cs:44:68:44:72 | access to parameter value | provenance |  |
+| JsonInjection.cs:22:40:22:44 | value : String | JsonInjection.cs:45:57:45:61 | access to parameter value | provenance |  |
+| JsonInjection.cs:22:40:22:44 | value : String | JsonInjection.cs:46:82:46:86 | access to parameter value | provenance |  |
+| JsonInjection.cs:22:40:22:44 | value : String | JsonInjection.cs:47:76:47:80 | access to parameter value : String | provenance |  |
+| JsonInjection.cs:24:20:24:25 | access to local variable cookie : String | JsonInjection.cs:26:49:26:54 | access to local variable cookie | provenance |  |
+| JsonInjection.cs:24:29:24:43 | access to property Cookies : IRequestCookieCollection | JsonInjection.cs:24:20:24:25 | access to local variable cookie : String | provenance |  |
+| JsonInjection.cs:29:83:29:91 | { ..., ... } : null [element] : String | JsonInjection.cs:29:70:29:91 | array creation of type Object[] | provenance |  |
+| JsonInjection.cs:29:85:29:89 | access to parameter value : String | JsonInjection.cs:29:83:29:91 | { ..., ... } : null [element] : String | provenance |  |
+| JsonInjection.cs:36:48:36:52 | access to parameter value : String | JsonInjection.cs:17:51:17:55 | value : String | provenance |  |
+| JsonInjection.cs:47:76:47:80 | access to parameter value : String | JsonInjection.cs:47:49:47:81 | call to method Encode | provenance | MaD:50673 |
+nodes
+| JsonInjection.cs:17:51:17:55 | value : String | semmle.label | value : String |
+| JsonInjection.cs:19:37:19:41 | access to parameter value | semmle.label | access to parameter value |
+| JsonInjection.cs:22:40:22:44 | value : String | semmle.label | value : String |
+| JsonInjection.cs:24:20:24:25 | access to local variable cookie : String | semmle.label | access to local variable cookie : String |
+| JsonInjection.cs:24:29:24:43 | access to property Cookies : IRequestCookieCollection | semmle.label | access to property Cookies : IRequestCookieCollection |
+| JsonInjection.cs:26:49:26:54 | access to local variable cookie | semmle.label | access to local variable cookie |
+| JsonInjection.cs:27:48:27:52 | access to parameter value | semmle.label | access to parameter value |
+| JsonInjection.cs:28:79:28:83 | access to parameter value | semmle.label | access to parameter value |
+| JsonInjection.cs:29:70:29:91 | array creation of type Object[] | semmle.label | array creation of type Object[] |
+| JsonInjection.cs:29:83:29:91 | { ..., ... } : null [element] : String | semmle.label | { ..., ... } : null [element] : String |
+| JsonInjection.cs:29:85:29:89 | access to parameter value : String | semmle.label | access to parameter value : String |
+| JsonInjection.cs:32:37:32:41 | access to parameter value | semmle.label | access to parameter value |
+| JsonInjection.cs:36:48:36:52 | access to parameter value : String | semmle.label | access to parameter value : String |
+| JsonInjection.cs:37:52:37:56 | access to parameter value | semmle.label | access to parameter value |
+| JsonInjection.cs:38:52:38:56 | access to parameter value | semmle.label | access to parameter value |
+| JsonInjection.cs:39:52:39:56 | access to parameter value | semmle.label | access to parameter value |
+| JsonInjection.cs:41:44:41:48 | access to parameter value | semmle.label | access to parameter value |
+| JsonInjection.cs:42:43:42:47 | access to parameter value | semmle.label | access to parameter value |
+| JsonInjection.cs:43:43:43:47 | access to parameter value | semmle.label | access to parameter value |
+| JsonInjection.cs:44:68:44:72 | access to parameter value | semmle.label | access to parameter value |
+| JsonInjection.cs:45:57:45:61 | access to parameter value | semmle.label | access to parameter value |
+| JsonInjection.cs:46:82:46:86 | access to parameter value | semmle.label | access to parameter value |
+| JsonInjection.cs:47:49:47:81 | call to method Encode | semmle.label | call to method Encode |
+| JsonInjection.cs:47:76:47:80 | access to parameter value : String | semmle.label | access to parameter value : String |
+subpaths
+#select
+| JsonInjection.cs:19:37:19:41 | access to parameter value | JsonInjection.cs:22:40:22:44 | value : String | JsonInjection.cs:19:37:19:41 | access to parameter value | This JSON text depends on a $@. | JsonInjection.cs:22:40:22:44 | value | user-provided value |
+| JsonInjection.cs:26:49:26:54 | access to local variable cookie | JsonInjection.cs:24:29:24:43 | access to property Cookies : IRequestCookieCollection | JsonInjection.cs:26:49:26:54 | access to local variable cookie | This JSON text depends on a $@. | JsonInjection.cs:24:29:24:43 | access to property Cookies | user-provided value |
+| JsonInjection.cs:27:48:27:52 | access to parameter value | JsonInjection.cs:22:40:22:44 | value : String | JsonInjection.cs:27:48:27:52 | access to parameter value | This JSON text depends on a $@. | JsonInjection.cs:22:40:22:44 | value | user-provided value |
+| JsonInjection.cs:28:79:28:83 | access to parameter value | JsonInjection.cs:22:40:22:44 | value : String | JsonInjection.cs:28:79:28:83 | access to parameter value | This JSON text depends on a $@. | JsonInjection.cs:22:40:22:44 | value | user-provided value |
+| JsonInjection.cs:29:70:29:91 | array creation of type Object[] | JsonInjection.cs:22:40:22:44 | value : String | JsonInjection.cs:29:70:29:91 | array creation of type Object[] | This JSON text depends on a $@. | JsonInjection.cs:22:40:22:44 | value | user-provided value |
+| JsonInjection.cs:32:37:32:41 | access to parameter value | JsonInjection.cs:22:40:22:44 | value : String | JsonInjection.cs:32:37:32:41 | access to parameter value | This JSON text depends on a $@. | JsonInjection.cs:22:40:22:44 | value | user-provided value |
+| JsonInjection.cs:37:52:37:56 | access to parameter value | JsonInjection.cs:22:40:22:44 | value : String | JsonInjection.cs:37:52:37:56 | access to parameter value | This JSON text depends on a $@. | JsonInjection.cs:22:40:22:44 | value | user-provided value |
+| JsonInjection.cs:38:52:38:56 | access to parameter value | JsonInjection.cs:22:40:22:44 | value : String | JsonInjection.cs:38:52:38:56 | access to parameter value | This JSON text depends on a $@. | JsonInjection.cs:22:40:22:44 | value | user-provided value |
+| JsonInjection.cs:39:52:39:56 | access to parameter value | JsonInjection.cs:22:40:22:44 | value : String | JsonInjection.cs:39:52:39:56 | access to parameter value | This JSON text depends on a $@. | JsonInjection.cs:22:40:22:44 | value | user-provided value |
+| JsonInjection.cs:41:44:41:48 | access to parameter value | JsonInjection.cs:22:40:22:44 | value : String | JsonInjection.cs:41:44:41:48 | access to parameter value | This JSON text depends on a $@. | JsonInjection.cs:22:40:22:44 | value | user-provided value |
+| JsonInjection.cs:42:43:42:47 | access to parameter value | JsonInjection.cs:22:40:22:44 | value : String | JsonInjection.cs:42:43:42:47 | access to parameter value | This JSON text depends on a $@. | JsonInjection.cs:22:40:22:44 | value | user-provided value |
+| JsonInjection.cs:43:43:43:47 | access to parameter value | JsonInjection.cs:22:40:22:44 | value : String | JsonInjection.cs:43:43:43:47 | access to parameter value | This JSON text depends on a $@. | JsonInjection.cs:22:40:22:44 | value | user-provided value |
+| JsonInjection.cs:44:68:44:72 | access to parameter value | JsonInjection.cs:22:40:22:44 | value : String | JsonInjection.cs:44:68:44:72 | access to parameter value | This JSON text depends on a $@. | JsonInjection.cs:22:40:22:44 | value | user-provided value |
+| JsonInjection.cs:45:57:45:61 | access to parameter value | JsonInjection.cs:22:40:22:44 | value : String | JsonInjection.cs:45:57:45:61 | access to parameter value | This JSON text depends on a $@. | JsonInjection.cs:22:40:22:44 | value | user-provided value |
+| JsonInjection.cs:46:82:46:86 | access to parameter value | JsonInjection.cs:22:40:22:44 | value : String | JsonInjection.cs:46:82:46:86 | access to parameter value | This JSON text depends on a $@. | JsonInjection.cs:22:40:22:44 | value | user-provided value |
+| JsonInjection.cs:47:49:47:81 | call to method Encode | JsonInjection.cs:22:40:22:44 | value : String | JsonInjection.cs:47:49:47:81 | call to method Encode | This JSON text depends on a $@. | JsonInjection.cs:22:40:22:44 | value | user-provided value |
