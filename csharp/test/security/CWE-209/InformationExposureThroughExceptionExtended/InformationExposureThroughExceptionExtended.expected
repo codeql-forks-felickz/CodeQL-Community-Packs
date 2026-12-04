@@ -1,0 +1,88 @@
+edges
+| ExceptionExposure.cs:18:32:18:44 | access to property Message : String | ExceptionExposure.cs:18:16:18:45 | call to method StatusCode | provenance | Config |
+| ExceptionExposure.cs:23:21:23:53 | object creation of type <>__AnonType1<String> : <>__AnonType1<String> [property detail] : String | ExceptionExposure.cs:23:16:23:54 | call to method Json | provenance | Config |
+| ExceptionExposure.cs:23:21:23:53 | { ..., ... } : <>__AnonType1<String> [property detail] : String | ExceptionExposure.cs:23:21:23:53 | object creation of type <>__AnonType1<String> : <>__AnonType1<String> [property detail] : String | provenance |  |
+| ExceptionExposure.cs:23:36:23:40 | access to parameter error : Exception | ExceptionExposure.cs:23:36:23:51 | call to method ToString : String | provenance | Config |
+| ExceptionExposure.cs:23:36:23:40 | access to parameter error : Exception | ExceptionExposure.cs:23:36:23:51 | call to method ToString : String | provenance | MaD:56414 |
+| ExceptionExposure.cs:23:36:23:51 | call to method ToString : String | ExceptionExposure.cs:23:21:23:53 | { ..., ... } : <>__AnonType1<String> [property detail] : String | provenance |  |
+| ExceptionExposure.cs:28:19:28:69 | object creation of type JObject : JObject | ExceptionExposure.cs:28:16:28:70 | call to method Ok | provenance | Config |
+| ExceptionExposure.cs:28:31:28:68 | object creation of type JProperty : JProperty | ExceptionExposure.cs:28:19:28:69 | object creation of type JObject : JObject | provenance | Config |
+| ExceptionExposure.cs:28:55:28:67 | access to property Message : String | ExceptionExposure.cs:28:31:28:68 | object creation of type JProperty : JProperty | provenance | Config |
+| ExceptionExposure.cs:33:33:33:45 | access to property Message : String | ExceptionExposure.cs:33:16:33:46 | object creation of type ObjectResult | provenance | Config |
+| ExceptionExposure.cs:38:24:38:46 | access to property MachineName : String | ExceptionExposure.cs:38:16:38:47 | call to method Content | provenance | Config |
+| ExceptionExposure.cs:84:34:84:59 | { ..., ... } : ErrorEnvelope [field Detail] : String | ExceptionExposure.cs:84:16:84:59 | object creation of type ErrorEnvelope | provenance |  |
+| ExceptionExposure.cs:84:45:84:57 | access to property Message : String | ExceptionExposure.cs:84:34:84:59 | { ..., ... } : ErrorEnvelope [field Detail] : String | provenance |  |
+| ExceptionExposure.cs:223:19:223:46 | object creation of type JsonArray : JsonArray | ExceptionExposure.cs:223:16:223:47 | call to method Ok | provenance | Config |
+| ExceptionExposure.cs:223:33:223:45 | access to property Message : String | ExceptionExposure.cs:223:33:223:45 | call to operator implicit conversion : JsonNode | provenance | Config |
+| ExceptionExposure.cs:223:33:223:45 | call to operator implicit conversion : JsonNode | ExceptionExposure.cs:223:19:223:46 | object creation of type JsonArray : JsonArray | provenance | Config |
+| ExceptionExposure.cs:228:19:228:64 | object creation of type JsonArray : JsonArray | ExceptionExposure.cs:228:16:228:65 | call to method Ok | provenance | Config |
+| ExceptionExposure.cs:228:33:228:63 | call to method Create<String> : JsonValue | ExceptionExposure.cs:228:19:228:64 | object creation of type JsonArray : JsonArray | provenance | Config |
+| ExceptionExposure.cs:228:50:228:62 | access to property Message : String | ExceptionExposure.cs:228:33:228:63 | call to method Create<String> : JsonValue | provenance | Config |
+| ExceptionExposure.cs:246:43:246:47 | access to parameter error : Exception | ExceptionExposure.cs:246:43:246:58 | call to method ToString | provenance | Config |
+| ExceptionExposure.cs:246:43:246:47 | access to parameter error : Exception | ExceptionExposure.cs:246:43:246:58 | call to method ToString | provenance | MaD:56414 |
+nodes
+| ExceptionExposure.cs:13:16:13:28 | access to property Message | semmle.label | access to property Message |
+| ExceptionExposure.cs:18:16:18:45 | call to method StatusCode | semmle.label | call to method StatusCode |
+| ExceptionExposure.cs:18:32:18:44 | access to property Message : String | semmle.label | access to property Message : String |
+| ExceptionExposure.cs:23:16:23:54 | call to method Json | semmle.label | call to method Json |
+| ExceptionExposure.cs:23:21:23:53 | object creation of type <>__AnonType1<String> : <>__AnonType1<String> [property detail] : String | semmle.label | object creation of type <>__AnonType1<String> : <>__AnonType1<String> [property detail] : String |
+| ExceptionExposure.cs:23:21:23:53 | { ..., ... } : <>__AnonType1<String> [property detail] : String | semmle.label | { ..., ... } : <>__AnonType1<String> [property detail] : String |
+| ExceptionExposure.cs:23:36:23:40 | access to parameter error : Exception | semmle.label | access to parameter error : Exception |
+| ExceptionExposure.cs:23:36:23:51 | call to method ToString : String | semmle.label | call to method ToString : String |
+| ExceptionExposure.cs:28:16:28:70 | call to method Ok | semmle.label | call to method Ok |
+| ExceptionExposure.cs:28:19:28:69 | object creation of type JObject : JObject | semmle.label | object creation of type JObject : JObject |
+| ExceptionExposure.cs:28:31:28:68 | object creation of type JProperty : JProperty | semmle.label | object creation of type JProperty : JProperty |
+| ExceptionExposure.cs:28:55:28:67 | access to property Message : String | semmle.label | access to property Message : String |
+| ExceptionExposure.cs:33:16:33:46 | object creation of type ObjectResult | semmle.label | object creation of type ObjectResult |
+| ExceptionExposure.cs:33:33:33:45 | access to property Message : String | semmle.label | access to property Message : String |
+| ExceptionExposure.cs:38:16:38:47 | call to method Content | semmle.label | call to method Content |
+| ExceptionExposure.cs:38:24:38:46 | access to property MachineName : String | semmle.label | access to property MachineName : String |
+| ExceptionExposure.cs:69:15:69:36 | access to property StackTrace | semmle.label | access to property StackTrace |
+| ExceptionExposure.cs:84:16:84:59 | object creation of type ErrorEnvelope | semmle.label | object creation of type ErrorEnvelope |
+| ExceptionExposure.cs:84:34:84:59 | { ..., ... } : ErrorEnvelope [field Detail] : String | semmle.label | { ..., ... } : ErrorEnvelope [field Detail] : String |
+| ExceptionExposure.cs:84:45:84:57 | access to property Message : String | semmle.label | access to property Message : String |
+| ExceptionExposure.cs:100:24:100:36 | access to property Message | semmle.label | access to property Message |
+| ExceptionExposure.cs:105:29:105:48 | access to property UserName | semmle.label | access to property UserName |
+| ExceptionExposure.cs:110:51:110:73 | access to property MachineName | semmle.label | access to property MachineName |
+| ExceptionExposure.cs:129:33:129:52 | access to property UserName | semmle.label | access to property UserName |
+| ExceptionExposure.cs:141:33:141:52 | access to property UserName | semmle.label | access to property UserName |
+| ExceptionExposure.cs:152:33:152:52 | access to property UserName | semmle.label | access to property UserName |
+| ExceptionExposure.cs:181:41:181:63 | access to property MachineName | semmle.label | access to property MachineName |
+| ExceptionExposure.cs:223:16:223:47 | call to method Ok | semmle.label | call to method Ok |
+| ExceptionExposure.cs:223:19:223:46 | object creation of type JsonArray : JsonArray | semmle.label | object creation of type JsonArray : JsonArray |
+| ExceptionExposure.cs:223:33:223:45 | access to property Message : String | semmle.label | access to property Message : String |
+| ExceptionExposure.cs:223:33:223:45 | call to operator implicit conversion : JsonNode | semmle.label | call to operator implicit conversion : JsonNode |
+| ExceptionExposure.cs:228:16:228:65 | call to method Ok | semmle.label | call to method Ok |
+| ExceptionExposure.cs:228:19:228:64 | object creation of type JsonArray : JsonArray | semmle.label | object creation of type JsonArray : JsonArray |
+| ExceptionExposure.cs:228:33:228:63 | call to method Create<String> : JsonValue | semmle.label | call to method Create<String> : JsonValue |
+| ExceptionExposure.cs:228:50:228:62 | access to property Message : String | semmle.label | access to property Message : String |
+| ExceptionExposure.cs:241:47:241:59 | access to property Message | semmle.label | access to property Message |
+| ExceptionExposure.cs:246:43:246:47 | access to parameter error : Exception | semmle.label | access to parameter error : Exception |
+| ExceptionExposure.cs:246:43:246:58 | call to method ToString | semmle.label | call to method ToString |
+| ExceptionExposure.cs:255:29:255:48 | access to property UserName | semmle.label | access to property UserName |
+| ExceptionExposure.cs:263:29:263:48 | access to property UserName | semmle.label | access to property UserName |
+| SiteOn/SiteOff/Handler.cs:8:29:8:48 | access to property UserName | semmle.label | access to property UserName |
+subpaths
+#select
+| ExceptionExposure.cs:13:16:13:28 | access to property Message | ExceptionExposure.cs:13:16:13:28 | access to property Message | ExceptionExposure.cs:13:16:13:28 | access to property Message | This information exposed to the user depends on $@. | ExceptionExposure.cs:13:16:13:28 | access to property Message | exception information |
+| ExceptionExposure.cs:18:16:18:45 | call to method StatusCode | ExceptionExposure.cs:18:32:18:44 | access to property Message : String | ExceptionExposure.cs:18:16:18:45 | call to method StatusCode | This information exposed to the user depends on $@. | ExceptionExposure.cs:18:32:18:44 | access to property Message | exception information |
+| ExceptionExposure.cs:23:16:23:54 | call to method Json | ExceptionExposure.cs:23:36:23:40 | access to parameter error : Exception | ExceptionExposure.cs:23:16:23:54 | call to method Json | This information exposed to the user depends on $@. | ExceptionExposure.cs:23:36:23:40 | access to parameter error | exception information |
+| ExceptionExposure.cs:28:16:28:70 | call to method Ok | ExceptionExposure.cs:28:55:28:67 | access to property Message : String | ExceptionExposure.cs:28:16:28:70 | call to method Ok | This information exposed to the user depends on $@. | ExceptionExposure.cs:28:55:28:67 | access to property Message | exception information |
+| ExceptionExposure.cs:33:16:33:46 | object creation of type ObjectResult | ExceptionExposure.cs:33:33:33:45 | access to property Message : String | ExceptionExposure.cs:33:16:33:46 | object creation of type ObjectResult | This information exposed to the user depends on $@. | ExceptionExposure.cs:33:33:33:45 | access to property Message | exception information |
+| ExceptionExposure.cs:38:16:38:47 | call to method Content | ExceptionExposure.cs:38:24:38:46 | access to property MachineName : String | ExceptionExposure.cs:38:16:38:47 | call to method Content | This information exposed to the user depends on $@. | ExceptionExposure.cs:38:24:38:46 | access to property MachineName | system information |
+| ExceptionExposure.cs:69:15:69:36 | access to property StackTrace | ExceptionExposure.cs:69:15:69:36 | access to property StackTrace | ExceptionExposure.cs:69:15:69:36 | access to property StackTrace | This information exposed to the user depends on $@. | ExceptionExposure.cs:69:15:69:36 | access to property StackTrace | exception information |
+| ExceptionExposure.cs:84:16:84:59 | object creation of type ErrorEnvelope | ExceptionExposure.cs:84:45:84:57 | access to property Message : String | ExceptionExposure.cs:84:16:84:59 | object creation of type ErrorEnvelope | This information exposed to the user depends on $@. | ExceptionExposure.cs:84:45:84:57 | access to property Message | exception information |
+| ExceptionExposure.cs:100:24:100:36 | access to property Message | ExceptionExposure.cs:100:24:100:36 | access to property Message | ExceptionExposure.cs:100:24:100:36 | access to property Message | This information exposed to the user depends on $@. | ExceptionExposure.cs:100:24:100:36 | access to property Message | exception information |
+| ExceptionExposure.cs:105:29:105:48 | access to property UserName | ExceptionExposure.cs:105:29:105:48 | access to property UserName | ExceptionExposure.cs:105:29:105:48 | access to property UserName | This information exposed to the user depends on $@. | ExceptionExposure.cs:105:29:105:48 | access to property UserName | system information |
+| ExceptionExposure.cs:110:51:110:73 | access to property MachineName | ExceptionExposure.cs:110:51:110:73 | access to property MachineName | ExceptionExposure.cs:110:51:110:73 | access to property MachineName | This information exposed to the user depends on $@. | ExceptionExposure.cs:110:51:110:73 | access to property MachineName | system information |
+| ExceptionExposure.cs:129:33:129:52 | access to property UserName | ExceptionExposure.cs:129:33:129:52 | access to property UserName | ExceptionExposure.cs:129:33:129:52 | access to property UserName | This information exposed to the user depends on $@. | ExceptionExposure.cs:129:33:129:52 | access to property UserName | system information |
+| ExceptionExposure.cs:141:33:141:52 | access to property UserName | ExceptionExposure.cs:141:33:141:52 | access to property UserName | ExceptionExposure.cs:141:33:141:52 | access to property UserName | This information exposed to the user depends on $@. | ExceptionExposure.cs:141:33:141:52 | access to property UserName | system information |
+| ExceptionExposure.cs:152:33:152:52 | access to property UserName | ExceptionExposure.cs:152:33:152:52 | access to property UserName | ExceptionExposure.cs:152:33:152:52 | access to property UserName | This information exposed to the user depends on $@. | ExceptionExposure.cs:152:33:152:52 | access to property UserName | system information |
+| ExceptionExposure.cs:181:41:181:63 | access to property MachineName | ExceptionExposure.cs:181:41:181:63 | access to property MachineName | ExceptionExposure.cs:181:41:181:63 | access to property MachineName | This information exposed to the user depends on $@. | ExceptionExposure.cs:181:41:181:63 | access to property MachineName | system information |
+| ExceptionExposure.cs:223:16:223:47 | call to method Ok | ExceptionExposure.cs:223:33:223:45 | access to property Message : String | ExceptionExposure.cs:223:16:223:47 | call to method Ok | This information exposed to the user depends on $@. | ExceptionExposure.cs:223:33:223:45 | access to property Message | exception information |
+| ExceptionExposure.cs:228:16:228:65 | call to method Ok | ExceptionExposure.cs:228:50:228:62 | access to property Message : String | ExceptionExposure.cs:228:16:228:65 | call to method Ok | This information exposed to the user depends on $@. | ExceptionExposure.cs:228:50:228:62 | access to property Message | exception information |
+| ExceptionExposure.cs:241:47:241:59 | access to property Message | ExceptionExposure.cs:241:47:241:59 | access to property Message | ExceptionExposure.cs:241:47:241:59 | access to property Message | This information exposed to the user depends on $@. | ExceptionExposure.cs:241:47:241:59 | access to property Message | exception information |
+| ExceptionExposure.cs:246:43:246:58 | call to method ToString | ExceptionExposure.cs:246:43:246:47 | access to parameter error : Exception | ExceptionExposure.cs:246:43:246:58 | call to method ToString | This information exposed to the user depends on $@. | ExceptionExposure.cs:246:43:246:47 | access to parameter error | exception information |
+| ExceptionExposure.cs:255:29:255:48 | access to property UserName | ExceptionExposure.cs:255:29:255:48 | access to property UserName | ExceptionExposure.cs:255:29:255:48 | access to property UserName | This information exposed to the user depends on $@. | ExceptionExposure.cs:255:29:255:48 | access to property UserName | system information |
+| ExceptionExposure.cs:263:29:263:48 | access to property UserName | ExceptionExposure.cs:263:29:263:48 | access to property UserName | ExceptionExposure.cs:263:29:263:48 | access to property UserName | This information exposed to the user depends on $@. | ExceptionExposure.cs:263:29:263:48 | access to property UserName | system information |
+| SiteOn/SiteOff/Handler.cs:8:29:8:48 | access to property UserName | SiteOn/SiteOff/Handler.cs:8:29:8:48 | access to property UserName | SiteOn/SiteOff/Handler.cs:8:29:8:48 | access to property UserName | This information exposed to the user depends on $@. | SiteOn/SiteOff/Handler.cs:8:29:8:48 | access to property UserName | system information |
