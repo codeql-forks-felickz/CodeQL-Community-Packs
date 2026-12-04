@@ -2,9 +2,8 @@ import csharp
 
 module RequestForgery {
   import semmle.code.csharp.controlflow.Guards
-  import semmle.code.csharp.frameworks.System
-  import semmle.code.csharp.frameworks.system.Web
   import semmle.code.csharp.frameworks.Format
+  import semmle.code.csharp.security.Sanitizers
   import semmle.code.csharp.security.dataflow.flowsources.FlowSources
 
   /**
@@ -13,7 +12,8 @@ module RequestForgery {
   abstract private class Source extends DataFlow::Node { }
 
   /**
-   * A data flow sink for server side request forgery vulnerabilities.
+   * A data flow sink for server side request forgery vulnerabilities: the destination
+   * of an outgoing request.
    */
   abstract private class Sink extends DataFlow::ExprNode { }
 
@@ -24,215 +24,247 @@ module RequestForgery {
   abstract private class Barrier extends DataFlow::Node { }
 
   /**
-   * A data flow configuration for detecting server side request forgery vulnerabilities.
+   * A taint-tracking configuration for detecting server side request forgery vulnerabilities.
    */
   private module RequestForgeryFlowConfig implements DataFlow::ConfigSig {
     predicate isSource(DataFlow::Node source) { source instanceof Source }
 
     predicate isSink(DataFlow::Node sink) { sink instanceof Sink }
 
-    predicate isAdditionalFlowStep(DataFlow::Node prev, DataFlow::Node succ) {
-      interpolatedStringFlowStep(prev, succ)
-      or
-      stringReplaceStep(prev, succ)
-      or
-      uriCreationStep(prev, succ)
-      or
-      formatConvertStep(prev, succ)
-      or
-      toStringStep(prev, succ)
-      or
-      stringConcatStep(prev, succ)
-      or
-      stringFormatStep(prev, succ)
-      or
-      pathCombineStep(prev, succ)
-    }
-
     predicate isBarrier(DataFlow::Node node) { node instanceof Barrier }
   }
 
   /**
-   * A data flow module for detecting server side request forgery vulnerabilities.
+   * A taint-tracking module for detecting server side request forgery vulnerabilities.
    */
-  module RequestForgeryFlow = DataFlow::Global<RequestForgeryFlowConfig>;
+  module RequestForgeryFlow = TaintTracking::Global<RequestForgeryFlowConfig>;
 
   /**
    * A dataflow source for Server Side Request Forgery(SSRF) Vulnerabilities.
    */
   private class ThreatModelSource extends Source instanceof ActiveThreatModelSource { }
 
+  /** Holds if `t` is `System.String` or `System.Uri`. */
+  private predicate isUrlType(Type t) {
+    t instanceof StringType or
+    t.(Class).hasFullyQualifiedName("System", "Uri")
+  }
+
   /**
-   * An url argument to a `HttpRequestMessage` constructor call
+   * An url argument to a `HttpRequestMessage(method, url)` constructor call
    * taken as a sink for Server Side Request Forgery(SSRF) Vulnerabilities.
    */
   private class SystemWebHttpRequestMessageSink extends Sink {
     SystemWebHttpRequestMessageSink() {
-      exists(Class c | c.hasFullyQualifiedName("System.Net.Http", "HttpRequestMessage") |
-        c.getAConstructor().getACall().getArgument(1) = this.asExpr()
+      exists(ObjectCreation oc, Constructor c |
+        c = oc.getTarget() and
+        c.getDeclaringType().hasFullyQualifiedName("System.Net.Http", "HttpRequestMessage") and
+        isUrlType(c.getParameter(1).getType()) and
+        this.getExpr() = oc.getArgument(1)
       )
     }
   }
 
   /**
-   * An argument to a `WebRequest.Create` call taken as a
-   * sink for Server Side Request Forgery(SSRF) Vulnerabilities. *
+   * An argument to a `WebRequest.Create`, `WebRequest.CreateHttp` or
+   * `WebRequest.CreateDefault` call taken as a sink for Server Side Request Forgery(SSRF)
+   * Vulnerabilities.
    */
   private class SystemNetWebRequestCreateSink extends Sink {
     SystemNetWebRequestCreateSink() {
-      exists(Method m |
+      exists(MethodCall mc, Method m |
+        m = mc.getTarget() and
         m.getDeclaringType().hasFullyQualifiedName("System.Net", "WebRequest") and
-        m.hasName("Create")
-      |
-        m.getACall().getArgument(0) = this.asExpr()
+        m.hasName(["Create", "CreateHttp", "CreateDefault"]) and
+        this.getExpr() = mc.getArgument(0)
       )
     }
   }
 
   /**
-   * An argument to a new HTTP Request call of a `System.Net.Http.HttpClient` object
-   * taken as a sink for Server Side Request Forgery(SSRF) Vulnerabilities.
+   * The url argument to a request method of a `System.Net.Http.HttpClient` object (or a
+   * subclass), for example `GetAsync(url)`, taken as a sink for Server Side Request
+   * Forgery(SSRF) Vulnerabilities.
    */
   private class SystemNetHttpClientSink extends Sink {
     SystemNetHttpClientSink() {
-      exists(Method m |
-        m.getDeclaringType().hasFullyQualifiedName("System.Net.Http", "HttpClient") and
+      exists(MethodCall mc, Method m |
+        m = mc.getTarget() and
+        m.getDeclaringType().getABaseType*().hasFullyQualifiedName("System.Net.Http", "HttpClient") and
         m.hasName([
             "DeleteAsync", "GetAsync", "GetByteArrayAsync", "GetStreamAsync", "GetStringAsync",
             "PatchAsync", "PostAsync", "PutAsync"
-          ])
-      |
-        m.getACall().getArgument(0) = this.asExpr()
+          ]) and
+        isUrlType(m.getParameter(0).getType()) and
+        this.getExpr() = mc.getArgument(0)
       )
     }
   }
 
   /**
-   * An url argument to a method call of a `System.Net.WebClient` object
-   * taken as a sink for Server Side Request Forgery(SSRF) Vulnerabilities.
+   * The address argument to a request method of a `System.Net.WebClient` object (or a
+   * subclass), for example `DownloadString(url)`, `UploadString(url, data)` or
+   * `OpenRead(url)`, taken as a sink for Server Side Request Forgery(SSRF) Vulnerabilities.
+   */
+  private class SystemNetWebClientSink extends Sink {
+    SystemNetWebClientSink() {
+      exists(MethodCall mc, Method m |
+        m = mc.getTarget() and
+        m.getDeclaringType().getABaseType*().hasFullyQualifiedName("System.Net", "WebClient") and
+        m.getName()
+            .regexpMatch("(Download(Data|File|String)|Upload(Data|File|String|Values)|Open(Read|Write))(Async|TaskAsync)?") and
+        m.getParameter(0).hasName(["address", "uri"]) and
+        isUrlType(m.getParameter(0).getType()) and
+        this.getExpr() = mc.getArgument(0)
+      )
+    }
+  }
+
+  /**
+   * A value assigned to `HttpClient.BaseAddress`, `WebClient.BaseAddress` or
+   * `HttpRequestMessage.RequestUri` taken as a sink for Server Side Request Forgery(SSRF)
+   * Vulnerabilities.
    */
   private class SystemNetClientBaseAddressSink extends Sink {
     SystemNetClientBaseAddressSink() {
-      exists(Property p, Type t |
-        p.hasName("BaseAddress") and
-        t = p.getDeclaringType() and
-        (
-          t.hasFullyQualifiedName("System.Net", "WebClient") or
-          t.hasFullyQualifiedName("System.Net.Http", "HttpClient")
-        )
+      exists(Property p |
+        p.hasFullyQualifiedName("System.Net.Http", "HttpClient", "BaseAddress") or
+        p.hasFullyQualifiedName("System.Net", "WebClient", "BaseAddress") or
+        p.hasFullyQualifiedName("System.Net.Http", "HttpRequestMessage", "RequestUri")
       |
-        p.getAnAssignedValue() = this.asExpr()
+        this.getExpr() = p.getAnAssignedValue()
       )
     }
   }
 
   /**
-   * A method call which checks the base of the tainted uri is assumed
-   * to be a guard for Server Side Request Forgery(SSRF) Vulnerabilities.
-   * This guard considers all checks as valid.
+   * Holds if `s` is a constant URL prefix that fixes the host of the request, so that
+   * user input appended to it can only influence the path or query. This is either an
+   * absolute URL prefix that names a host, for example `"https://api.example.com/"` or
+   * `"https://api.example.com?q="`, or a scheme-less prefix that starts with a host,
+   * for example `"www.example.com/"`. A scheme-only prefix such as `"https://"` does not
+   * fix the host.
    */
-  private predicate baseUriGuard(Guard g, Expr e, GuardValue v) {
-    g.(MethodCall).getTarget().hasFullyQualifiedName("System", "Uri", "IsBaseOf") and
-    // we consider any checks against the tainted value to sainitize the taint.
-    // This implies any check such as shown below block the taint flow.
-    // Uri url = new Uri("whitelist.com")
-    // if (url.isBaseOf(`taint1))
-    (e = g.(MethodCall).getArgument(0) or e = g.(MethodCall).getQualifier()) and
-    v.asBooleanValue() = true
+  bindingset[s]
+  private predicate isHostFixingPrefix(string s) {
+    s.regexpMatch("(?is)(?:[a-z][a-z0-9+.-]*://[^/?#@\\\\]+|[^/?#@\\\\:]+(?::[0-9]+)?)[/?#].*")
   }
 
-  private class BaseUriBarrier extends Barrier {
-    BaseUriBarrier() { this = DataFlow::BarrierGuard<baseUriGuard/3>::getABarrierNode() }
+  /** Holds if `e` is a constant string, or a local value of one, that fixes the host. */
+  private predicate isHostFixingPrefixExpr(Expr e) {
+    isHostFixingPrefix(e.getValue())
+    or
+    exists(StringLiteral lit |
+      DataFlow::localExprFlow(lit, e) and
+      isHostFixingPrefix(lit.getValue())
+    )
   }
 
   /**
-   * A method call which checks if the Uri starts with a white-listed string is assumed
-   * to be a guard for Server Side Request Forgery(SSRF) Vulnerabilities.
-   * This guard considers all checks as valid.
+   * A string built from a constant prefix that fixes the host, so user input can only
+   * influence the path or query of the request.
    */
-  private predicate stringStartsWithGuard(Guard g, Expr e, GuardValue v) {
-    g.(MethodCall).getTarget().hasFullyQualifiedName("System", "String", "StartsWith") and
-    // Any check such as the ones shown below
-    // "https://myurl.com/".startsWith(`taint`)
-    // `taint`.startsWith("https://myurl.com/")
-    // are assumed to sainitize the taint
-    (e = g.(MethodCall).getQualifier() or g.(MethodCall).getArgument(0) = e) and
-    v.asBooleanValue() = true
-  }
-
-  private class StringStartsWithBarrier extends Barrier {
-    StringStartsWithBarrier() {
-      this = DataFlow::BarrierGuard<stringStartsWithGuard/3>::getABarrierNode()
+  private class HostFixingConcatenationBarrier extends Barrier {
+    HostFixingConcatenationBarrier() {
+      isHostFixingPrefixExpr(this.asExpr().(AddExpr).getLeftOperand())
+      or
+      isHostFixingPrefix(this.asExpr().(InterpolatedStringExpr).getText(0).getValue())
+      or
+      exists(FormatCall fc |
+        this.asExpr() = fc and
+        isHostFixingPrefix(fc.getFormatExpr().getValue().regexpCapture("^([^{}]*)(?:\\{.*)?$", 1))
+      )
     }
   }
 
-  private predicate stringFormatStep(DataFlow::Node prev, DataFlow::Node succ) {
-    exists(FormatCall c | c.getArgument(0) = prev.asExpr() and c = succ.asExpr())
-  }
-
-  private predicate pathCombineStep(DataFlow::Node prev, DataFlow::Node succ) {
-    exists(MethodCall combineCall |
-      combineCall.getTarget().hasFullyQualifiedName("System.IO", "Path", "Combine") and
-      combineCall.getArgument(0) = prev.asExpr() and
-      combineCall = succ.asExpr()
-    )
-  }
-
-  private predicate uriCreationStep(DataFlow::Node prev, DataFlow::Node succ) {
-    exists(ObjectCreation oc |
-      oc.getTarget().getDeclaringType().hasFullyQualifiedName("System", "Uri") and
-      oc.getArgument(0) = prev.asExpr() and
-      oc = succ.asExpr()
-    )
-  }
-
-  private predicate interpolatedStringFlowStep(DataFlow::Node prev, DataFlow::Node succ) {
-    exists(InterpolatedStringExpr i |
-      // allow `$"http://{`taint`}/blabla/");"` or
-      // allow `$"https://{`taint`}/blabla/");"`
-      i.getText(0).getValue().matches(["http://", "http://"]) and
-      i.getInsert(1) = prev.asExpr() and
-      succ.asExpr() = i
+  /** Holds if `e` is locally tainted by an active threat-model source. */
+  private predicate isLocallyThreatModelTainted(Expr e) {
+    exists(ActiveThreatModelSource source |
+      TaintTracking::localExprTaint(source.asExpr(), e)
       or
-      // allow `$"{`taint`}/blabla/");"`
-      i.getInsert(0) = prev.asExpr() and
-      succ.asExpr() = i
+      TaintTracking::localExprTaint(source.asParameter().getAnAccess(), e)
     )
   }
 
-  private predicate stringReplaceStep(DataFlow::Node prev, DataFlow::Node succ) {
-    exists(MethodCall mc, SystemStringClass s |
-      mc = s.getReplaceMethod().getACall() and
-      mc.getQualifier() = prev.asExpr() and
-      succ.asExpr() = mc
+  /**
+   * A method call which checks the tainted uri against a trusted base with `Uri.IsBaseOf`
+   * is assumed to be a guard for Server Side Request Forgery(SSRF) Vulnerabilities.
+   * The base itself must not be tainted, so `target.IsBaseOf(target)` is not a guard.
+   */
+  private predicate baseUriGuard(Guard g, Expr e, GuardValue v) {
+    exists(MethodCall mc | mc = g |
+      mc.getTarget().hasFullyQualifiedName("System", "Uri", "IsBaseOf") and
+      e = [mc.getArgument(0), mc.getQualifier()] and
+      not isLocallyThreatModelTainted(mc.getQualifier()) and
+      v.asBooleanValue() = true
     )
   }
 
-  private predicate stringConcatStep(DataFlow::Node prev, DataFlow::Node succ) {
-    exists(AddExpr a |
-      a.getLeftOperand() = prev.asExpr()
-      or
-      a.getRightOperand() = prev.asExpr() and
-      a.getLeftOperand().(StringLiteral).getValue() = ["http://", "https://"]
-    |
-      a = succ.asExpr()
+  /**
+   * A method call which checks if the url starts with a constant prefix that fixes the
+   * host is assumed to be a guard for Server Side Request Forgery(SSRF) Vulnerabilities.
+   * A scheme-only check such as `url.StartsWith("https://")` is not a guard.
+   */
+  private predicate stringStartsWithGuard(Guard g, Expr e, GuardValue v) {
+    exists(MethodCall mc | mc = g |
+      mc.getTarget().hasFullyQualifiedName("System", "String", "StartsWith") and
+      isHostFixingPrefixExpr(mc.getArgument(0)) and
+      e = mc.getQualifier() and
+      v.asBooleanValue() = true
     )
   }
 
-  private predicate formatConvertStep(DataFlow::Node prev, DataFlow::Node succ) {
-    exists(Method m |
-      m.hasFullyQualifiedName("System", "Convert",
-        ["FromBase64String", "FromHexString", "FromBase64CharArray"]) and
-      m.getParameter(0) = prev.asParameter() and
-      succ.asExpr() = m.getACall()
+  /**
+   * A method call which checks that the url is contained in an untainted allowlist, for
+   * example `allowed.Contains(url)`, is assumed to be a guard for Server Side Request
+   * Forgery(SSRF) Vulnerabilities.
+   */
+  private predicate allowListGuard(Guard g, Expr e, GuardValue v) {
+    exists(MethodCall mc | mc = g |
+      mc.getTarget().hasName("Contains") and
+      not mc.getQualifier().getType() instanceof StringType and
+      not isLocallyThreatModelTainted(mc.getQualifier()) and
+      e = mc.getArgument(0) and
+      v.asBooleanValue() = true
     )
   }
 
-  private predicate toStringStep(DataFlow::Node prev, DataFlow::Node succ) {
-    exists(MethodCall ma |
-      ma.getTarget().hasName("ToString") and
-      ma.getQualifier() = prev.asExpr() and
-      succ.asExpr() = ma
+  /**
+   * An equality check of the `Host` or `Authority` of the uri against an untainted value,
+   * for example `uri.Host == "example.com"`, is assumed to be a guard for Server Side
+   * Request Forgery(SSRF) Vulnerabilities.
+   */
+  private predicate hostComparisonGuard(Guard g, Expr e, GuardValue v) {
+    exists(EqualityOperation cmp, PropertyAccess pa | cmp = g |
+      pa = cmp.getAnOperand() and
+      pa.getProperty().hasFullyQualifiedName("System", "Uri", ["Host", "Authority"]) and
+      exists(Expr other |
+        other = cmp.getAnOperand() and
+        other != pa and
+        (
+          exists(other.getValue())
+          or
+          not isLocallyThreatModelTainted(other)
+        )
+      ) and
+      e = pa.getQualifier() and
+      if cmp instanceof EQExpr then v.asBooleanValue() = true else v.asBooleanValue() = false
     )
+  }
+
+  private class GuardBarrier extends Barrier {
+    GuardBarrier() {
+      this = DataFlow::BarrierGuard<baseUriGuard/3>::getABarrierNode() or
+      this = DataFlow::BarrierGuard<stringStartsWithGuard/3>::getABarrierNode() or
+      this = DataFlow::BarrierGuard<allowListGuard/3>::getABarrierNode() or
+      this = DataFlow::BarrierGuard<hostComparisonGuard/3>::getABarrierNode()
+    }
+  }
+
+  private class SimpleTypeBarrier extends Barrier {
+    SimpleTypeBarrier() {
+      this instanceof SimpleTypeSanitizedExpr or
+      this instanceof GuidSanitizedExpr
+    }
   }
 }

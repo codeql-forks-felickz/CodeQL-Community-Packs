@@ -3,6 +3,7 @@
  * @description Making a network request with user-controlled data in the URL allows for request forgery attacks.
  * @kind path-problem
  * @problem.severity error
+ * @security-severity 9.1
  * @precision high
  * @id githubsecuritylab/cs/request-forgery
  * @tags security

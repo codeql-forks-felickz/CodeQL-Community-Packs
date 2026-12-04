@@ -1,0 +1,218 @@
+using System;
+using System.Collections.Generic;
+using System.Net;
+using System.Net.Http;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
+
+namespace RequestForgeryTests
+{
+    [Route("api/[controller]")]
+    public class ImportController : Controller
+    {
+        private static readonly HttpClient client = new HttpClient();
+
+        // BAD: a query-string value is used as the request URL.
+        [HttpGet("import")]
+        public async Task<IActionResult> Import()
+        {
+            var url = HttpContext.Request.Query["url"].ToString();
+            HttpResponseMessage response = await client.GetAsync(url);
+            return Ok(await response.Content.ReadAsStringAsync());
+        }
+
+        // BAD: the URL is wrapped in a `Uri` before use.
+        [HttpGet("uri")]
+        public async Task<string> ImportUri(string url)
+        {
+            return await client.GetStringAsync(new Uri(url));
+        }
+
+        // BAD: the URL is used to build a request message.
+        [HttpGet("message")]
+        public async Task<HttpResponseMessage> ImportMessage(string url)
+        {
+            var request = new HttpRequestMessage(HttpMethod.Get, url);
+            return await client.SendAsync(request);
+        }
+
+        // BAD: a scheme-only prefix still lets the caller pick the host.
+        [HttpGet("scheme")]
+        public async Task<string> ImportHost(string host)
+        {
+            return await client.GetStringAsync("http://" + host);
+        }
+
+        // BAD: `WebRequest.Create` with a user-provided URL.
+        [HttpGet("webrequest")]
+        public WebResponse ImportWebRequest(string url)
+        {
+            return WebRequest.Create(url).GetResponse();
+        }
+
+        // BAD: a user-provided base address.
+        [HttpGet("baseaddress")]
+        public void SetBaseAddress(string url)
+        {
+            var c = new HttpClient();
+            c.BaseAddress = new Uri(url);
+        }
+
+        // GOOD: the URL is checked against a trusted base URI before use.
+        [HttpGet("allowlisted")]
+        public async Task<string> ImportAllowListed(string url)
+        {
+            var trusted = new Uri("https://imports.example.com/");
+            var target = new Uri(url);
+            if (trusted.IsBaseOf(target))
+            {
+                return await client.GetStringAsync(target);
+            }
+            return null;
+        }
+
+        // GOOD: the host of the URL is compared against a trusted value before use.
+        [HttpGet("hostcheck")]
+        public async Task<string> ImportHostChecked(string url)
+        {
+            var target = new Uri(url);
+            if (target.Host == "imports.example.com")
+            {
+                return await client.GetStringAsync(target);
+            }
+            return null;
+        }
+
+        private const string TrustedImportHost = "imports.example.com";
+
+        // GOOD: the host of the URL is compared against a trusted constant before use.
+        [HttpGet("hostcheck-constant")]
+        public async Task<string> ImportHostCheckedAgainstConstant(string url)
+        {
+            var target = new Uri(url);
+            if (target.Host == TrustedImportHost)
+            {
+                return await client.GetStringAsync(target);
+            }
+            return null;
+        }
+
+        // BAD: the host is compared against another user-provided value.
+        [HttpGet("hostcheck-user-value")]
+        public async Task<string> ImportHostCheckedAgainstUserValue(string url, string requestedHost)
+        {
+            var target = new Uri(url);
+            if (target.Host == requestedHost)
+            {
+                return await client.GetStringAsync(target);
+            }
+            return null;
+        }
+
+        // GOOD: the URL must start with a trusted scheme and host.
+        [HttpGet("prefixcheck")]
+        public async Task<string> ImportPrefixChecked(string url)
+        {
+            if (url.StartsWith("https://imports.example.com/"))
+            {
+                return await client.GetStringAsync(url);
+            }
+            return null;
+        }
+
+        // BAD: a scheme-only prefix check does not restrict the host.
+        [HttpGet("schemecheck")]
+        public async Task<string> ImportSchemeChecked(string url)
+        {
+            if (url.StartsWith("https://"))
+            {
+                return await client.GetStringAsync(url);
+            }
+            return null;
+        }
+
+        // GOOD: user input only selects a path or query on a fixed host.
+        [HttpGet("fixedhost")]
+        public async Task<string> ImportFixedHost(string id)
+        {
+            var a = await client.GetStringAsync("https://api.example.com/users?id=" + id);
+            var b = await client.GetStringAsync($"https://api.example.com/users/{id}");
+            return a + b;
+        }
+
+        // GOOD: user input only selects a path on a fixed host.
+        [HttpGet("format-path")]
+        public async Task<string> ImportFormattedFixedHost(string id)
+        {
+            return await client.GetStringAsync(string.Format("https://api.example.com/users/{0}", id));
+        }
+
+        // BAD: user input selects the host of a formatted URL.
+        [HttpGet("format-authority")]
+        public async Task<string> ImportFormattedUserHost(string host)
+        {
+            return await client.GetStringAsync(string.Format("https://{0}/v1", host));
+        }
+
+        // BAD: checking a URL against itself does not restrict the host.
+        [HttpGet("self-base")]
+        public async Task<string> ImportSelfBase(string url)
+        {
+            var target = new Uri(url);
+            if (target.IsBaseOf(target))
+            {
+                return await client.GetStringAsync(target);
+            }
+            return null;
+        }
+
+        // BAD: the allowlist contains user input.
+        [HttpGet("tainted-allowlist")]
+        public async Task<string> ImportTaintedAllowList(string url)
+        {
+            var allowedUrls = new List<string>();
+            allowedUrls.Add(url);
+            if (allowedUrls.Contains(url))
+            {
+                return await client.GetStringAsync(url);
+            }
+            return null;
+        }
+
+        // GOOD: constant URL.
+        [HttpGet("constant")]
+        public async Task<string> ImportConstant()
+        {
+            return await client.GetStringAsync("https://api.example.com/users");
+        }
+    }
+
+    [ApiController]
+    [Route("[controller]")]
+    public class WebServiceController : ControllerBase
+    {
+        // BAD: `WebClient.DownloadString` with a user-provided URL.
+        [HttpPost(Name = "CallWebService")]
+        public void CallWebService(string url)
+        {
+            WebClient client = new WebClient();
+            string response = client.DownloadString(url);
+        }
+
+        // BAD: `WebClient.DownloadData` with a user-provided URL.
+        [HttpPost(Name = "CallWebServiceData")]
+        public byte[] CallWebServiceData(string url)
+        {
+            using var client = new WebClient();
+            return client.DownloadData(new Uri(url));
+        }
+
+        // GOOD: user input is only sent as the request body, not the destination.
+        [HttpPost(Name = "Upload")]
+        public string Upload(string body)
+        {
+            using var client = new WebClient();
+            return client.UploadString("https://api.example.com/upload", body);
+        }
+    }
+}
