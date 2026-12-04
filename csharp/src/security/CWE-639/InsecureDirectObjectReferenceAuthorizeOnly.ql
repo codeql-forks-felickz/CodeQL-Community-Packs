@@ -49,6 +49,11 @@ private string splitWords(string s) {
   result = s.regexpReplaceAll("([a-z0-9])([A-Z])", "$1_$2").toLowerCase()
 }
 
+private predicate isAuthenticationOrAuthorizationType(ValueOrRefType t) {
+  splitWords(t.getName().regexpReplaceAll("([A-Z])([A-Z][a-z])", "$1_$2"))
+      .regexpMatch("(.*_)?i?(auth(n|z)?|authenticat(e|ed|es|ing|ion|or)|authori[sz](e|ed|er|es|ing|ation))(_.*)?")
+}
+
 private predicate isStateChanging(ActionMethod m) {
   m.isEdit()
   or
@@ -88,9 +93,9 @@ private class CurrentUserCheck extends Expr {
         .(ValueOrRefType)
         .hasFullyQualifiedName("System.ServiceModel", ["ServiceSecurityContext", "OperationContext"])
     or
-    this.(Call).getTarget().getDeclaringType().getName().regexpMatch("(?i).*auth.*")
+    isAuthenticationOrAuthorizationType(this.(Call).getTarget().getDeclaringType())
     or
-    this.(MemberAccess).getTarget().getDeclaringType().getName().regexpMatch("(?i).*auth.*")
+    isAuthenticationOrAuthorizationType(this.(MemberAccess).getTarget().getDeclaringType())
   }
 }
 
@@ -144,7 +149,14 @@ private predicate isAuthenticationOnlyAttribute(Attribute a) {
 private predicate isRestrictingAuthorizationAttribute(Attribute a) {
   not isAuthenticationOnlyAttribute(a) and
   not isAllowAnonymousAttributeType(a.getType()) and
-  a.getType().getABaseType*().getName().regexpMatch("(?i).*(auth|permission|principal|role).*")
+  exists(ValueOrRefType t |
+    t = a.getType().getABaseType*() and
+    (
+      isAuthenticationOrAuthorizationType(t)
+      or
+      t.getName().regexpMatch("(?i).*(permission|principal|role).*")
+    )
+  )
 }
 
 private predicate isProtectedOnlyByAuthentication(ActionMethod m) {
@@ -159,6 +171,10 @@ where
   isIdParameter(m.getAParameter()) and
   isProtectedOnlyByAuthentication(m) and
   not checksCurrentUser(m) and
-  exists(m.getBody().getAChildStmt())
+  (
+    m.hasExpressionBody()
+    or
+    exists(m.getBody().getAChildStmt())
+  )
 select m,
   "This action only requires an authenticated user and does not check that the current user owns, or is authorized to modify, the resource of the provided ID."

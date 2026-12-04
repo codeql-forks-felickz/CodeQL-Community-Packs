@@ -4,3 +4,8 @@
 | Controllers.cs:54:30:54:39 | RemoveById | This action only requires an authenticated user and does not check that the current user owns, or is authorized to modify, the resource of the provided ID. |
 | Controllers.cs:171:30:171:41 | RemoveRecord | This action only requires an authenticated user and does not check that the current user owns, or is authorized to modify, the resource of the provided ID. |
 | Controllers.cs:205:21:205:32 | DeleteRecord | This action only requires an authenticated user and does not check that the current user owns, or is authorized to modify, the resource of the provided ID. |
+| Controllers.cs:280:21:280:33 | ReplaceAuthor | This action only requires an authenticated user and does not check that the current user owns, or is authorized to modify, the resource of the provided ID. |
+| Controllers.cs:287:21:287:39 | ReplaceAuthorRecord | This action only requires an authenticated user and does not check that the current user owns, or is authorized to modify, the resource of the provided ID. |
+| Controllers.cs:295:21:295:45 | ReplaceWithAuthorMetadata | This action only requires an authenticated user and does not check that the current user owns, or is authorized to modify, the resource of the provided ID. |
+| Controllers.cs:302:21:302:37 | ReplaceExpression | This action only requires an authenticated user and does not check that the current user owns, or is authorized to modify, the resource of the provided ID. |
+| Controllers.cs:348:21:348:32 | UpdateRecord | This action only requires an authenticated user and does not check that the current user owns, or is authorized to modify, the resource of the provided ID. |

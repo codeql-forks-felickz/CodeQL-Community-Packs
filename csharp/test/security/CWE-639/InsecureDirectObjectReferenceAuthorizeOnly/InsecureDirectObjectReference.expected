@@ -1,2 +1,0 @@
-| Controllers.cs:132:30:132:46 | DeleteAnonymously | This method may be missing authorization checks for which users can access the resource of the provided ID. |
-| Controllers.cs:147:30:147:51 | DeleteWithoutAttribute | This method may be missing authorization checks for which users can access the resource of the provided ID. |

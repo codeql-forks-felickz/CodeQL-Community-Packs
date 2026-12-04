@@ -15,6 +15,8 @@
             check. The name and authorization checks are heuristics, so review each result
             in its application context. Any use of the current principal, including logging,
             can cause the query to miss an action that lacks an actual authorization check.
+            Calls or member accesses on types whose names indicate authentication or
+            authorization are also treated as checks, even when they do not enforce access.
         </p>
     </overview>
     <recommendation>

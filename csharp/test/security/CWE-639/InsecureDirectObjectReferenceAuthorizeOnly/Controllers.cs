@@ -128,10 +128,10 @@ namespace QueryFixtures
 
         [Authorize]
         [AllowAnonymous]
-        [HttpDelete]
-        public IActionResult DeleteAnonymously(int id) // GOOD for this query: anonymous access
+        [HttpPut]
+        public IActionResult ReplaceAnonymously(int id) // GOOD for this query: anonymous access
         {
-            store.Remove(store.Find(id));
+            store.Update(store.Find(id));
             return Ok();
         }
 
@@ -143,10 +143,10 @@ namespace QueryFixtures
             return Ok();
         }
 
-        [HttpDelete]
-        public IActionResult DeleteWithoutAttribute(int id) // GOOD for this query: no Authorize attribute
+        [HttpPut]
+        public IActionResult ReplaceWithoutAttribute(int id) // GOOD for this query: no Authorize attribute
         {
-            store.Remove(store.Find(id));
+            store.Update(store.Find(id));
             return Ok();
         }
 
@@ -240,6 +240,131 @@ namespace QueryFixtures
         public void DeleteRecord(int id) // GOOD: the interface is not a service contract
         {
             store.Remove(store.Find(id));
+        }
+    }
+
+    public class AuthorStore
+    {
+        public Record Find(int id) => null;
+        public void Update(Record record) { }
+    }
+
+    public class AuthorRecord
+    {
+        public int Id;
+    }
+
+    public class AuthService
+    {
+        public bool CanModify(int id) => true;
+    }
+
+    public class Authorizer
+    {
+        public bool CanModify(int id) => true;
+    }
+
+    public class AuthorMetadataAttribute : System.Attribute { }
+
+    [Route("books")]
+    public class BookController : Controller
+    {
+        private readonly AuthorStore authors = new AuthorStore();
+        private readonly AuthorRecord author = new AuthorRecord();
+        private readonly RecordStore records = new RecordStore();
+        private readonly AuthService auth = new AuthService();
+        private readonly Authorizer authorizer = new Authorizer();
+
+        [Authorize]
+        [HttpPut]
+        public void ReplaceAuthor(int id) // BAD: AuthorStore is not an authorization service
+        {
+            authors.Update(authors.Find(id));
+        }
+
+        [Authorize]
+        [HttpPut]
+        public void ReplaceAuthorRecord(int id) // BAD: accessing an AuthorRecord is not an authorization check
+        {
+            author.Id = id;
+        }
+
+        [Authorize]
+        [AuthorMetadata]
+        [HttpPut]
+        public void ReplaceWithAuthorMetadata(int id) // BAD: author metadata does not restrict access
+        {
+            records.Update(records.Find(id));
+        }
+
+        [Authorize]
+        [HttpPut]
+        public void ReplaceExpression(int id) => records.Update(records.Find(id)); // BAD: expression body
+
+        [Authorize]
+        [HttpPut]
+        public void ReplaceExpressionWithCheck(int id) => ReplaceChecked(id); // GOOD: the helper checks the principal
+
+        private void ReplaceChecked(int id)
+        {
+            var record = records.Find(id);
+            if (record.Owner == User.Identity.Name)
+                records.Update(record);
+        }
+
+        [Authorize]
+        [HttpPut]
+        public void ReplaceWithAuthService(int id) // GOOD: an authentication-related service is consulted
+        {
+            if (auth.CanModify(id))
+                records.Update(records.Find(id));
+        }
+
+        [Authorize]
+        [HttpPut]
+        public void ReplaceWithAuthorizer(int id) // GOOD: an authorization-related service is consulted
+        {
+            if (authorizer.CanModify(id))
+                records.Update(records.Find(id));
+        }
+
+        [Authorize]
+        [HttpPut]
+        public void ReplaceEmpty(int id) { } // GOOD: empty action
+    }
+
+    [ServiceContract]
+    public interface IExpressionService
+    {
+        [OperationContract]
+        void UpdateRecord(int id);
+    }
+
+    public class ExpressionService : IExpressionService
+    {
+        private readonly RecordStore store = new RecordStore();
+
+        [Authorize]
+        public void UpdateRecord(int id) => store.Update(store.Find(id)); // BAD: expression-bodied WCF operation
+    }
+
+    public class JWTAuthService
+    {
+        public bool CanModify(int id) => true;
+    }
+
+    [Route("api")]
+    public class ApiController : Controller
+    {
+        private readonly JWTAuthService auth = new JWTAuthService();
+        private readonly RecordStore records = new RecordStore();
+
+        [Authorize]
+        [HttpPut]
+        public void ReplaceWithJwtAuth(int id) // GOOD: an acronym-prefixed authentication service is consulted
+        {
+            if (auth.CanModify(id))
+                records.Update(records.Find(id));
         }
     }
 }
