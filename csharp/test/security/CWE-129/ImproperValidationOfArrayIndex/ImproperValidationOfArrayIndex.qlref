@@ -1,0 +1,2 @@
+query: security/CWE-129/ImproperValidationOfArrayIndex.ql
+postprocess: utils/test/InlineExpectationsTestQuery.ql
