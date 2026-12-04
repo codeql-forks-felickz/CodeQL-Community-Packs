@@ -1,0 +1,47 @@
+<!DOCTYPE qhelp PUBLIC "-//Semmle//qhelp//EN" "qhelp.dtd">
+<qhelp>
+  <overview>
+    <p>
+      Writing untrusted data into an HTTP response header without removing carriage return and
+      line feed characters can allow an attacker to inject additional headers or split the
+      response. This can lead to cache poisoning, session fixation, or cross-site scripting.
+    </p>
+    <p>
+      This query tracks data into headers, <code>RedirectLocation</code>, and cookies written
+      through ASP.NET <code>System.Web</code> response APIs. ASP.NET enables header checking by
+      default, but applications that disable it or use older frameworks may be vulnerable.
+      An alert notes if header checking is disabled anywhere in the analyzed configuration or
+      code; verify whether that setting applies to the affected application.
+    </p>
+    <p>
+      Calls to <code>Redirect</code> are not treated as sinks because the built-in
+      <code>HttpResponse.Redirect</code> and <code>HttpResponseWrapper.Redirect</code> methods
+      reject URLs containing newlines.
+    </p>
+  </overview>
+  <recommendation>
+    <p>
+      Avoid placing untrusted data in response headers. If it is necessary, URL-encode the
+      value or remove both carriage returns and line feeds. HTML encoding does not remove
+      these characters. Keep ASP.NET header checking enabled.
+    </p>
+  </recommendation>
+  <example>
+    <p>
+      The first method places a request parameter directly in a response header. The second
+      removes both newline characters before writing the header.
+    </p>
+    <sample src="HttpResponseSplitting.cs" />
+  </example>
+  <references>
+    <li>
+      <a href="https://owasp.org/www-community/attacks/HTTP_Response_Splitting">OWASP: HTTP response splitting</a>
+    </li>
+    <li>
+      <a href="https://learn.microsoft.com/en-us/dotnet/api/system.web.configuration.httpruntimesection.enableheaderchecking">HttpRuntimeSection.EnableHeaderChecking</a>
+    </li>
+    <li>
+      <a href="https://cwe.mitre.org/data/definitions/113.html">CWE-113</a>
+    </li>
+  </references>
+</qhelp>
