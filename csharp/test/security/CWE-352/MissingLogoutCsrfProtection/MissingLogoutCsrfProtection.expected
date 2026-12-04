@@ -1,0 +1,13 @@
+| LogoutController.cs:14:21:14:26 | Logout | This logout action lacks anti-forgery protection against cross-site requests. |
+| LogoutController.cs:17:21:17:31 | SignOutUser | This logout action lacks anti-forgery protection against cross-site requests. |
+| LogoutController.cs:20:21:20:30 | LogoutPost | This logout action lacks anti-forgery protection against cross-site requests. |
+| LogoutController.cs:23:21:23:30 | LogoutAuto | This logout action lacks anti-forgery protection against cross-site requests. |
+| LogoutController.cs:32:21:32:35 | LogoutAutoMixed | This logout action lacks anti-forgery protection against cross-site requests. |
+| LogoutController.cs:37:21:37:34 | LogoutAutoHead | This logout action lacks anti-forgery protection against cross-site requests. |
+| LogoutController.cs:63:21:63:32 | LogoutHelper | This logout action lacks anti-forgery protection against cross-site requests. |
+| LogoutController.cs:65:21:65:37 | LogoutWithManager | This logout action lacks anti-forgery protection against cross-site requests. |
+| LogoutController.cs:67:30:67:45 | LogoutWithResult | This logout action lacks anti-forgery protection against cross-site requests. |
+| LogoutController.cs:69:30:69:47 | LogoutStoredResult | This logout action lacks anti-forgery protection against cross-site requests. |
+| LogoutController.cs:103:21:103:33 | LogoutIgnored | This logout action lacks anti-forgery protection against cross-site requests. |
+| LogoutController.cs:120:21:120:29 | LogoutGet | This logout action lacks anti-forgery protection against cross-site requests. |
+| LogoutController.cs:132:30:132:43 | LogoutOverride | This logout action lacks anti-forgery protection against cross-site requests. |
