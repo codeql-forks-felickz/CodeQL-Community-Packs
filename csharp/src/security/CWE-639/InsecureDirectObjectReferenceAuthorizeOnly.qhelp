@@ -1,0 +1,44 @@
+<!DOCTYPE qhelp PUBLIC
+        "-//Semmle//qhelp//EN"
+        "qhelp.dtd">
+<qhelp>
+    <overview>
+        <p>
+            An action that modifies a resource identified by a caller-supplied ID must check
+            whether the caller is allowed to modify that resource. A plain
+            <code>[Authorize]</code> attribute requires authentication but does not establish
+            ownership or permission to access a particular resource.
+        </p>
+        <p>
+            This query identifies actions that appear to change state, have an ID-named
+            parameter, and require only authentication without an apparent current-user
+            check. The name and authorization checks are heuristics, so review each result
+            in its application context. Any use of the current principal, including logging,
+            can cause the query to miss an action that lacks an actual authorization check.
+        </p>
+    </overview>
+    <recommendation>
+        <p>
+            Before modifying a resource, verify that the caller owns it or use a
+            resource-based authorization policy. A role or policy can also restrict the
+            action when its members are authorized to modify all affected resources.
+        </p>
+    </recommendation>
+    <example>
+        <p>
+            The first action only checks that the caller is authenticated. The second
+            checks a resource-specific policy before deleting the record.
+        </p>
+        <sample src="examples/InsecureDirectObjectReferenceAuthorizeOnly.cs"/>
+    </example>
+    <references>
+        <li>
+            OWASP:
+            <a href="https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html">Insecure Direct Object Reference Prevention Cheat Sheet</a>.
+        </li>
+        <li>
+            Microsoft:
+            <a href="https://learn.microsoft.com/en-us/aspnet/core/security/authorization/resourcebased">Resource-based authorization in ASP.NET Core</a>.
+        </li>
+    </references>
+</qhelp>

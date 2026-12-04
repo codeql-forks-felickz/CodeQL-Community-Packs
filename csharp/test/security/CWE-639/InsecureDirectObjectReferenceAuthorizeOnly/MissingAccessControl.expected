@@ -1,0 +1,1 @@
+| Controllers.cs:147:30:147:51 | DeleteWithoutAttribute | This action is missing an authorization check. |

@@ -1,0 +1,6 @@
+| Controllers.cs:31:30:31:36 | Replace | This action only requires an authenticated user and does not check that the current user owns, or is authorized to modify, the resource of the provided ID. |
+| Controllers.cs:39:30:39:41 | ChangeRecord | This action only requires an authenticated user and does not check that the current user owns, or is authorized to modify, the resource of the provided ID. |
+| Controllers.cs:47:30:47:35 | Delete | This action only requires an authenticated user and does not check that the current user owns, or is authorized to modify, the resource of the provided ID. |
+| Controllers.cs:54:30:54:39 | RemoveById | This action only requires an authenticated user and does not check that the current user owns, or is authorized to modify, the resource of the provided ID. |
+| Controllers.cs:171:30:171:41 | RemoveRecord | This action only requires an authenticated user and does not check that the current user owns, or is authorized to modify, the resource of the provided ID. |
+| Controllers.cs:205:21:205:32 | DeleteRecord | This action only requires an authenticated user and does not check that the current user owns, or is authorized to modify, the resource of the provided ID. |
