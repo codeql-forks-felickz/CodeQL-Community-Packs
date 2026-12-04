@@ -1,0 +1,23 @@
+| Startup.cs:12:13:12:43 | call to method UseDeveloperExceptionPage | 'UseDeveloperExceptionPage' may expose detailed exception information to remote users. |
+| Startup.cs:13:13:13:38 | call to method UseDatabaseErrorPage | 'UseDatabaseErrorPage' may expose detailed exception information to remote users. |
+| Startup.cs:49:17:49:47 | call to method UseDeveloperExceptionPage | 'UseDeveloperExceptionPage' may expose detailed exception information to remote users. |
+| Startup.cs:57:17:57:47 | call to method UseDeveloperExceptionPage | 'UseDeveloperExceptionPage' may expose detailed exception information to remote users. |
+| Startup.cs:59:17:59:42 | call to method UseDatabaseErrorPage | 'UseDatabaseErrorPage' may expose detailed exception information to remote users. |
+| Startup.cs:61:17:61:47 | call to method UseDeveloperExceptionPage | 'UseDeveloperExceptionPage' may expose detailed exception information to remote users. |
+| Startup.cs:63:17:63:47 | call to method UseDeveloperExceptionPage | 'UseDeveloperExceptionPage' may expose detailed exception information to remote users. |
+| Startup.cs:70:13:70:43 | call to method UseDeveloperExceptionPage | 'UseDeveloperExceptionPage' may expose detailed exception information to remote users. |
+| Startup.cs:76:17:76:47 | call to method UseDeveloperExceptionPage | 'UseDeveloperExceptionPage' may expose detailed exception information to remote users. |
+| Startup.cs:108:13:108:43 | call to method UseDeveloperExceptionPage | 'UseDeveloperExceptionPage' may expose detailed exception information to remote users. |
+| Startup.cs:119:13:119:43 | call to method UseDeveloperExceptionPage | 'UseDeveloperExceptionPage' may expose detailed exception information to remote users. |
+| Startup.cs:132:13:132:43 | call to method UseDeveloperExceptionPage | 'UseDeveloperExceptionPage' may expose detailed exception information to remote users. |
+| Startup.cs:147:17:147:47 | call to method UseDeveloperExceptionPage | 'UseDeveloperExceptionPage' may expose detailed exception information to remote users. |
+| Startup.cs:175:17:175:47 | call to method UseDeveloperExceptionPage | 'UseDeveloperExceptionPage' may expose detailed exception information to remote users. |
+| Startup.cs:194:17:194:47 | call to method UseDeveloperExceptionPage | 'UseDeveloperExceptionPage' may expose detailed exception information to remote users. |
+| Startup.cs:213:17:213:47 | call to method UseDeveloperExceptionPage | 'UseDeveloperExceptionPage' may expose detailed exception information to remote users. |
+| Startup.cs:273:17:273:47 | call to method UseDeveloperExceptionPage | 'UseDeveloperExceptionPage' may expose detailed exception information to remote users. |
+| Startup.cs:275:17:275:47 | call to method UseDeveloperExceptionPage | 'UseDeveloperExceptionPage' may expose detailed exception information to remote users. |
+| TracePage.cs:9:13:9:34 | ... = ... | ASP.NET page tracing is enabled at runtime, exposing request headers, cookies, session state and server variables to remote users. |
+| TracePage.cs:10:13:10:56 | ... = ... | ASP.NET page tracing is enabled at runtime, exposing request headers, cookies, session state and server variables to remote users. |
+| TracePage.cs:11:13:11:37 | ... = ... | ASP.NET page tracing is enabled at runtime, exposing request headers, cookies, session state and server variables to remote users. |
+| TracePage.cs:20:17:20:38 | ... = ... | ASP.NET page tracing is enabled at runtime, exposing request headers, cookies, session state and server variables to remote users. |
+| TracePage.cs:34:17:34:38 | ... = ... | ASP.NET page tracing is enabled at runtime, exposing request headers, cookies, session state and server variables to remote users. |
