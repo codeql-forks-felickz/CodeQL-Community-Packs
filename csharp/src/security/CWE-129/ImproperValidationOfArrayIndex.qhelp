@@ -17,6 +17,12 @@ Before using a user-provided value as an array index, check that it is greater t
 to zero and less than the length of the array. For unsigned index types only the upper bound
 needs to be checked.
 </p>
+<p>
+Validate the value that is actually used as the index, rather than a narrowed
+conversion of it. For multidimensional arrays, check each index against
+<code>array.GetLength(dimension)</code>; <code>array.Length</code> counts all
+elements and is not the bound of an individual dimension.
+</p>
 </recommendation>
 
 <example>

@@ -31,12 +31,53 @@ private predicate guardedIndex(Expr index, RelationalOperation guard, Expr opera
   )
 }
 
-/** Holds if the array's length is compared against the indexed array's qualifier. */
-private predicate isArrayLength(Expr length, Expr array) {
+/**
+ * Strips value-preserving integral casts, optionally allowing full-width
+ * signed-to-unsigned casts for upper-bound checks.
+ */
+private Expr stripGuardCasts(Expr expr, boolean allowUnsigned) {
+  not expr instanceof CastExpr and result = expr and allowUnsigned = [true, false]
+  or
+  exists(CastExpr cast, IntegralType sourceType, IntegralType targetType |
+    expr = cast and
+    sourceType = cast.getExpr().getType() and
+    targetType = cast.getTargetType() and
+    allowUnsigned = [true, false] and
+    (
+      sourceType = targetType
+      or
+      targetType.getSize() > sourceType.getSize() and
+      (
+        targetType instanceof SignedIntegralType
+        or
+        sourceType instanceof UnsignedIntegralType
+      )
+      or
+      allowUnsigned = true and
+      sourceType instanceof SignedIntegralType and
+      targetType instanceof UnsignedIntegralType and
+      targetType.getSize() >= sourceType.getSize()
+    ) and
+    result = stripGuardCasts(cast.getExpr(), allowUnsigned)
+  )
+}
+
+/** Holds if `length` measures the indexed dimension of the same array. */
+bindingset[dimension]
+private predicate isArrayLength(Expr length, ArrayAccess array, int dimension) {
   exists(PropertyAccess access |
-    length.stripCasts() = access and
+    stripGuardCasts(length, true) = access and
     access.getTarget() = any(SystemArrayClass c).getLengthProperty() and
-    sameArray(access.getQualifier(), array)
+    array.getQualifier().getType().(ArrayType).getRank() = 1 and
+    sameArray(access.getQualifier(), array.getQualifier())
+  )
+  or
+  exists(MethodCall call |
+    stripGuardCasts(length, true) = call and
+    call.getTarget().getDeclaringType() instanceof SystemArrayClass and
+    call.getTarget().hasName("GetLength") and
+    call.getArgument(0).getIntValue() = dimension and
+    sameArray(call.getQualifier(), array.getQualifier())
   )
 }
 
@@ -63,23 +104,53 @@ private predicate sameArray(Expr array1, Expr array2) {
   )
 }
 
-/** Holds if `index` is known to be bounded from above by a dominating comparison. */
-private predicate upperBoundChecked(ArrayAccess access) {
+/** Holds if `bound` excludes the array length, including `Length - 1`. */
+bindingset[dimension, strict]
+private predicate safeUpperBound(Expr bound, ArrayAccess access, int dimension, boolean strict) {
+  isArrayLength(bound, access, dimension) and strict = true
+  or
+  exists(SubExpr sub, int offset |
+    stripGuardCasts(bound, false) = sub and
+    sub.getType() instanceof SignedIntegralType and
+    isArrayLength(sub.getLeftOperand(), access, dimension) and
+    exists(stripGuardCasts(sub.getLeftOperand(), false)) and
+    offset = sub.getRightOperand().getIntValue() and
+    (
+      offset > 0
+      or
+      offset = 0 and strict = true
+    )
+  )
+}
+
+/** Holds if this specific index is bounded from above by a dominating comparison. */
+bindingset[dimension]
+private predicate upperBoundChecked(ArrayAccess access, Expr index, int dimension) {
   exists(RelationalOperation guard, Expr operand, Expr bound, boolean branch |
-    guardedIndex(access.getAnIndex(), guard, operand, branch)
+    guardedIndex(index, guard, operand, branch) and
+    exists(stripGuardCasts(operand, true))
   |
     (
       branch = true and operand = guard.getLesserOperand() and bound = guard.getGreaterOperand()
       or
       branch = false and operand = guard.getGreaterOperand() and bound = guard.getLesserOperand()
     ) and
-    (
-      not isArrayLength(bound, access.getQualifier())
-      or
-      branch = true and guard.isStrict()
-      or
-      branch = false and not guard.isStrict()
-    )
+    safeUpperBound(bound, access, dimension,
+      any(boolean strict |
+        strict = true and
+        (
+          branch = true and guard.isStrict()
+          or
+          branch = false and not guard.isStrict()
+        )
+        or
+        strict = false and
+        (
+          branch = true and not guard.isStrict()
+          or
+          branch = false and guard.isStrict()
+        )
+      ))
   )
 }
 
@@ -93,16 +164,18 @@ private predicate unsignedCastUpperBound(
   exists(CastExpr indexCast, CastExpr boundCast |
     indexOperand = indexCast and
     indexCast.getTargetType() instanceof UnsignedIntegralType and
+    exists(stripGuardCasts(indexOperand, true)) and
     boundOperand = boundCast and
     boundCast.getTargetType() instanceof UnsignedIntegralType and
+    exists(stripGuardCasts(boundOperand, true)) and
     (
       branch = true and
-      guard instanceof LTExpr and
+      guard.isStrict() and
       indexOperand = guard.getLesserOperand() and
       boundOperand = guard.getGreaterOperand()
       or
       branch = false and
-      guard instanceof GEExpr and
+      not guard.isStrict() and
       indexOperand = guard.getGreaterOperand() and
       boundOperand = guard.getLesserOperand()
     )
@@ -113,31 +186,46 @@ private predicate unsignedCastUpperBound(
  * Holds if `index` cannot be negative, either because it has an unsigned type or
  * because it is bounded from below by a dominating comparison.
  */
-private predicate lowerBoundChecked(ArrayAccess access) {
-  access.getAnIndex().getType() instanceof UnsignedIntegralType
+bindingset[access, index, dimension]
+private predicate lowerBoundChecked(ArrayAccess access, Expr index, int dimension) {
+  index.getType() instanceof UnsignedIntegralType
   or
-  exists(RelationalOperation guard, Expr operand, boolean branch |
-    guardedIndex(access.getAnIndex(), guard, operand, branch)
+  exists(RelationalOperation guard, Expr operand, Expr bound, boolean branch, int value |
+    guardedIndex(index, guard, operand, branch) and
+    exists(stripGuardCasts(operand, false)) and
+    value = bound.getIntValue()
   |
-    branch = true and operand = guard.getGreaterOperand()
-    or
-    branch = false and operand = guard.getLesserOperand()
+    (
+      branch = true and operand = guard.getGreaterOperand() and bound = guard.getLesserOperand()
+      or
+      branch = false and operand = guard.getLesserOperand() and bound = guard.getGreaterOperand()
+    ) and
+    (
+      value >= 0
+      or
+      value = -1 and
+      (
+        branch = true and guard.isStrict()
+        or
+        branch = false and not guard.isStrict()
+      )
+    )
   )
   or
   exists(RelationalOperation guard, Expr indexOperand, Expr boundOperand, boolean branch |
-    guardedIndex(access.getAnIndex(), guard, indexOperand, branch) and
+    guardedIndex(index, guard, indexOperand, branch) and
     unsignedCastUpperBound(guard, indexOperand, boundOperand, branch) and
-    isArrayLength(boundOperand, access.getQualifier())
+    isArrayLength(boundOperand, access, dimension)
   )
 }
 
 /** An array index expression that is not checked against both array bounds. */
 private class UncheckedArrayIndex extends Expr {
   UncheckedArrayIndex() {
-    exists(ArrayAccess aa |
-      this = aa.getAnIndex() and
+    exists(ArrayAccess aa, int dimension |
+      this = aa.getIndex(dimension) and
       this.getType() instanceof IntegralType and
-      not (upperBoundChecked(aa) and lowerBoundChecked(aa))
+      not (upperBoundChecked(aa, this, dimension) and lowerBoundChecked(aa, this, dimension))
     )
   }
 }
