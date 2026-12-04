@@ -1,0 +1,34 @@
+<!DOCTYPE qhelp PUBLIC "-//Semmle//qhelp//EN" "qhelp.dtd">
+<qhelp>
+  <overview>
+    <p>
+      Exception messages, stack traces, and server environment information can reveal
+      implementation details to remote users. This query finds such information in web responses,
+      controller and web service return values, Razor views, and JSON response objects.
+    </p>
+    <p>
+      It also finds environment information in unhandled exceptions from System.Web request
+      handlers when the nearest applicable root-level <code>Web.config</code> setting disables
+      custom errors. The check does not model configuration transforms, location elements,
+      machine-level defaults, or interprocedural exception escape.
+    </p>
+  </overview>
+  <recommendation>
+    <p>
+      Return a generic error message to the client and log exception details on the server.
+      Configure production applications to avoid displaying unhandled exception details.
+    </p>
+  </recommendation>
+  <example>
+    <p>
+      The first action returns an exception message to the client. The second logs the exception
+      and returns a generic response instead.
+    </p>
+    <sample src="InformationExposureThroughExceptionExtended.cs" />
+  </example>
+  <references>
+    <li><a href="https://owasp.org/www-community/Improper_Error_Handling">OWASP: Improper Error Handling</a></li>
+    <li><a href="https://cwe.mitre.org/data/definitions/209.html">CWE-209: Information Exposure Through an Error Message</a></li>
+    <li><a href="https://cwe.mitre.org/data/definitions/497.html">CWE-497: Exposure of Sensitive System Information to an Unauthorized Control Sphere</a></li>
+  </references>
+</qhelp>
