@@ -1,0 +1,99 @@
+edges
+| ../Stubs.cs:10:23:10:25 | this : NameValueCollection | ../Stubs.cs:10:43:10:52 | access to indexer : String | provenance |  |
+| Responses.cs:9:16:9:20 | access to local variable value : String | Responses.cs:10:39:10:43 | access to local variable value | provenance |  |
+| Responses.cs:9:16:9:20 | access to local variable value : String | Responses.cs:11:42:11:46 | access to local variable value | provenance |  |
+| Responses.cs:9:16:9:20 | access to local variable value : String | Responses.cs:12:41:12:45 | access to local variable value | provenance |  |
+| Responses.cs:9:16:9:20 | access to local variable value : String | Responses.cs:13:41:13:45 | access to local variable value | provenance |  |
+| Responses.cs:9:16:9:20 | access to local variable value : String | Responses.cs:14:39:14:43 | access to local variable value | provenance |  |
+| Responses.cs:9:16:9:20 | access to local variable value : String | Responses.cs:17:32:17:36 | access to local variable value | provenance |  |
+| Responses.cs:9:16:9:20 | access to local variable value : String | Responses.cs:18:32:18:36 | access to local variable value | provenance |  |
+| Responses.cs:9:16:9:20 | access to local variable value : String | Responses.cs:19:30:19:34 | access to local variable value | provenance |  |
+| Responses.cs:9:16:9:20 | access to local variable value : String | Responses.cs:20:43:20:47 | access to local variable value | provenance |  |
+| Responses.cs:9:24:9:42 | access to property QueryString : NameValueCollection | Responses.cs:9:16:9:20 | access to local variable value : String | provenance |  |
+| Responses.cs:21:39:21:52 | access to property Params : NameValueCollection | ../Stubs.cs:10:23:10:25 | this : NameValueCollection | provenance |  |
+| Responses.cs:21:39:21:52 | access to property Params : NameValueCollection | Responses.cs:21:39:21:65 | call to method Get | provenance |  |
+| Responses.cs:31:16:31:20 | access to local variable value : String | Responses.cs:32:37:32:58 | ... + ... | provenance |  |
+| Responses.cs:31:16:31:20 | access to local variable value : String | Responses.cs:35:42:35:46 | access to local variable value | provenance |  |
+| Responses.cs:31:16:31:20 | access to local variable value : String | Responses.cs:37:34:37:38 | access to local variable value | provenance |  |
+| Responses.cs:31:16:31:20 | access to local variable value : String | Responses.cs:38:45:38:49 | access to local variable value | provenance |  |
+| Responses.cs:31:24:31:30 | access to parameter request : HttpRequest | Responses.cs:31:16:31:20 | access to local variable value : String | provenance |  |
+| Responses.cs:50:16:50:20 | access to local variable value : String | Responses.cs:61:62:61:66 | access to local variable value : String | provenance |  |
+| Responses.cs:50:16:50:20 | access to local variable value : String | Responses.cs:62:39:62:43 | access to local variable value : String | provenance |  |
+| Responses.cs:50:16:50:20 | access to local variable value : String | Responses.cs:63:39:63:43 | access to local variable value : String | provenance |  |
+| Responses.cs:50:16:50:20 | access to local variable value : String | Responses.cs:64:39:64:43 | access to local variable value : String | provenance |  |
+| Responses.cs:50:16:50:20 | access to local variable value : String | Responses.cs:65:39:65:43 | access to local variable value : String | provenance |  |
+| Responses.cs:50:16:50:20 | access to local variable value : String | Responses.cs:66:39:66:43 | access to local variable value : String | provenance |  |
+| Responses.cs:50:24:50:42 | access to property QueryString : NameValueCollection | Responses.cs:50:16:50:20 | access to local variable value : String | provenance |  |
+| Responses.cs:61:62:61:66 | access to local variable value : String | Responses.cs:61:39:61:67 | call to method HtmlEncode | provenance | MaD:2264 |
+| Responses.cs:62:39:62:43 | access to local variable value : String | Responses.cs:62:39:62:61 | call to method Replace | provenance | MaD:2958 |
+| Responses.cs:63:39:63:43 | access to local variable value : String | Responses.cs:63:39:63:61 | call to method Replace | provenance | MaD:2958 |
+| Responses.cs:64:39:64:43 | access to local variable value : String | Responses.cs:64:39:64:63 | call to method Replace | provenance | MaD:2958 |
+| Responses.cs:65:39:65:43 | access to local variable value : String | Responses.cs:65:39:65:63 | call to method Replace : String | provenance | MaD:2958 |
+| Responses.cs:65:39:65:63 | call to method Replace : String | Responses.cs:65:39:65:83 | call to method Replace | provenance | MaD:2958 |
+| Responses.cs:66:39:66:43 | access to local variable value : String | Responses.cs:66:39:66:61 | call to method Replace : String | provenance | MaD:2958 |
+| Responses.cs:66:39:66:61 | call to method Replace : String | Responses.cs:66:39:66:79 | call to method Replace | provenance | MaD:2958 |
+| Responses.cs:79:39:79:57 | access to property QueryString : NameValueCollection | Responses.cs:79:39:79:66 | access to indexer | provenance |  |
+nodes
+| ../Stubs.cs:10:23:10:25 | this : NameValueCollection | semmle.label | this : NameValueCollection |
+| ../Stubs.cs:10:43:10:52 | access to indexer : String | semmle.label | access to indexer : String |
+| Responses.cs:9:16:9:20 | access to local variable value : String | semmle.label | access to local variable value : String |
+| Responses.cs:9:24:9:42 | access to property QueryString : NameValueCollection | semmle.label | access to property QueryString : NameValueCollection |
+| Responses.cs:10:39:10:43 | access to local variable value | semmle.label | access to local variable value |
+| Responses.cs:11:42:11:46 | access to local variable value | semmle.label | access to local variable value |
+| Responses.cs:12:41:12:45 | access to local variable value | semmle.label | access to local variable value |
+| Responses.cs:13:41:13:45 | access to local variable value | semmle.label | access to local variable value |
+| Responses.cs:14:39:14:43 | access to local variable value | semmle.label | access to local variable value |
+| Responses.cs:17:32:17:36 | access to local variable value | semmle.label | access to local variable value |
+| Responses.cs:18:32:18:36 | access to local variable value | semmle.label | access to local variable value |
+| Responses.cs:19:30:19:34 | access to local variable value | semmle.label | access to local variable value |
+| Responses.cs:20:43:20:47 | access to local variable value | semmle.label | access to local variable value |
+| Responses.cs:21:39:21:52 | access to property Params : NameValueCollection | semmle.label | access to property Params : NameValueCollection |
+| Responses.cs:21:39:21:65 | call to method Get | semmle.label | call to method Get |
+| Responses.cs:31:16:31:20 | access to local variable value : String | semmle.label | access to local variable value : String |
+| Responses.cs:31:24:31:30 | access to parameter request : HttpRequest | semmle.label | access to parameter request : HttpRequest |
+| Responses.cs:32:37:32:58 | ... + ... | semmle.label | ... + ... |
+| Responses.cs:35:42:35:46 | access to local variable value | semmle.label | access to local variable value |
+| Responses.cs:37:34:37:38 | access to local variable value | semmle.label | access to local variable value |
+| Responses.cs:38:45:38:49 | access to local variable value | semmle.label | access to local variable value |
+| Responses.cs:50:16:50:20 | access to local variable value : String | semmle.label | access to local variable value : String |
+| Responses.cs:50:24:50:42 | access to property QueryString : NameValueCollection | semmle.label | access to property QueryString : NameValueCollection |
+| Responses.cs:61:39:61:67 | call to method HtmlEncode | semmle.label | call to method HtmlEncode |
+| Responses.cs:61:62:61:66 | access to local variable value : String | semmle.label | access to local variable value : String |
+| Responses.cs:62:39:62:43 | access to local variable value : String | semmle.label | access to local variable value : String |
+| Responses.cs:62:39:62:61 | call to method Replace | semmle.label | call to method Replace |
+| Responses.cs:63:39:63:43 | access to local variable value : String | semmle.label | access to local variable value : String |
+| Responses.cs:63:39:63:61 | call to method Replace | semmle.label | call to method Replace |
+| Responses.cs:64:39:64:43 | access to local variable value : String | semmle.label | access to local variable value : String |
+| Responses.cs:64:39:64:63 | call to method Replace | semmle.label | call to method Replace |
+| Responses.cs:65:39:65:43 | access to local variable value : String | semmle.label | access to local variable value : String |
+| Responses.cs:65:39:65:63 | call to method Replace : String | semmle.label | call to method Replace : String |
+| Responses.cs:65:39:65:83 | call to method Replace | semmle.label | call to method Replace |
+| Responses.cs:66:39:66:43 | access to local variable value : String | semmle.label | access to local variable value : String |
+| Responses.cs:66:39:66:61 | call to method Replace : String | semmle.label | call to method Replace : String |
+| Responses.cs:66:39:66:79 | call to method Replace | semmle.label | call to method Replace |
+| Responses.cs:79:39:79:57 | access to property QueryString : NameValueCollection | semmle.label | access to property QueryString : NameValueCollection |
+| Responses.cs:79:39:79:66 | access to indexer | semmle.label | access to indexer |
+subpaths
+| Responses.cs:21:39:21:52 | access to property Params : NameValueCollection | ../Stubs.cs:10:23:10:25 | this : NameValueCollection | ../Stubs.cs:10:43:10:52 | access to indexer : String | Responses.cs:21:39:21:65 | call to method Get |
+#select
+| Responses.cs:10:39:10:43 | access to local variable value | Responses.cs:9:24:9:42 | access to property QueryString : NameValueCollection | Responses.cs:10:39:10:43 | access to local variable value | This HTTP response header value depends on a $@. | Responses.cs:9:24:9:42 | access to property QueryString | user-provided value |
+| Responses.cs:11:42:11:46 | access to local variable value | Responses.cs:9:24:9:42 | access to property QueryString : NameValueCollection | Responses.cs:11:42:11:46 | access to local variable value | This HTTP response header value depends on a $@. | Responses.cs:9:24:9:42 | access to property QueryString | user-provided value |
+| Responses.cs:12:41:12:45 | access to local variable value | Responses.cs:9:24:9:42 | access to property QueryString : NameValueCollection | Responses.cs:12:41:12:45 | access to local variable value | This HTTP response header value depends on a $@. | Responses.cs:9:24:9:42 | access to property QueryString | user-provided value |
+| Responses.cs:13:41:13:45 | access to local variable value | Responses.cs:9:24:9:42 | access to property QueryString : NameValueCollection | Responses.cs:13:41:13:45 | access to local variable value | This HTTP response header value depends on a $@. | Responses.cs:9:24:9:42 | access to property QueryString | user-provided value |
+| Responses.cs:14:39:14:43 | access to local variable value | Responses.cs:9:24:9:42 | access to property QueryString : NameValueCollection | Responses.cs:14:39:14:43 | access to local variable value | This HTTP response header value depends on a $@. | Responses.cs:9:24:9:42 | access to property QueryString | user-provided value |
+| Responses.cs:17:32:17:36 | access to local variable value | Responses.cs:9:24:9:42 | access to property QueryString : NameValueCollection | Responses.cs:17:32:17:36 | access to local variable value | This HTTP response header value depends on a $@. | Responses.cs:9:24:9:42 | access to property QueryString | user-provided value |
+| Responses.cs:18:32:18:36 | access to local variable value | Responses.cs:9:24:9:42 | access to property QueryString : NameValueCollection | Responses.cs:18:32:18:36 | access to local variable value | This HTTP response header value depends on a $@. | Responses.cs:9:24:9:42 | access to property QueryString | user-provided value |
+| Responses.cs:19:30:19:34 | access to local variable value | Responses.cs:9:24:9:42 | access to property QueryString : NameValueCollection | Responses.cs:19:30:19:34 | access to local variable value | This HTTP response header value depends on a $@. | Responses.cs:9:24:9:42 | access to property QueryString | user-provided value |
+| Responses.cs:20:43:20:47 | access to local variable value | Responses.cs:9:24:9:42 | access to property QueryString : NameValueCollection | Responses.cs:20:43:20:47 | access to local variable value | This HTTP response header value depends on a $@. | Responses.cs:9:24:9:42 | access to property QueryString | user-provided value |
+| Responses.cs:21:39:21:65 | call to method Get | Responses.cs:21:39:21:52 | access to property Params : NameValueCollection | Responses.cs:21:39:21:65 | call to method Get | This HTTP response header value depends on a $@. | Responses.cs:21:39:21:52 | access to property Params | user-provided value |
+| Responses.cs:32:37:32:58 | ... + ... | Responses.cs:31:24:31:30 | access to parameter request : HttpRequest | Responses.cs:32:37:32:58 | ... + ... | This HTTP response header value depends on a $@. | Responses.cs:31:24:31:30 | access to parameter request | user-provided value |
+| Responses.cs:35:42:35:46 | access to local variable value | Responses.cs:31:24:31:30 | access to parameter request : HttpRequest | Responses.cs:35:42:35:46 | access to local variable value | This HTTP response header value depends on a $@. | Responses.cs:31:24:31:30 | access to parameter request | user-provided value |
+| Responses.cs:37:34:37:38 | access to local variable value | Responses.cs:31:24:31:30 | access to parameter request : HttpRequest | Responses.cs:37:34:37:38 | access to local variable value | This HTTP response header value depends on a $@. | Responses.cs:31:24:31:30 | access to parameter request | user-provided value |
+| Responses.cs:38:45:38:49 | access to local variable value | Responses.cs:31:24:31:30 | access to parameter request : HttpRequest | Responses.cs:38:45:38:49 | access to local variable value | This HTTP response header value depends on a $@. | Responses.cs:31:24:31:30 | access to parameter request | user-provided value |
+| Responses.cs:61:39:61:67 | call to method HtmlEncode | Responses.cs:50:24:50:42 | access to property QueryString : NameValueCollection | Responses.cs:61:39:61:67 | call to method HtmlEncode | This HTTP response header value depends on a $@. | Responses.cs:50:24:50:42 | access to property QueryString | user-provided value |
+| Responses.cs:62:39:62:61 | call to method Replace | Responses.cs:50:24:50:42 | access to property QueryString : NameValueCollection | Responses.cs:62:39:62:61 | call to method Replace | This HTTP response header value depends on a $@. | Responses.cs:50:24:50:42 | access to property QueryString | user-provided value |
+| Responses.cs:63:39:63:61 | call to method Replace | Responses.cs:50:24:50:42 | access to property QueryString : NameValueCollection | Responses.cs:63:39:63:61 | call to method Replace | This HTTP response header value depends on a $@. | Responses.cs:50:24:50:42 | access to property QueryString | user-provided value |
+| Responses.cs:64:39:64:63 | call to method Replace | Responses.cs:50:24:50:42 | access to property QueryString : NameValueCollection | Responses.cs:64:39:64:63 | call to method Replace | This HTTP response header value depends on a $@. | Responses.cs:50:24:50:42 | access to property QueryString | user-provided value |
+| Responses.cs:65:39:65:83 | call to method Replace | Responses.cs:50:24:50:42 | access to property QueryString : NameValueCollection | Responses.cs:65:39:65:83 | call to method Replace | This HTTP response header value depends on a $@. | Responses.cs:50:24:50:42 | access to property QueryString | user-provided value |
+| Responses.cs:66:39:66:79 | call to method Replace | Responses.cs:50:24:50:42 | access to property QueryString : NameValueCollection | Responses.cs:66:39:66:79 | call to method Replace | This HTTP response header value depends on a $@. | Responses.cs:50:24:50:42 | access to property QueryString | user-provided value |
+| Responses.cs:79:39:79:66 | access to indexer | Responses.cs:79:39:79:57 | access to property QueryString : NameValueCollection | Responses.cs:79:39:79:66 | access to indexer | This HTTP response header value depends on a $@. | Responses.cs:79:39:79:57 | access to property QueryString | user-provided value |

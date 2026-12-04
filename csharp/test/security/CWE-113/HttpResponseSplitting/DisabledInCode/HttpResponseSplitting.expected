@@ -1,0 +1,10 @@
+edges
+| Responses.cs:9:16:9:20 | access to local variable value : String | Responses.cs:10:39:10:43 | access to local variable value | provenance |  |
+| Responses.cs:9:24:9:42 | access to property QueryString : NameValueCollection | Responses.cs:9:16:9:20 | access to local variable value : String | provenance |  |
+nodes
+| Responses.cs:9:16:9:20 | access to local variable value : String | semmle.label | access to local variable value : String |
+| Responses.cs:9:24:9:42 | access to property QueryString : NameValueCollection | semmle.label | access to property QueryString : NameValueCollection |
+| Responses.cs:10:39:10:43 | access to local variable value | semmle.label | access to local variable value |
+subpaths
+#select
+| Responses.cs:10:39:10:43 | access to local variable value | Responses.cs:9:24:9:42 | access to property QueryString : NameValueCollection | Responses.cs:10:39:10:43 | access to local variable value | This HTTP response header value depends on a $@. ASP.NET header checking is disabled in analyzed configuration or code; verify whether this affects the application. | Responses.cs:9:24:9:42 | access to property QueryString | user-provided value |
