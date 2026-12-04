@@ -38,11 +38,16 @@ edges
 | RequestForgery.cs:239:26:239:37 | object creation of type Uri : Uri | RequestForgery.cs:239:17:239:22 | access to local variable target : Uri | provenance |  |
 | RequestForgery.cs:239:34:239:36 | access to parameter url : String | RequestForgery.cs:239:26:239:37 | object creation of type Uri : Uri | provenance | MaD:3229 |
 | RequestForgery.cs:249:77:249:79 | url : String | RequestForgery.cs:251:61:251:63 | access to parameter url : String | provenance |  |
-| RequestForgery.cs:251:61:251:63 | access to parameter url : String | RequestForgery.cs:257:37:257:39 | url : String | provenance |  |
-| RequestForgery.cs:257:37:257:39 | url : String | RequestForgery.cs:257:65:257:67 | access to parameter url | provenance |  |
-| RequestForgery.cs:266:43:266:45 | url : String | RequestForgery.cs:269:53:269:55 | access to parameter url | provenance |  |
-| RequestForgery.cs:274:49:274:51 | url : String | RequestForgery.cs:277:48:277:50 | access to parameter url : String | provenance |  |
-| RequestForgery.cs:277:48:277:50 | access to parameter url : String | RequestForgery.cs:277:40:277:51 | object creation of type Uri | provenance | MaD:3229 |
+| RequestForgery.cs:251:61:251:63 | access to parameter url : String | RequestForgery.cs:297:37:297:39 | url : String | provenance |  |
+| RequestForgery.cs:272:63:272:65 | url : String | RequestForgery.cs:277:52:277:54 | access to parameter url | provenance |  |
+| RequestForgery.cs:284:57:284:57 | a : Int32 | RequestForgery.cs:286:48:286:73 | $"..." | provenance |  |
+| RequestForgery.cs:284:64:284:64 | b : Int32 | RequestForgery.cs:286:48:286:73 | $"..." | provenance |  |
+| RequestForgery.cs:284:71:284:71 | c : Int32 | RequestForgery.cs:286:48:286:73 | $"..." | provenance |  |
+| RequestForgery.cs:284:78:284:78 | d : Int32 | RequestForgery.cs:286:48:286:73 | $"..." | provenance |  |
+| RequestForgery.cs:297:37:297:39 | url : String | RequestForgery.cs:297:65:297:67 | access to parameter url | provenance |  |
+| RequestForgery.cs:306:43:306:45 | url : String | RequestForgery.cs:309:53:309:55 | access to parameter url | provenance |  |
+| RequestForgery.cs:314:49:314:51 | url : String | RequestForgery.cs:317:48:317:50 | access to parameter url : String | provenance |  |
+| RequestForgery.cs:317:48:317:50 | access to parameter url : String | RequestForgery.cs:317:40:317:51 | object creation of type Uri | provenance | MaD:3229 |
 nodes
 | RequestForgery.cs:19:17:19:19 | access to local variable url : String | semmle.label | access to local variable url : String |
 | RequestForgery.cs:19:23:19:47 | access to property Query : IQueryCollection | semmle.label | access to property Query : IQueryCollection |
@@ -99,13 +104,20 @@ nodes
 | RequestForgery.cs:242:52:242:57 | access to local variable target | semmle.label | access to local variable target |
 | RequestForgery.cs:249:77:249:79 | url : String | semmle.label | url : String |
 | RequestForgery.cs:251:61:251:63 | access to parameter url : String | semmle.label | access to parameter url : String |
-| RequestForgery.cs:257:37:257:39 | url : String | semmle.label | url : String |
-| RequestForgery.cs:257:65:257:67 | access to parameter url | semmle.label | access to parameter url |
-| RequestForgery.cs:266:43:266:45 | url : String | semmle.label | url : String |
-| RequestForgery.cs:269:53:269:55 | access to parameter url | semmle.label | access to parameter url |
-| RequestForgery.cs:274:49:274:51 | url : String | semmle.label | url : String |
-| RequestForgery.cs:277:40:277:51 | object creation of type Uri | semmle.label | object creation of type Uri |
-| RequestForgery.cs:277:48:277:50 | access to parameter url : String | semmle.label | access to parameter url : String |
+| RequestForgery.cs:272:63:272:65 | url : String | semmle.label | url : String |
+| RequestForgery.cs:277:52:277:54 | access to parameter url | semmle.label | access to parameter url |
+| RequestForgery.cs:284:57:284:57 | a : Int32 | semmle.label | a : Int32 |
+| RequestForgery.cs:284:64:284:64 | b : Int32 | semmle.label | b : Int32 |
+| RequestForgery.cs:284:71:284:71 | c : Int32 | semmle.label | c : Int32 |
+| RequestForgery.cs:284:78:284:78 | d : Int32 | semmle.label | d : Int32 |
+| RequestForgery.cs:286:48:286:73 | $"..." | semmle.label | $"..." |
+| RequestForgery.cs:297:37:297:39 | url : String | semmle.label | url : String |
+| RequestForgery.cs:297:65:297:67 | access to parameter url | semmle.label | access to parameter url |
+| RequestForgery.cs:306:43:306:45 | url : String | semmle.label | url : String |
+| RequestForgery.cs:309:53:309:55 | access to parameter url | semmle.label | access to parameter url |
+| RequestForgery.cs:314:49:314:51 | url : String | semmle.label | url : String |
+| RequestForgery.cs:317:40:317:51 | object creation of type Uri | semmle.label | object creation of type Uri |
+| RequestForgery.cs:317:48:317:50 | access to parameter url : String | semmle.label | access to parameter url : String |
 subpaths
 #select
 | RequestForgery.cs:20:66:20:68 | access to local variable url | RequestForgery.cs:19:23:19:47 | access to property Query : IQueryCollection | RequestForgery.cs:20:66:20:68 | access to local variable url | The URL of this request depends on a $@. | RequestForgery.cs:19:23:19:47 | access to property Query | user-provided value |
@@ -123,6 +135,11 @@ subpaths
 | RequestForgery.cs:208:52:208:54 | access to parameter url | RequestForgery.cs:199:65:199:67 | url : String | RequestForgery.cs:208:52:208:54 | access to parameter url | The URL of this request depends on a $@. | RequestForgery.cs:199:65:199:67 | url | user-provided value |
 | RequestForgery.cs:225:52:225:57 | access to local variable target | RequestForgery.cs:215:58:215:60 | url : String | RequestForgery.cs:225:52:225:57 | access to local variable target | The URL of this request depends on a $@. | RequestForgery.cs:215:58:215:60 | url | user-provided value |
 | RequestForgery.cs:242:52:242:57 | access to local variable target | RequestForgery.cs:232:62:232:64 | url : String | RequestForgery.cs:242:52:242:57 | access to local variable target | The URL of this request depends on a $@. | RequestForgery.cs:232:62:232:64 | url | user-provided value |
-| RequestForgery.cs:257:65:257:67 | access to parameter url | RequestForgery.cs:249:77:249:79 | url : String | RequestForgery.cs:257:65:257:67 | access to parameter url | The URL of this request depends on a $@. | RequestForgery.cs:249:77:249:79 | url | user-provided value |
-| RequestForgery.cs:269:53:269:55 | access to parameter url | RequestForgery.cs:266:43:266:45 | url : String | RequestForgery.cs:269:53:269:55 | access to parameter url | The URL of this request depends on a $@. | RequestForgery.cs:266:43:266:45 | url | user-provided value |
-| RequestForgery.cs:277:40:277:51 | object creation of type Uri | RequestForgery.cs:274:49:274:51 | url : String | RequestForgery.cs:277:40:277:51 | object creation of type Uri | The URL of this request depends on a $@. | RequestForgery.cs:274:49:274:51 | url | user-provided value |
+| RequestForgery.cs:277:52:277:54 | access to parameter url | RequestForgery.cs:272:63:272:65 | url : String | RequestForgery.cs:277:52:277:54 | access to parameter url | The URL of this request depends on a $@. | RequestForgery.cs:272:63:272:65 | url | user-provided value |
+| RequestForgery.cs:286:48:286:73 | $"..." | RequestForgery.cs:284:57:284:57 | a : Int32 | RequestForgery.cs:286:48:286:73 | $"..." | The URL of this request depends on a $@. | RequestForgery.cs:284:57:284:57 | a | user-provided value |
+| RequestForgery.cs:286:48:286:73 | $"..." | RequestForgery.cs:284:64:284:64 | b : Int32 | RequestForgery.cs:286:48:286:73 | $"..." | The URL of this request depends on a $@. | RequestForgery.cs:284:64:284:64 | b | user-provided value |
+| RequestForgery.cs:286:48:286:73 | $"..." | RequestForgery.cs:284:71:284:71 | c : Int32 | RequestForgery.cs:286:48:286:73 | $"..." | The URL of this request depends on a $@. | RequestForgery.cs:284:71:284:71 | c | user-provided value |
+| RequestForgery.cs:286:48:286:73 | $"..." | RequestForgery.cs:284:78:284:78 | d : Int32 | RequestForgery.cs:286:48:286:73 | $"..." | The URL of this request depends on a $@. | RequestForgery.cs:284:78:284:78 | d | user-provided value |
+| RequestForgery.cs:297:65:297:67 | access to parameter url | RequestForgery.cs:249:77:249:79 | url : String | RequestForgery.cs:297:65:297:67 | access to parameter url | The URL of this request depends on a $@. | RequestForgery.cs:249:77:249:79 | url | user-provided value |
+| RequestForgery.cs:309:53:309:55 | access to parameter url | RequestForgery.cs:306:43:306:45 | url : String | RequestForgery.cs:309:53:309:55 | access to parameter url | The URL of this request depends on a $@. | RequestForgery.cs:306:43:306:45 | url | user-provided value |
+| RequestForgery.cs:317:40:317:51 | object creation of type Uri | RequestForgery.cs:314:49:314:51 | url : String | RequestForgery.cs:317:40:317:51 | object creation of type Uri | The URL of this request depends on a $@. | RequestForgery.cs:314:49:314:51 | url | user-provided value |

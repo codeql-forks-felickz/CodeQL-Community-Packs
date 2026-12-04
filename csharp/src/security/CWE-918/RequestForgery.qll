@@ -3,6 +3,7 @@ import csharp
 module RequestForgery {
   import semmle.code.csharp.controlflow.Guards
   import semmle.code.csharp.frameworks.Format
+  import semmle.code.csharp.frameworks.System
   import semmle.code.csharp.security.Sanitizers
   import semmle.code.csharp.security.dataflow.flowsources.FlowSources
 
@@ -233,16 +234,29 @@ module RequestForgery {
   }
 
   /**
-   * A method call which checks that the url is contained in a trusted allowlist, for
-   * example `allowed.Contains(url)`, is assumed to be a guard for Server Side Request
-   * Forgery(SSRF) Vulnerabilities.
+   * A collection membership check of the url against a trusted allowlist, for example
+   * `allowed.Contains(url)` where `allowed` implements `ICollection<T>`, or
+   * `Enumerable.Contains(allowed, url)`, is assumed to be a guard for Server Side Request
+   * Forgery(SSRF) Vulnerabilities. Arbitrary methods that happen to be named `Contains`
+   * are not guards.
    */
   private predicate allowListGuard(Guard g, Expr e, GuardValue v) {
-    exists(MethodCall mc | mc = g |
-      mc.getTarget().hasName("Contains") and
-      not mc.getQualifier().getType() instanceof StringType and
-      not mayBeUntrusted(mc.getQualifier()) and
-      e = mc.getArgument(0) and
+    exists(MethodCall mc, Method m, Expr collection | mc = g and m = mc.getTarget() |
+      (
+        m.hasName("Contains") and
+        m.getDeclaringType()
+            .getABaseType*()
+            .getUnboundDeclaration()
+            .hasFullyQualifiedName("System.Collections.Generic",
+              ["ICollection`1", "ISet`1", "IReadOnlySet`1"]) and
+        collection = mc.getQualifier() and
+        e = mc.getArgument(0)
+        or
+        m.hasFullyQualifiedName("System.Linq", "Enumerable", "Contains") and
+        collection = mc.getArgument(0) and
+        e = mc.getArgument(1)
+      ) and
+      not mayBeUntrusted(collection) and
       v.asBooleanValue() = true
     )
   }
@@ -279,9 +293,23 @@ module RequestForgery {
     }
   }
 
+  /**
+   * A value of a type that cannot encode a host, such as `bool`, an enum, a date or a
+   * `Guid`. Numeric values are not barriers, as they can still select a host, for example
+   * through the octets of an IP address.
+   */
   private class SimpleTypeBarrier extends Barrier {
     SimpleTypeBarrier() {
-      this instanceof SimpleTypeSanitizedExpr or
+      exists(Type t |
+        t = this.(DataFlow::ExprNode).getType() or
+        t = this.(DataFlow::ExprNode).getType().(NullableType).getUnderlyingType()
+      |
+        t instanceof BoolType or
+        t instanceof Enum or
+        t instanceof SystemDateTimeStruct or
+        t instanceof SystemDateTimeOffsetStruct
+      )
+      or
       this instanceof GuidSanitizedExpr
     }
   }

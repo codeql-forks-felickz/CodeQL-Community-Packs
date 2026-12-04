@@ -250,6 +250,46 @@ namespace RequestForgeryTests
         {
             return await client.SendAsync(new ImportRequest(url));
         }
+
+        private static readonly HashSet<string> AllowedUrls = new HashSet<string>
+        {
+            "https://imports.example.com/feed"
+        };
+
+        // GOOD: the URL must be a member of a trusted allowlist.
+        [HttpGet("allowlist")]
+        public async Task<string> ImportAllowListMember(string url)
+        {
+            if (AllowedUrls.Contains(url))
+            {
+                return await client.GetStringAsync(url);
+            }
+            return null;
+        }
+
+        // BAD: a custom `Contains` method is not a collection membership check.
+        [HttpGet("custom-contains")]
+        public async Task<string> ImportCustomContains(string url)
+        {
+            var validator = new SubstringValidator();
+            if (validator.Contains(url))
+            {
+                return await client.GetStringAsync(url);
+            }
+            return null;
+        }
+
+        // BAD: numeric values can still select the host.
+        [HttpGet("numeric-host")]
+        public async Task<string> ImportNumericHost(int a, int b, int c, int d)
+        {
+            return await client.GetStringAsync($"http://{a}.{b}.{c}.{d}/");
+        }
+    }
+
+    public class SubstringValidator
+    {
+        public bool Contains(string url) => url.Contains("example.com");
     }
 
     public class ImportRequest : HttpRequestMessage
