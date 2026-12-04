@@ -1,7 +1,7 @@
 /**
  * @name Insecure direct object reference protected only by authentication
  * @description A state-changing action that selects a resource by a user-supplied ID and is
- *              protected only by a plain `[Authorize]` attribute, without checking that the
+ *              protected only by a default `[Authorize]` attribute, without checking that the
  *              current user owns the resource or has a privileged role, lets any
  *              authenticated user modify or delete other users' resources.
  * @kind problem
@@ -22,24 +22,57 @@ private import semmle.code.csharp.security.auth.MissingFunctionLevelAccessContro
 private predicate isServiceContract(ValueOrRefType t) {
   t.getAnAttribute()
       .getType()
-      .hasFullyQualifiedName("System.ServiceModel", "ServiceContractAttribute")
+      .hasFullyQualifiedName(["CoreWCF", "System.ServiceModel"], "ServiceContractAttribute")
 }
 
 private predicate isOperationContract(Method m) {
   m.getAnAttribute()
       .getType()
-      .hasFullyQualifiedName("System.ServiceModel", "OperationContractAttribute") and
+      .hasFullyQualifiedName(["CoreWCF", "System.ServiceModel"], "OperationContractAttribute") and
   isServiceContract(m.getDeclaringType())
 }
 
-private class WcfServiceOperation extends ActionMethod {
-  WcfServiceOperation() {
+private predicate isCoreWcfService(ValueOrRefType t) {
+  exists(MethodCall call |
+    call.getTarget()
+        .getDeclaringType()
+        .getABaseType*()
+        .hasFullyQualifiedName("CoreWCF.Configuration", "IServiceBuilder") and
+    call.getTarget().getUndecoratedName() = "AddService" and
+    (
+      call.getTarget().(ConstructedMethod).getTypeArgument(0) = t
+      or
+      call.getArgument(0).(TypeofExpr).getTypeAccess().getTarget() = t
+    )
+  )
+}
+
+private predicate isCoreWcfContract(Method contract, ValueOrRefType serviceType) {
+  isOperationContract(contract) and
+  (
+    contract
+        .getAnAttribute()
+        .getType()
+        .hasFullyQualifiedName("CoreWCF", "OperationContractAttribute")
+    or
+    contract
+        .getDeclaringType()
+        .getAnAttribute()
+        .getType()
+        .hasFullyQualifiedName("CoreWCF", "ServiceContractAttribute")
+    or
+    isCoreWcfService(serviceType)
+  )
+}
+
+private class CoreWcfServiceOperation extends ActionMethod {
+  CoreWcfServiceOperation() {
     this.fromSource() and
     exists(this.getBody()) and
     (
-      isOperationContract(this)
+      isCoreWcfContract(this, this.getDeclaringType())
       or
-      isOperationContract(this.getAnUltimateImplementee())
+      isCoreWcfContract(this.getAnUltimateImplementee(), this.getDeclaringType())
     )
   }
 }
@@ -91,7 +124,8 @@ private class CurrentUserCheck extends Expr {
     or
     this.getType()
         .(ValueOrRefType)
-        .hasFullyQualifiedName("System.ServiceModel", ["ServiceSecurityContext", "OperationContext"])
+        .hasFullyQualifiedName(["CoreWCF", "System.ServiceModel"],
+          ["ServiceSecurityContext", "OperationContext"])
     or
     isAuthenticationOrAuthorizationType(this.(Call).getTarget().getDeclaringType())
     or
@@ -117,15 +151,19 @@ private Class getAnUnboundBaseClass(ValueOrRefType t) {
 }
 
 private Attribute getAnApplicableAttribute(ActionMethod m) {
-  result = m.getOverridee*().getAnAttribute() and
+  m instanceof CoreWcfServiceOperation and
   (
-    not m instanceof WcfServiceOperation
+    result = m.getAnAttribute()
     or
-    m.getOverridee*().getDeclaringType() instanceof Class and
-    not m.getOverridee*().getDeclaringType() instanceof Interface
+    result = m.getDeclaringType().getAnAttribute()
   )
   or
-  result = getAnUnboundBaseClass*(m.getDeclaringType()).getAnAttribute()
+  not m instanceof CoreWcfServiceOperation and
+  (
+    result = m.getOverridee*().getAnAttribute()
+    or
+    result = getAnUnboundBaseClass*(m.getDeclaringType()).getAnAttribute()
+  )
 }
 
 private predicate isAuthorizeAttributeType(Class c) {
@@ -140,15 +178,42 @@ private predicate isAllowAnonymousAttributeType(Class c) {
     ], "AllowAnonymousAttribute")
 }
 
-private predicate isAuthenticationOnlyAttribute(Attribute a) {
-  isAuthorizeAttributeType(a.getType()) and
-  not exists(a.getConstructorArgument(_)) and
-  not exists(a.getNamedArgument(["Roles", "Users", "Policy"]))
+private Expr getAnEffectivePolicyArgument(Attribute a) {
+  result = a.getNamedArgument("Policy")
+  or
+  not exists(a.getNamedArgument("Policy")) and
+  (
+    result = a.getNamedArgument("policy")
+    or
+    result = a.getConstructorArgument(0)
+  )
 }
 
-private predicate isRestrictingAuthorizationAttribute(Attribute a) {
+private predicate isEmptyAuthorizationPolicy(Expr e) {
+  e instanceof NullLiteral
+  or
+  e.getValue().regexpMatch("[\\s\\p{Z}\\x{0B}\\x{85}]*")
+}
+
+private predicate isAuthenticationOnlyAttribute(Attribute a) {
+  isAuthorizeAttributeType(a.getType()) and
+  not exists(a.getNamedArgument(["Roles", "Users"])) and
+  not exists(Expr policy |
+    policy = getAnEffectivePolicyArgument(a) and
+    not isEmptyAuthorizationPolicy(policy)
+  )
+}
+
+private predicate isRestrictingAuthorizationAttribute(ActionMethod m, Attribute a) {
   not isAuthenticationOnlyAttribute(a) and
   not isAllowAnonymousAttributeType(a.getType()) and
+  (
+    not m instanceof CoreWcfServiceOperation
+    or
+    not isAuthorizeAttributeType(a.getType())
+    or
+    a.getType().hasFullyQualifiedName("Microsoft.AspNetCore.Authorization", "AuthorizeAttribute")
+  ) and
   exists(ValueOrRefType t |
     t = a.getType().getABaseType*() and
     (
@@ -160,9 +225,21 @@ private predicate isRestrictingAuthorizationAttribute(Attribute a) {
 }
 
 private predicate isProtectedOnlyByAuthentication(ActionMethod m) {
-  isAuthenticationOnlyAttribute(getAnApplicableAttribute(m)) and
-  not isRestrictingAuthorizationAttribute(getAnApplicableAttribute(m)) and
-  not isAllowAnonymousAttributeType(getAnApplicableAttribute(m).getType())
+  exists(Attribute a |
+    a = getAnApplicableAttribute(m) and
+    isAuthenticationOnlyAttribute(a) and
+    (
+      not m instanceof CoreWcfServiceOperation
+      or
+      a.getType().hasFullyQualifiedName("Microsoft.AspNetCore.Authorization", "AuthorizeAttribute")
+    )
+  ) and
+  not isRestrictingAuthorizationAttribute(m, getAnApplicableAttribute(m)) and
+  (
+    m instanceof CoreWcfServiceOperation
+    or
+    not isAllowAnonymousAttributeType(getAnApplicableAttribute(m).getType())
+  )
 }
 
 from ActionMethod m

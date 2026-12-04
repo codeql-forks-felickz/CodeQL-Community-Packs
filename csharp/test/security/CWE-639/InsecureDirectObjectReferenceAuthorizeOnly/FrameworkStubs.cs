@@ -53,6 +53,29 @@ namespace Microsoft.AspNetCore.Mvc
     public abstract class Controller : ControllerBase { }
 }
 
+namespace CoreWCF
+{
+    [AttributeUsage(AttributeTargets.Class | AttributeTargets.Interface)]
+    public class ServiceContractAttribute : Attribute { }
+
+    [AttributeUsage(AttributeTargets.Method)]
+    public class OperationContractAttribute : Attribute { }
+
+    public class OperationContext
+    {
+        public static OperationContext Current { get; }
+    }
+}
+
+namespace CoreWCF.Configuration
+{
+    public interface IServiceBuilder
+    {
+        IServiceBuilder AddService<TService>() where TService : class;
+        IServiceBuilder AddService(Type service);
+    }
+}
+
 namespace System.ServiceModel
 {
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Interface)]
@@ -60,4 +83,10 @@ namespace System.ServiceModel
 
     [AttributeUsage(AttributeTargets.Method)]
     public class OperationContractAttribute : Attribute { }
+}
+
+namespace System.Web.Mvc
+{
+    [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
+    public class AuthorizeAttribute : Attribute { }
 }

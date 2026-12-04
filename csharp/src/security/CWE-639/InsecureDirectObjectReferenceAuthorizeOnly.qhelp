@@ -15,8 +15,12 @@
             check. The name and authorization checks are heuristics, so review each result
             in its application context. Any use of the current principal, including logging,
             can cause the query to miss an action that lacks an actual authorization check.
+            An application's default authorization policy may impose additional requirements.
             Calls or member accesses on types whose names indicate authentication or
             authorization are also treated as checks, even when they do not enforce access.
+            CoreWCF contracts are covered, as are System.ServiceModel contracts on services
+            explicitly registered with CoreWCF. Classic WCF services without such a
+            registration are excluded.
         </p>
     </overview>
     <recommendation>

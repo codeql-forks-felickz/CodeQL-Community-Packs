@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.ServiceModel;
+using CoreWCF;
 
 namespace QueryFixtures
 {
@@ -366,5 +366,155 @@ namespace QueryFixtures
             if (auth.CanModify(id))
                 records.Update(records.Find(id));
         }
+    }
+
+    [Route("policies")]
+    public class PolicyController : Controller
+    {
+        private const string EmptyPolicy = "";
+        private readonly RecordStore records = new RecordStore();
+
+        [Authorize(Policy = "")]
+        [HttpPut]
+        public void ReplaceEmptyPolicy(int id) => records.Update(records.Find(id)); // BAD: default policy
+
+        [Authorize(Policy = " \t ")]
+        [HttpPut]
+        public void ReplaceWhitespacePolicy(int id) => records.Update(records.Find(id)); // BAD: default policy
+
+        [Authorize(Policy = null)]
+        [HttpPut]
+        public void ReplaceNullPolicy(int id) => records.Update(records.Find(id)); // BAD: default policy
+
+        [Authorize("")]
+        [HttpPut]
+        public void ReplaceEmptyConstructorPolicy(int id) => records.Update(records.Find(id)); // BAD: default policy
+
+        [Authorize(null)]
+        [HttpPut]
+        public void ReplaceNullConstructorPolicy(int id) => records.Update(records.Find(id)); // BAD: default policy
+
+        [Authorize(policy: "")]
+        [HttpPut]
+        public void ReplaceNamedEmptyPolicy(int id) => records.Update(records.Find(id)); // BAD: default policy
+
+        [Authorize(EmptyPolicy)]
+        [HttpPut]
+        public void ReplaceConstantEmptyPolicy(int id) => records.Update(records.Find(id)); // BAD: default policy
+
+        [Authorize("RecordOwner", Policy = "")]
+        [HttpPut]
+        public void ReplaceOverriddenPolicy(int id) => records.Update(records.Find(id)); // BAD: property overrides constructor
+
+        [Authorize("", Policy = "RecordOwner")]
+        [HttpPut]
+        public void ReplaceWithPropertyOverride(int id) => records.Update(records.Find(id)); // GOOD: the property restricts access
+
+        [Authorize(policy: "RecordOwner")]
+        [HttpPut]
+        public void ReplaceWithNamedPolicy(int id) => records.Update(records.Find(id)); // GOOD: the constructor restricts access
+    }
+
+    [ServiceContract]
+    public interface ICoreService
+    {
+        [OperationContract]
+        void UpdateIgnoredAnonymous(int id);
+
+        [OperationContract]
+        void UpdateWithMvcAttribute(int id);
+
+        [OperationContract]
+        void UpdateWithContext(int id);
+    }
+
+    public class CoreService : ICoreService
+    {
+        private readonly RecordStore store = new RecordStore();
+
+        [Authorize]
+        [AllowAnonymous]
+        public void UpdateIgnoredAnonymous(int id) => store.Update(store.Find(id)); // BAD: CoreWCF ignores AllowAnonymous
+
+        [System.Web.Mvc.Authorize]
+        public void UpdateWithMvcAttribute(int id) => store.Update(store.Find(id)); // GOOD for this query: MVC authorization is not enforced
+
+        [Authorize]
+        public void UpdateWithContext(int id) // GOOD: the CoreWCF security context is consulted
+        {
+            if (OperationContext.Current != null)
+                store.Update(store.Find(id));
+        }
+    }
+
+    [System.ServiceModel.ServiceContract]
+    public interface ILegacyService
+    {
+        [System.ServiceModel.OperationContract]
+        void UpdateRecord(int id);
+    }
+
+    public class ClassicService : ILegacyService
+    {
+        private readonly RecordStore store = new RecordStore();
+
+        [Authorize]
+        public void UpdateRecord(int id) => store.Update(store.Find(id)); // GOOD for this query: classic WCF does not enforce ASP.NET authorization
+    }
+
+    public class CompatibleService : ILegacyService
+    {
+        private readonly RecordStore store = new RecordStore();
+
+        [Authorize]
+        public void UpdateRecord(int id) => store.Update(store.Find(id)); // BAD: legacy contract hosted by CoreWCF
+    }
+
+    public class CompatibleTypeService : ILegacyService
+    {
+        private readonly RecordStore store = new RecordStore();
+
+        [Authorize]
+        public void UpdateRecord(int id) => store.Update(store.Find(id)); // BAD: legacy contract registered with typeof
+    }
+
+    public static class CoreServiceConfiguration
+    {
+        public static void Configure(CoreWCF.Configuration.IServiceBuilder builder)
+        {
+            builder.AddService<CompatibleService>();
+            builder.AddService(typeof(CompatibleTypeService));
+        }
+    }
+
+    [Route("unicode-policy")]
+    public class UnicodePolicyController : Controller
+    {
+        private readonly RecordStore records = new RecordStore();
+
+        [Authorize(Policy = "\u00a0\u0085")]
+        [HttpPut]
+        public void ReplaceUnicodeWhitespace(int id) => records.Update(records.Find(id)); // BAD: default policy
+    }
+
+    [ServiceContract]
+    public interface IInheritedCoreService
+    {
+        [OperationContract]
+        void UpdateRecord(int id);
+    }
+
+    [Authorize]
+    public abstract class CoreServiceBase
+    {
+        [Authorize]
+        public virtual void UpdateRecord(int id) { }
+    }
+
+    public class InheritedCoreService : CoreServiceBase, IInheritedCoreService
+    {
+        private readonly RecordStore store = new RecordStore();
+
+        public override void UpdateRecord(int id) => store.Update(store.Find(id)); // GOOD for this query: CoreWCF does not inherit these attributes
     }
 }
