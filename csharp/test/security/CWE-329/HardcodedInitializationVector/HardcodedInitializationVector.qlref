@@ -1,0 +1,2 @@
+query: security/CWE-329/HardcodedInitializationVector.ql
+postprocess: TestUtilities/PrettyPrintModels.ql
