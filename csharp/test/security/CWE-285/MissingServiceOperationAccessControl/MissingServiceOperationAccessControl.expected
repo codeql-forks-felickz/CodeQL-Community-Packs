@@ -1,0 +1,7 @@
+| ServiceCases.cs:18:21:18:30 | UpdateItem | This service operation modifies the resource of the provided ID without checking that the caller is authorized to do so. |
+| ServiceCases.cs:21:21:21:30 | RemoveItem | This service operation modifies the resource of the provided ID without checking that the caller is authorized to do so. |
+| ServiceCases.cs:25:21:25:29 | PurgeItem | This service operation modifies the resource of the provided ID without checking that the caller is authorized to do so. |
+| ServiceCases.cs:29:21:29:35 | UpdateAnonymous | This service operation modifies the resource of the provided ID without checking that the caller is authorized to do so. |
+| ServiceCases.cs:108:21:108:32 | RemoveShared | This service operation modifies the resource of the provided ID without checking that the caller is authorized to do so. |
+| ServiceCases.cs:110:21:110:32 | UpdateShared | This service operation modifies the resource of the provided ID without checking that the caller is authorized to do so. |
+| ServiceCases.cs:115:30:115:41 | SaveExplicit | This service operation modifies the resource of the provided ID without checking that the caller is authorized to do so. |

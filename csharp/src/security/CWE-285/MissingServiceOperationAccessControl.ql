@@ -1,0 +1,160 @@
+/**
+ * @name Missing access control on WCF service operation
+ * @description A WCF service operation that modifies a resource selected by a caller-supplied
+ *              ID without checking access may allow unauthorized modification of resources.
+ * @kind problem
+ * @problem.severity warning
+ * @security-severity 8.1
+ * @precision medium
+ * @id githubsecuritylab/cs/missing-service-operation-access-control
+ * @tags security
+ *       external/cwe/cwe-285
+ *       external/cwe/cwe-639
+ *       external/cwe/cwe-862
+ */
+
+import csharp
+import semmle.code.csharp.security.auth.ActionMethods
+import semmle.code.csharp.security.auth.MissingFunctionLevelAccessControlQuery as MissingAccessControl
+
+private predicate isServiceContract(ValueOrRefType t) {
+  t.getAnAttribute()
+      .getType()
+      .hasFullyQualifiedName("System.ServiceModel", "ServiceContractAttribute")
+}
+
+private predicate isOperationContract(Method m) {
+  m.getAnAttribute()
+      .getType()
+      .hasFullyQualifiedName("System.ServiceModel", "OperationContractAttribute") and
+  isServiceContract(m.getDeclaringType())
+}
+
+private class WcfServiceOperation extends ActionMethod {
+  WcfServiceOperation() {
+    this.fromSource() and
+    exists(this.getBody()) and
+    (
+      isOperationContract(this)
+      or
+      isOperationContract(this.getAnUltimateImplementee())
+    )
+  }
+}
+
+bindingset[s]
+private string splitWords(string s) {
+  result = s.regexpReplaceAll("([a-z0-9])([A-Z])", "$1_$2").toLowerCase()
+}
+
+private predicate isStateChanging(ActionMethod m) {
+  m.isEdit()
+  or
+  splitWords(m.getName())
+      .regexpMatch("(.*_)?(update|delete|remove|edit|modify|change|set|save|cancel)(_.*)?")
+  or
+  m.getAnAttribute()
+      .getType()
+      .hasFullyQualifiedName(["Microsoft.AspNetCore.Mvc", "System.Web.Mvc", "System.Web.Http"],
+        ["HttpPutAttribute", "HttpPatchAttribute", "HttpDeleteAttribute"])
+  or
+  m.getOverridee*()
+      .getAnAttribute()
+      .getType()
+      .hasFullyQualifiedName(["Microsoft.AspNetCore.Mvc", "System.Web.Mvc", "System.Web.Http"],
+        ["HttpPutAttribute", "HttpPatchAttribute", "HttpDeleteAttribute"])
+}
+
+private predicate isIdParameter(Parameter p) {
+  p.getName().regexpMatch("(?i)(id|idx)")
+  or
+  p.getName().regexpMatch(".*[a-z0-9](Id|ID|Idx)")
+  or
+  p.getName().regexpMatch("(?i).*_(id|idx)")
+}
+
+private class CurrentUserCheck extends Expr {
+  CurrentUserCheck() {
+    this instanceof MissingAccessControl::AuthExpr
+    or
+    this.getType()
+        .(ValueOrRefType)
+        .getABaseType*()
+        .hasFullyQualifiedName("System.Security.Principal", ["IPrincipal", "IIdentity"])
+    or
+    this.getType()
+        .(ValueOrRefType)
+        .hasFullyQualifiedName("System.ServiceModel", ["ServiceSecurityContext", "OperationContext"])
+    or
+    this.(Call).getTarget().getDeclaringType().getName().regexpMatch("(?i).*auth.*")
+    or
+    this.(MemberAccess).getTarget().getDeclaringType().getName().regexpMatch("(?i).*auth.*")
+  }
+}
+
+private Callable getAnEnclosingCallable(Expr e) {
+  result = e.getEnclosingCallable()
+  or
+  result = getAnEnclosingCallable(e.getEnclosingCallable().(AnonymousFunctionExpr))
+}
+
+private predicate checksCurrentUser(ActionMethod m) {
+  exists(Callable c, CurrentUserCheck check |
+    m.getAnAuthorizingCallable().calls*(c) and
+    c = getAnEnclosingCallable(check)
+  )
+}
+
+private Class getAnUnboundBaseClass(ValueOrRefType t) {
+  result = t.(Class).getBaseClass().getUnboundDeclaration()
+}
+
+// Attributes on a service contract interface do not protect its implementation.
+private Attribute getAnApplicableAttribute(WcfServiceOperation m) {
+  result = m.getOverridee*().getAnAttribute() and
+  m.getOverridee*().getDeclaringType() instanceof Class and
+  not m.getOverridee*().getDeclaringType() instanceof Interface
+  or
+  result = getAnUnboundBaseClass*(m.getDeclaringType()).getAnAttribute()
+}
+
+private predicate isAuthorizeAttributeType(Class c) {
+  c.hasFullyQualifiedName([
+      "Microsoft.AspNetCore.Authorization", "System.Web.Mvc", "System.Web.Http"
+    ], "AuthorizeAttribute")
+}
+
+private predicate isAllowAnonymousAttributeType(Class c) {
+  c.hasFullyQualifiedName([
+      "Microsoft.AspNetCore.Authorization", "System.Web.Mvc", "System.Web.Http"
+    ], "AllowAnonymousAttribute")
+}
+
+private predicate isAuthenticationOnlyAttribute(Attribute a) {
+  isAuthorizeAttributeType(a.getType()) and
+  not exists(a.getConstructorArgument(_)) and
+  not exists(a.getNamedArgument(["Roles", "Users", "Policy"]))
+}
+
+private predicate isRestrictingAuthorizationAttribute(Attribute a) {
+  not isAuthenticationOnlyAttribute(a) and
+  not isAllowAnonymousAttributeType(a.getType()) and
+  a.getType().getABaseType*().getName().regexpMatch("(?i).*(auth|permission|principal|role).*")
+}
+
+from WcfServiceOperation m
+where
+  isStateChanging(m) and
+  isIdParameter(m.getAParameter()) and
+  not checksCurrentUser(m) and
+  not MissingAccessControl::hasAuthViaXml(m) and
+  not exists(Attribute a |
+    a = getAnApplicableAttribute(m) and
+    (
+      isRestrictingAuthorizationAttribute(a) or
+      a.getType().getName().matches("Authorize%")
+    )
+  ) and
+  exists(m.getBody().getAChildStmt())
+select m,
+  "This service operation modifies the resource of the provided ID without checking that the caller is authorized to do so."
