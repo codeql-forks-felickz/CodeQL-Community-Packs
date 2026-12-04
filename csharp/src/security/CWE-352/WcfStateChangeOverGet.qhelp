@@ -1,0 +1,30 @@
+<!DOCTYPE qhelp PUBLIC
+"-//Semmle//qhelp//EN"
+"qhelp.dtd">
+<qhelp>
+<overview>
+  <p>
+    WCF operations exposed with <code>WebGet</code> or
+    <code>WebInvoke(Method = "GET")</code> can be invoked by cross-site GET
+    requests. If a browser automatically sends the user's credentials, an
+    attacker can cause a state-changing operation to run on the user's behalf.
+  </p>
+  <p>
+    This query uses operation names and HTTP method attributes to identify
+    operations that may change state. Review the operation's implementation to
+    confirm whether it has side effects.
+  </p>
+</overview>
+<recommendation>
+  <p>
+    Do not expose state-changing operations over GET. Use a method such as
+    POST and protect the operation against cross-site request forgery, for
+    example by validating an anti-forgery token.
+  </p>
+</recommendation>
+<references>
+  <li>OWASP: <a href="https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html">Cross-Site Request Forgery Prevention Cheat Sheet</a>.</li>
+  <li>Microsoft Learn: <a href="https://learn.microsoft.com/en-us/dotnet/api/system.servicemodel.web.webinvokeattribute">WebInvokeAttribute Class</a>.</li>
+  <li>Common Weakness Enumeration: <a href="https://cwe.mitre.org/data/definitions/352.html">CWE-352</a>.</li>
+</references>
+</qhelp>
