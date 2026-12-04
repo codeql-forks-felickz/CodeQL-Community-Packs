@@ -1,0 +1,28 @@
+<!DOCTYPE qhelp PUBLIC "-//Semmle//qhelp//EN" "qhelp.dtd">
+<qhelp>
+  <overview>
+    <p>
+      ASP.NET Core developer error pages can expose stack traces, source paths, request data, and
+      database details. Enabling them outside controlled development environments can make this
+      information available to remote users. ASP.NET page tracing can similarly expose request
+      headers, cookies, and session state.
+    </p>
+  </overview>
+  <recommendation>
+    <p>
+      Register developer error pages only in a development environment, and use a generic exception
+      handler elsewhere. Do not enable page tracing in production, or restrict it to local requests.
+    </p>
+  </recommendation>
+  <example>
+    <p>
+      The first method enables a developer error page in every environment. The second enables it
+      only in development and uses a generic exception handler otherwise.
+    </p>
+    <sample src="DeveloperDiagnosticsExample.cs"/>
+  </example>
+  <references>
+    <li><a href="https://learn.microsoft.com/en-us/aspnet/core/fundamentals/error-handling">Handle errors in ASP.NET Core</a>.</li>
+    <li><a href="https://learn.microsoft.com/en-us/dotnet/api/system.web.tracecontext.isenabled">TraceContext.IsEnabled Property</a>.</li>
+  </references>
+</qhelp>
