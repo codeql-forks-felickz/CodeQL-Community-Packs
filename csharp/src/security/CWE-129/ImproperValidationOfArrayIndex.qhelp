@@ -21,7 +21,8 @@ needs to be checked.
 Validate the value that is actually used as the index, rather than a narrowed
 conversion of it. For multidimensional arrays, check each index against
 <code>array.GetLength(dimension)</code>; <code>array.Length</code> counts all
-elements and is not the bound of an individual dimension.
+elements and is not the bound of an individual dimension. Ensure that the array
+reference does not change between validating its length and accessing its elements.
 </p>
 </recommendation>
 

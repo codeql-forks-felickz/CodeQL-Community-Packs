@@ -14,6 +14,7 @@
 
 import csharp
 import semmle.code.csharp.controlflow.Guards
+import semmle.code.csharp.dataflow.SSA
 import semmle.code.csharp.frameworks.System
 import semmle.code.csharp.security.dataflow.flowsources.FlowSources
 import ImproperArrayIndex::PathGraph
@@ -25,7 +26,7 @@ import ImproperArrayIndex::PathGraph
  */
 private predicate guardedIndex(Expr index, RelationalOperation guard, Expr operand, boolean branch) {
   exists(GuardValue v |
-    guard.(Guard).controlsNode(index.getControlFlowNode(), operand.stripCasts(), v) and
+    guard.(Guard).controlsNode(index.stripImplicit().getControlFlowNode(), operand.stripCasts(), v) and
     v.asBooleanValue() = branch and
     operand = guard.getAnOperand()
   )
@@ -86,22 +87,21 @@ private predicate sameArray(Expr array1, Expr array2) {
   or
   array1 instanceof ThisAccess and array2 instanceof ThisAccess
   or
-  exists(LocalScopeVariableAccess access1, LocalScopeVariableAccess access2 |
-    array1.stripCasts() = access1 and
-    array2.stripCasts() = access2 and
-    access1.getTarget() = access2.getTarget()
-  )
-  or
-  exists(MemberAccess access1, MemberAccess access2 |
-    array1.stripCasts() = access1 and
-    array2.stripCasts() = access2 and
-    access1.getTarget() = access2.getTarget() and
+  exists(SsaDefinition definition |
+    array1.stripCasts() = definition.getARead() and
+    array2.stripCasts() = definition.getARead() and
     (
-      sameArray(access1.getQualifier(), access2.getQualifier())
+      definition.getSourceVariable().getAssignable() instanceof LocalScopeVariable
       or
-      access1.hasImplicitThisQualifier() and access2.hasImplicitThisQualifier()
+      definition.getSourceVariable().getAssignable() instanceof Field
     )
   )
+}
+
+private CastExpr getACast(Expr expr) {
+  result = expr
+  or
+  result = getACast(expr.(CastExpr).getExpr())
 }
 
 /** Holds if `bound` excludes the array length, including `Length - 1`. */
@@ -165,6 +165,12 @@ private predicate unsignedCastUpperBound(
     indexOperand = indexCast and
     indexCast.getTargetType() instanceof UnsignedIntegralType and
     exists(stripGuardCasts(indexOperand, true)) and
+    // Every unsigned conversion must send negatives above any Int32 array length.
+    forall(CastExpr cast |
+      cast = getACast(indexOperand) and cast.getTargetType() instanceof UnsignedIntegralType
+    |
+      cast.getTargetType().(IntegralType).getSize() >= any(IntType intType).getSize()
+    ) and
     boundOperand = boundCast and
     boundCast.getTargetType() instanceof UnsignedIntegralType and
     exists(stripGuardCasts(boundOperand, true)) and

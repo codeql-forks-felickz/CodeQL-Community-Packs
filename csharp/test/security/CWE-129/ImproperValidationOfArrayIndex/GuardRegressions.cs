@@ -141,4 +141,70 @@ public class ArrayIndexGuardRegressions
         if (data >= 0 && data < array.GetLength(1))
             array[0, data] = 42;
     }
+
+    public void ReassignedArray(HttpRequest req)
+    {
+        int data = int.Parse(req.QueryString["id"]); // $ Source
+        int[] array = new int[5];
+        if (data >= 0 && data < array.Length)
+        {
+            array = new int[1];
+            array[data] = 42; // $ Alert
+        }
+    }
+
+    public void ConditionallyReassignedArray(HttpRequest req, bool replace)
+    {
+        int data = int.Parse(req.QueryString["id"]); // $ Source
+        int[] array = new int[5];
+        if (data >= 0 && data < array.Length)
+        {
+            if (replace)
+                array = new int[1];
+            array[data] = 42; // $ Alert
+        }
+    }
+
+    private int[] values = new int[5];
+
+    public void ReassignedField(HttpRequest req)
+    {
+        int data = int.Parse(req.QueryString["id"]); // $ Source
+        if (data >= 0 && data < this.values.Length)
+        {
+            this.values = new int[1];
+            this.values[data] = 42; // $ Alert
+        }
+    }
+
+    public void StableField(HttpRequest req)
+    {
+        int data = int.Parse(req.QueryString["id"]);
+        if (data >= 0 && data < this.values.Length)
+            this.values[data] = 42;
+    }
+
+    public void SmallUnsignedConversion(HttpRequest req)
+    {
+        short data = (short)int.Parse(req.QueryString["id"]); // $ Source
+        int[] array = new int[70000];
+        if ((ushort)data < (uint)array.Length)
+            array[data] = 42; // $ Alert
+    }
+
+    public void NestedSmallUnsignedConversion(HttpRequest req)
+    {
+        short data = (short)int.Parse(req.QueryString["id"]); // $ Source
+        int[] array = new int[70000];
+        if ((uint)(ushort)data < (uint)array.Length)
+            array[data] = 42; // $ Alert
+    }
+
+    public void FullWidthUnsignedConversionOfShort(HttpRequest req)
+    {
+        short data = (short)int.Parse(req.QueryString["id"]);
+        int[] array = new int[70000];
+        if ((uint)data < (uint)array.Length)
+            array[data] = 42;
+    }
 }
