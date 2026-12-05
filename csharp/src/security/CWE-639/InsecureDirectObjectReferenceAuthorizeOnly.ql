@@ -20,13 +20,15 @@ import semmle.code.csharp.security.auth.ActionMethods
 private import semmle.code.csharp.security.auth.MissingFunctionLevelAccessControlQuery as MissingAccessControl
 
 private predicate isServiceContract(ValueOrRefType t) {
-  t.getAnAttribute()
+  t.getUnboundDeclaration()
+      .getAnAttribute()
       .getType()
       .hasFullyQualifiedName(["CoreWCF", "System.ServiceModel"], "ServiceContractAttribute")
 }
 
 private predicate isOperationContract(Method m) {
-  m.getAnAttribute()
+  m.getUnboundDeclaration()
+      .getAnAttribute()
       .getType()
       .hasFullyQualifiedName(["CoreWCF", "System.ServiceModel"], "OperationContractAttribute") and
   isServiceContract(m.getDeclaringType())
@@ -51,12 +53,14 @@ private predicate isCoreWcfContract(Method contract, ValueOrRefType serviceType)
   isOperationContract(contract) and
   (
     contract
+        .getUnboundDeclaration()
         .getAnAttribute()
         .getType()
         .hasFullyQualifiedName("CoreWCF", "OperationContractAttribute")
     or
     contract
         .getDeclaringType()
+        .getUnboundDeclaration()
         .getAnAttribute()
         .getType()
         .hasFullyQualifiedName("CoreWCF", "ServiceContractAttribute")
@@ -65,15 +69,77 @@ private predicate isCoreWcfContract(Method contract, ValueOrRefType serviceType)
   )
 }
 
+private predicate isCurrentCoreWcfMethod(Method m, Class serviceType) {
+  serviceType.getBaseClass*().getUnboundDeclaration() = m.getDeclaringType().getUnboundDeclaration() and
+  not exists(Method overriding |
+    overriding.getOverridee+().getUnboundDeclaration() = m.getUnboundDeclaration() and
+    serviceType.getBaseClass*().getUnboundDeclaration() =
+      overriding.getDeclaringType().getUnboundDeclaration()
+  )
+}
+
+// An unbound mapping cannot distinguish multiple instantiations of the same interface.
+private predicate hasSingleContractInstance(Class serviceType, Method contract) {
+  not exists(Interface first, Interface second |
+    first = serviceType.getABaseType+() and
+    second = serviceType.getABaseType+() and
+    first != second and
+    first.getUnboundDeclaration() = contract.getDeclaringType().getUnboundDeclaration() and
+    second.getUnboundDeclaration() = first.getUnboundDeclaration()
+  )
+}
+
+private predicate implementsCoreWcfContract(Method m, Class serviceType) {
+  exists(Class owner, Class mappingOwner, Method implementation, Method contract |
+    owner = serviceType.getBaseClass*() and
+    contract = implementation.getImplementee(mappingOwner) and
+    (
+      mappingOwner = owner
+      or
+      // Constructed types may only have a mapping on their source declaration.
+      mappingOwner = owner.getUnboundDeclaration() and
+      (owner = serviceType or hasSingleContractInstance(serviceType, contract))
+    ) and
+    m.getOverridee*().getUnboundDeclaration() = implementation.getUnboundDeclaration() and
+    isCoreWcfContract(contract, serviceType) and
+    // Reimplementation on a derived class replaces an inherited interface mapping.
+    not exists(
+      Class closer, Class closerMappingOwner, Method otherImplementation, Method otherContract
+    |
+      closer = serviceType.getBaseClass*() and
+      closer.getBaseClass+() = owner and
+      (
+        closerMappingOwner = closer
+        or
+        closerMappingOwner = closer.getUnboundDeclaration()
+      ) and
+      otherContract = otherImplementation.getImplementee(closerMappingOwner) and
+      (
+        contract = otherContract
+        or
+        contract.getUnboundDeclaration() = otherContract.getUnboundDeclaration() and
+        hasSingleContractInstance(serviceType, contract)
+      )
+    )
+  )
+}
+
+private Class getACoreWcfServiceType(Method m) {
+  result.fromSource() and
+  not result.isAbstract() and
+  isCurrentCoreWcfMethod(m, result) and
+  (
+    isCoreWcfContract(m, result)
+    or
+    implementsCoreWcfContract(m, result)
+  )
+}
+
 private class CoreWcfServiceOperation extends ActionMethod {
   CoreWcfServiceOperation() {
     this.fromSource() and
     exists(this.getBody()) and
-    (
-      isCoreWcfContract(this, this.getDeclaringType())
-      or
-      isCoreWcfContract(this.getAnUltimateImplementee(), this.getDeclaringType())
-    )
+    exists(getACoreWcfServiceType(this))
   }
 }
 
@@ -150,12 +216,12 @@ private Class getAnUnboundBaseClass(ValueOrRefType t) {
   result = t.(Class).getBaseClass().getUnboundDeclaration()
 }
 
-private Attribute getAnApplicableAttribute(ActionMethod m) {
+private Attribute getAnApplicableAttribute(ActionMethod m, ValueOrRefType serviceType) {
   m instanceof CoreWcfServiceOperation and
   (
     result = m.getAnAttribute()
     or
-    result = m.getDeclaringType().getAnAttribute()
+    result = serviceType.getUnboundDeclaration().getAnAttribute()
   )
   or
   not m instanceof CoreWcfServiceOperation and
@@ -189,8 +255,18 @@ private Expr getAnEffectivePolicyArgument(Attribute a) {
   )
 }
 
-private predicate isEmptyAuthorizationPolicy(Expr e) {
+private predicate isNullAuthorizationArgument(Expr e) {
   e instanceof NullLiteral
+  or
+  e instanceof DefaultValueExpr and e.getType().isRefType()
+  or
+  isNullAuthorizationArgument(e.(CastExpr).getExpr())
+  or
+  isNullAuthorizationArgument(e.(MemberConstantAccess).getTarget().getInitializer())
+}
+
+private predicate isEmptyAuthorizationPolicy(Expr e) {
+  isNullAuthorizationArgument(e)
   or
   e.getValue().regexpMatch("[\\s\\p{Z}\\x{0B}\\x{85}]*")
 }
@@ -200,7 +276,7 @@ private predicate isAuthenticationOnlyAttribute(Attribute a) {
   not exists(a.getNamedArgument("Users")) and
   not exists(Expr roles |
     roles = a.getNamedArgument("Roles") and
-    not roles instanceof NullLiteral
+    not isNullAuthorizationArgument(roles)
   ) and
   not exists(Expr policy |
     policy = getAnEffectivePolicyArgument(a) and
@@ -229,20 +305,30 @@ private predicate isRestrictingAuthorizationAttribute(ActionMethod m, Attribute 
 }
 
 private predicate isProtectedOnlyByAuthentication(ActionMethod m) {
-  exists(Attribute a |
-    a = getAnApplicableAttribute(m) and
-    isAuthenticationOnlyAttribute(a) and
+  exists(ValueOrRefType serviceType |
     (
-      not m instanceof CoreWcfServiceOperation
+      m instanceof CoreWcfServiceOperation and
+      serviceType = getACoreWcfServiceType(m)
       or
-      a.getType().hasFullyQualifiedName("Microsoft.AspNetCore.Authorization", "AuthorizeAttribute")
+      not m instanceof CoreWcfServiceOperation and
+      serviceType = m.getDeclaringType()
+    ) and
+    exists(Attribute a |
+      a = getAnApplicableAttribute(m, serviceType) and
+      isAuthenticationOnlyAttribute(a) and
+      (
+        not m instanceof CoreWcfServiceOperation
+        or
+        a.getType()
+            .hasFullyQualifiedName("Microsoft.AspNetCore.Authorization", "AuthorizeAttribute")
+      )
+    ) and
+    not isRestrictingAuthorizationAttribute(m, getAnApplicableAttribute(m, serviceType)) and
+    (
+      m instanceof CoreWcfServiceOperation
+      or
+      not isAllowAnonymousAttributeType(getAnApplicableAttribute(m, serviceType).getType())
     )
-  ) and
-  not isRestrictingAuthorizationAttribute(m, getAnApplicableAttribute(m)) and
-  (
-    m instanceof CoreWcfServiceOperation
-    or
-    not isAllowAnonymousAttributeType(getAnApplicableAttribute(m).getType())
   )
 }
 

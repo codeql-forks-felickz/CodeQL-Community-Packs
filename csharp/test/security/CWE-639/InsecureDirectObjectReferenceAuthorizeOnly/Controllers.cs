@@ -535,4 +535,369 @@ namespace QueryFixtures
         [HttpPut]
         public void ReplaceNullRolesWithPolicy(int id) => records.Update(records.Find(id)); // GOOD: a named policy is still restrictive
     }
+
+    [ServiceContract]
+    public interface IInheritedUnauthenticatedService
+    {
+        [OperationContract]
+        void UpdateUnauthenticated(int id);
+    }
+
+    [Authorize]
+    public abstract class OpenServiceBase : IInheritedUnauthenticatedService
+    {
+        private readonly RecordStore records = new RecordStore();
+
+        public void UpdateUnauthenticated(int id) => records.Update(records.Find(id)); // GOOD for this query: the concrete service does not inherit the class attribute
+    }
+
+    public class InheritedUnauthenticatedService : OpenServiceBase { }
+
+    [ServiceContract]
+    public interface IInheritedAuthenticatedService
+    {
+        [OperationContract]
+        void UpdateInheritedRecord(int id);
+    }
+
+    [Authorize(Roles = "Administrator")]
+    public abstract class RestrictedServiceBase : IInheritedAuthenticatedService
+    {
+        private readonly RecordStore records = new RecordStore();
+
+        [Authorize]
+        public void UpdateInheritedRecord(int id) => records.Update(records.Find(id)); // BAD: only the method attribute is applied
+    }
+
+    public class InheritedAuthenticatedService : RestrictedServiceBase { }
+
+    [ServiceContract]
+    public interface IInheritedRoleService
+    {
+        [OperationContract]
+        void UpdateRestrictedRecord(int id);
+    }
+
+    public abstract class RoleServiceBase : IInheritedRoleService
+    {
+        private readonly RecordStore records = new RecordStore();
+
+        [Authorize]
+        public void UpdateRestrictedRecord(int id) => records.Update(records.Find(id)); // GOOD: the concrete service restricts access
+    }
+
+    [Authorize(Roles = "Administrator")]
+    public class InheritedRoleService : RoleServiceBase { }
+
+    [ServiceContract]
+    public interface IInheritedClassService
+    {
+        [OperationContract]
+        void UpdateClassScopedRecord(int id);
+    }
+
+    public abstract class ClassServiceBase : IInheritedClassService
+    {
+        private readonly RecordStore records = new RecordStore();
+
+        public void UpdateClassScopedRecord(int id) => records.Update(records.Find(id)); // BAD: the concrete service only requires authentication
+    }
+
+    [Authorize]
+    public class InheritedClassService : ClassServiceBase { }
+
+    [System.ServiceModel.ServiceContract]
+    public interface IInheritedLegacyService
+    {
+        [System.ServiceModel.OperationContract]
+        void UpdateLegacyRecord(int id);
+    }
+
+    public abstract class LegacyServiceBase : IInheritedLegacyService
+    {
+        private readonly RecordStore records = new RecordStore();
+
+        [Authorize]
+        public void UpdateLegacyRecord(int id) => records.Update(records.Find(id)); // BAD: the derived service is registered with CoreWCF
+    }
+
+    public class InheritedLegacyService : LegacyServiceBase { }
+
+    public static class InheritedCoreServiceConfiguration
+    {
+        public static void Configure(CoreWCF.Configuration.IServiceBuilder builder)
+        {
+            builder.AddService<InheritedUnauthenticatedService>();
+            builder.AddService<InheritedAuthenticatedService>();
+            builder.AddService<InheritedRoleService>();
+            builder.AddService<InheritedClassService>();
+            builder.AddService<InheritedLegacyService>();
+        }
+    }
+
+    [Route("null-metadata")]
+    public class NullMetadataController : Controller
+    {
+        private const string NullValue = null;
+        private const string NullAlias = NullValue;
+        private readonly RecordStore records = new RecordStore();
+
+        [Authorize(Roles = NullValue)]
+        [HttpPut]
+        public void ReplaceConstantNullRoles(int id) => records.Update(records.Find(id)); // BAD: null adds no role restriction
+
+        [Authorize(Policy = NullAlias)]
+        [HttpPut]
+        public void ReplaceConstantNullPolicy(int id) => records.Update(records.Find(id)); // BAD: null uses the default policy
+
+        [Authorize(Roles = default(string))]
+        [HttpPut]
+        public void ReplaceDefaultRoles(int id) => records.Update(records.Find(id)); // BAD: null adds no role restriction
+
+        [Authorize(Policy = (string)null)]
+        [HttpPut]
+        public void ReplaceCastNullPolicy(int id) => records.Update(records.Find(id)); // BAD: null uses the default policy
+    }
+
+    [ServiceContract]
+    public interface IRestrictedOverrideService
+    {
+        [OperationContract]
+        void UpdateRestrictedOverride(int id);
+    }
+
+    public abstract class RestrictedOverrideBase : IRestrictedOverrideService
+    {
+        [Authorize]
+        public virtual void UpdateRestrictedOverride(int id) { new RecordStore().Update(new RecordStore().Find(id)); }
+    }
+
+    public class RestrictedOverrideService : RestrictedOverrideBase
+    {
+        [Authorize(Roles = "Administrator")]
+        public override void UpdateRestrictedOverride(int id) { new RecordStore().Update(new RecordStore().Find(id)); } // GOOD: the override is restrictive
+    }
+
+    [ServiceContract]
+    public interface IOpenOverrideService
+    {
+        [OperationContract]
+        void UpdateOpenOverride(int id);
+    }
+
+    public abstract class OpenOverrideBase : IOpenOverrideService
+    {
+        [Authorize(Roles = "Administrator")]
+        public virtual void UpdateOpenOverride(int id) { new RecordStore().Update(new RecordStore().Find(id)); }
+    }
+
+    public class OpenOverrideService : OpenOverrideBase
+    {
+        [Authorize]
+        public override void UpdateOpenOverride(int id) { new RecordStore().Update(new RecordStore().Find(id)); } // BAD: only the override's metadata applies
+    }
+
+    [ServiceContract]
+    public interface IReimplementedService
+    {
+        [OperationContract]
+        void UpdateReimplemented(int id);
+    }
+
+    public abstract class ReimplementedServiceBase : IReimplementedService
+    {
+        [Authorize]
+        public void UpdateReimplemented(int id) { new RecordStore().Update(new RecordStore().Find(id)); }
+    }
+
+    public class ReimplementedService : ReimplementedServiceBase, IReimplementedService
+    {
+        [Authorize(Roles = "Administrator")]
+        public new void UpdateReimplemented(int id) { new RecordStore().Update(new RecordStore().Find(id)); } // GOOD: the interface maps to this method
+    }
+
+    [ServiceContract]
+    public interface IDerivedContractService
+    {
+        [OperationContract]
+        void UpdateDerivedContract(int id);
+    }
+
+    public abstract class UnboundServiceBase
+    {
+        [Authorize]
+        public void UpdateDerivedContract(int id) { new RecordStore().Update(new RecordStore().Find(id)); } // BAD: the derived service binds this inherited method
+    }
+
+    public class DerivedContractService : UnboundServiceBase, IDerivedContractService { }
+
+    [ServiceContract]
+    public interface IExplicitInheritedService
+    {
+        [OperationContract]
+        void UpdateExplicitRecord(int id);
+    }
+
+    public abstract class ExplicitServiceBase : IExplicitInheritedService
+    {
+        [Authorize]
+        void IExplicitInheritedService.UpdateExplicitRecord(int id) { new RecordStore().Update(new RecordStore().Find(id)); } // BAD: the inherited explicit implementation requires only authentication
+    }
+
+    public class ExplicitInheritedService : ExplicitServiceBase { }
+
+    [ServiceContract]
+    public interface IGenericInheritedService
+    {
+        [OperationContract]
+        void UpdateGenericRecord(int id);
+    }
+
+    public abstract class GenericServiceBase<T> : IGenericInheritedService
+    {
+        [Authorize]
+        public void UpdateGenericRecord(int id) { new RecordStore().Update(new RecordStore().Find(id)); } // BAD: the constructed service inherits this method
+    }
+
+    public class GenericInheritedService : GenericServiceBase<int> { }
+
+    public static class OverrideCoreServiceConfiguration
+    {
+        public static void Configure(CoreWCF.Configuration.IServiceBuilder builder)
+        {
+            builder.AddService<RestrictedOverrideService>();
+            builder.AddService<OpenOverrideService>();
+            builder.AddService<ReimplementedService>();
+            builder.AddService<DerivedContractService>();
+            builder.AddService<ExplicitInheritedService>();
+            builder.AddService<GenericInheritedService>();
+        }
+    }
+
+    [ServiceContract]
+    public interface IGenericContract<T>
+    {
+        [OperationContract]
+        void UpdateGenericContract(int id);
+    }
+
+    public class ConstructedContractService : IGenericContract<int>
+    {
+        [Authorize]
+        public void UpdateGenericContract(int id) { new RecordStore().Update(new RecordStore().Find(id)); } // BAD: the constructed contract requires only authentication
+    }
+
+    public abstract class GenericOverrideBase<T> : IGenericContract<T>
+    {
+        [Authorize]
+        public virtual void UpdateGenericContract(int id) { new RecordStore().Update(new RecordStore().Find(id)); }
+    }
+
+    public class GenericRestrictedOverrideService : GenericOverrideBase<int>
+    {
+        [Authorize(Roles = "Administrator")]
+        public override void UpdateGenericContract(int id) { new RecordStore().Update(new RecordStore().Find(id)); } // GOOD: the override is restrictive
+    }
+
+    public class GenericOpenOverrideService : GenericOverrideBase<string>
+    {
+        [Authorize]
+        public override void UpdateGenericContract(int id) { new RecordStore().Update(new RecordStore().Find(id)); } // BAD: the override requires only authentication
+    }
+
+    public abstract class GenericReimplementationBase<T> : IGenericContract<T>
+    {
+        [Authorize]
+        public void UpdateGenericContract(int id) { new RecordStore().Update(new RecordStore().Find(id)); }
+    }
+
+    public class GenericRestrictedReimplementationService : GenericReimplementationBase<int>, IGenericContract<int>
+    {
+        [Authorize(Roles = "Administrator")]
+        public new void UpdateGenericContract(int id) { new RecordStore().Update(new RecordStore().Find(id)); } // GOOD: the interface maps to this method
+    }
+
+    [System.ServiceModel.ServiceContract]
+    public interface ILegacyGenericContract<T>
+    {
+        [System.ServiceModel.OperationContract]
+        void UpdateGenericRegistered(int id);
+    }
+
+    [Authorize]
+    public class GenericRegisteredService<T> : ILegacyGenericContract<T>
+    {
+        public void UpdateGenericRegistered(int id) { new RecordStore().Update(new RecordStore().Find(id)); } // BAD: the registered constructed service requires only authentication
+    }
+
+    [Authorize(Roles = "Administrator")]
+    public class RestrictedGenericRegisteredService<T> : ILegacyGenericContract<T>
+    {
+        [Authorize]
+        public void UpdateGenericRegistered(int id) { new RecordStore().Update(new RecordStore().Find(id)); } // GOOD: the constructed service is restrictive
+    }
+
+    [System.ServiceModel.ServiceContract]
+    public interface ILegacyGenericInheritedContract<T>
+    {
+        [System.ServiceModel.OperationContract]
+        void UpdateGenericInherited(int id);
+    }
+
+    public abstract class LegacyGenericInheritedBase<T> : ILegacyGenericInheritedContract<T>
+    {
+        [Authorize]
+        public void UpdateGenericInherited(int id) { new RecordStore().Update(new RecordStore().Find(id)); } // BAD: the registered constructed service inherits this method
+    }
+
+    public class LegacyGenericInheritedService<T> : LegacyGenericInheritedBase<T> { }
+
+    [System.ServiceModel.ServiceContract]
+    public interface ILegacyGenericReimplementedContract<T>
+    {
+        [System.ServiceModel.OperationContract]
+        void UpdateGenericReimplemented(int id);
+    }
+
+    public abstract class LegacyGenericReimplementedBase<T> : ILegacyGenericReimplementedContract<T>
+    {
+        [Authorize]
+        public void UpdateGenericReimplemented(int id) { new RecordStore().Update(new RecordStore().Find(id)); }
+    }
+
+    public class LegacyGenericReimplementedService<T> : LegacyGenericReimplementedBase<T>, ILegacyGenericReimplementedContract<T>
+    {
+        [Authorize(Roles = "Administrator")]
+        public new void UpdateGenericReimplemented(int id) { new RecordStore().Update(new RecordStore().Find(id)); } // GOOD: the interface maps to this method
+    }
+
+    public static class GenericCoreServiceConfiguration
+    {
+        public static void Configure(CoreWCF.Configuration.IServiceBuilder builder)
+        {
+            builder.AddService<GenericRegisteredService<int>>();
+            builder.AddService<RestrictedGenericRegisteredService<int>>();
+            builder.AddService<LegacyGenericInheritedService<int>>();
+            builder.AddService<LegacyGenericReimplementedService<int>>();
+        }
+    }
+
+    [ServiceContract]
+    public interface IMultipleGenericContracts<T>
+    {
+        [OperationContract]
+        void UpdateMultipleGeneric(int id);
+    }
+
+    public abstract class MultipleGenericBase<T> : IMultipleGenericContracts<T>
+    {
+        [Authorize]
+        public void UpdateMultipleGeneric(int id) { new RecordStore().Update(new RecordStore().Find(id)); } // BAD: this interface instance still maps to the inherited method
+    }
+
+    public class MultipleGenericService : MultipleGenericBase<int>, IMultipleGenericContracts<string>
+    {
+        [Authorize(Roles = "Administrator")]
+        void IMultipleGenericContracts<string>.UpdateMultipleGeneric(int id) { new RecordStore().Update(new RecordStore().Find(id)); }
+    }
 }

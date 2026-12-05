@@ -20,7 +20,9 @@
             authorization are also treated as checks, even when they do not enforce access.
             CoreWCF contracts are covered, as are System.ServiceModel contracts on services
             explicitly registered with CoreWCF. Classic WCF services without such a
-            registration are excluded.
+            registration are excluded. For native CoreWCF contracts, concrete service
+            types are inferred from the source, so an inherited method may be reported
+            for a subtype that is not actually hosted.
         </p>
     </overview>
     <recommendation>
