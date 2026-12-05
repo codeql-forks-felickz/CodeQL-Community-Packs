@@ -266,16 +266,38 @@ module RequestForgery {
    * such as `Enumerable.ToHashSet`, with a custom equality or ordering comparer.
    */
   private predicate mayUseCustomComparer(Expr collection) {
-    exists(Call c | isCustomComparer(c.getAnArgument()) |
-      DataFlow::localExprFlow(c, collection)
+    exists(Call c, Expr origin |
+      isCustomComparer(c.getAnArgument()) and
+      DataFlow::localExprFlow(origin, collection)
+    |
+      origin = c
       or
-      exists(Assignable v | collection = v.getAnAccess() and c = v.getAnAssignedValue())
+      exists(Assignable v | origin = v.getAnAccess() and c = v.getAnAssignedValue())
+    )
+  }
+
+  /**
+   * Holds if `m` is, or implements, the single-argument `Contains` membership method of
+   * `ICollection<T>` or `IReadOnlySet<T>`.
+   */
+  private predicate isCollectionContains(Method m) {
+    exists(Method contains, Method decl |
+      contains.hasName("Contains") and
+      contains.getNumberOfParameters() = 1 and
+      contains
+          .getDeclaringType()
+          .getUnboundDeclaration()
+          .hasFullyQualifiedName("System.Collections.Generic", ["ICollection`1", "IReadOnlySet`1"]) and
+      decl = m.getUnboundDeclaration()
+    |
+      decl = contains.getUnboundDeclaration() or
+      decl.getAnUltimateImplementee().getUnboundDeclaration() = contains.getUnboundDeclaration()
     )
   }
 
   /**
    * A collection membership check of the url against a trusted allowlist, for example
-   * `allowed.Contains(url)` where `allowed` implements `ICollection<T>`, or
+   * `allowed.Contains(url)` where `Contains` implements `ICollection<T>.Contains`, or
    * `Enumerable.Contains(allowed, url)`, is assumed to be a guard for Server Side Request
    * Forgery(SSRF) Vulnerabilities. Arbitrary methods that happen to be named `Contains`,
    * and membership checks that use a custom equality comparer, are not guards.
@@ -283,12 +305,7 @@ module RequestForgery {
   private predicate allowListGuard(Guard g, Expr e, GuardValue v) {
     exists(MethodCall mc, Method m, Expr collection | mc = g and m = mc.getTarget() |
       (
-        m.hasName("Contains") and
-        m.getDeclaringType()
-            .getABaseType*()
-            .getUnboundDeclaration()
-            .hasFullyQualifiedName("System.Collections.Generic",
-              ["ICollection`1", "ISet`1", "IReadOnlySet`1"]) and
+        isCollectionContains(m) and
         collection = mc.getQualifier() and
         e = mc.getArgument(0)
         or

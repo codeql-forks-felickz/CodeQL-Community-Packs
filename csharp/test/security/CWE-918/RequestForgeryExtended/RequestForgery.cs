@@ -366,6 +366,36 @@ namespace RequestForgeryTests
             }
             return null;
         }
+
+        // BAD: a local alias of the path-only allowlist is used for the membership check.
+        [HttpGet("allowlist-alias-comparer")]
+        public async Task<string> ImportAllowListAliasComparer(string url)
+        {
+            var allowed = PathComparedUrls;
+            if (allowed.Contains(url))
+            {
+                return await client.GetStringAsync(url);
+            }
+            return null;
+        }
+
+        private static readonly UrlList TrustedHosts = new UrlList { "https://imports.example.com/feed" };
+
+        // BAD: this `Contains` overload is a substring check, not collection membership.
+        [HttpGet("allowlist-subclass-overload")]
+        public async Task<string> ImportAllowListSubclassOverload(string url)
+        {
+            if (TrustedHosts.Contains(url, "example.com"))
+            {
+                return await client.GetStringAsync(url);
+            }
+            return null;
+        }
+    }
+
+    public class UrlList : List<string>
+    {
+        public bool Contains(string url, string substring) => url.Contains(substring);
     }
 
     public class PathOrderComparer : IComparer<string>
