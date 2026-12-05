@@ -337,6 +337,40 @@ namespace RequestForgeryTests
             var octet = (Octet)int.Parse(input);
             return await client.GetStringAsync($"http://{(int)octet}.0.0.1/");
         }
+
+        private static readonly SortedSet<string> PathOrderedUrls = new SortedSet<string>(new PathOrderComparer())
+        {
+            "https://imports.example.com/feed"
+        };
+
+        // BAD: the sorted allowlist orders URLs by path only.
+        [HttpGet("allowlist-sorted-comparer")]
+        public async Task<string> ImportAllowListSortedComparer(string url)
+        {
+            if (PathOrderedUrls.Contains(url))
+            {
+                return await client.GetStringAsync(url);
+            }
+            return null;
+        }
+
+        private static readonly HashSet<string> FactoryUrls = new[] { "https://imports.example.com/feed" }.ToHashSet(new PathComparer());
+
+        // BAD: the factory-created allowlist compares URLs by path only.
+        [HttpGet("allowlist-factory-comparer")]
+        public async Task<string> ImportAllowListFactoryComparer(string url)
+        {
+            if (FactoryUrls.Contains(url))
+            {
+                return await client.GetStringAsync(url);
+            }
+            return null;
+        }
+    }
+
+    public class PathOrderComparer : IComparer<string>
+    {
+        public int Compare(string x, string y) => string.CompareOrdinal(new Uri(x).AbsolutePath, new Uri(y).AbsolutePath);
     }
 
     public enum Octet

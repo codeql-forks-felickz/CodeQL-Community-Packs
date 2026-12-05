@@ -244,27 +244,32 @@ module RequestForgery {
   }
 
   /**
-   * Holds if `arg` is an equality comparer other than one of the built-in
+   * Holds if `arg` is an equality or ordering comparer other than one of the built-in
    * `System.StringComparer` comparers, so it may not compare urls by their full value.
    */
   private predicate isCustomComparer(Expr arg) {
-    arg.getType()
-        .(ValueOrRefType)
-        .getABaseType*()
-        .getUnboundDeclaration()
-        .hasFullyQualifiedName("System.Collections.Generic", "IEqualityComparer`1") and
+    exists(ValueOrRefType t | t = arg.getType().(ValueOrRefType).getABaseType*() |
+      t.getUnboundDeclaration()
+          .hasFullyQualifiedName("System.Collections.Generic",
+            ["IEqualityComparer`1", "IComparer`1"])
+      or
+      t.hasFullyQualifiedName("System.Collections", ["IEqualityComparer", "IComparer"])
+    ) and
     not arg.(PropertyAccess)
         .getProperty()
         .getDeclaringType()
         .hasFullyQualifiedName("System", "StringComparer")
   }
 
-  /** Holds if `collection` may have been constructed with a custom equality comparer. */
+  /**
+   * Holds if `collection` may have been created, by a constructor or a factory method
+   * such as `Enumerable.ToHashSet`, with a custom equality or ordering comparer.
+   */
   private predicate mayUseCustomComparer(Expr collection) {
-    exists(ObjectCreation oc | isCustomComparer(oc.getAnArgument()) |
-      DataFlow::localExprFlow(oc, collection)
+    exists(Call c | isCustomComparer(c.getAnArgument()) |
+      DataFlow::localExprFlow(c, collection)
       or
-      exists(Assignable v | collection = v.getAnAccess() and oc = v.getAnAssignedValue())
+      exists(Assignable v | collection = v.getAnAccess() and c = v.getAnAssignedValue())
     )
   }
 
