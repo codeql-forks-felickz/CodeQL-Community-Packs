@@ -517,4 +517,22 @@ namespace QueryFixtures
 
         public override void UpdateRecord(int id) => store.Update(store.Find(id)); // GOOD for this query: CoreWCF does not inherit these attributes
     }
+
+    [Route("roles")]
+    public class RolesController : Controller
+    {
+        private readonly RecordStore records = new RecordStore();
+
+        [Authorize(Roles = null)]
+        [HttpPut]
+        public void ReplaceNullRoles(int id) => records.Update(records.Find(id)); // BAD: null adds no role restriction
+
+        [Authorize(Roles = "")]
+        [HttpPut]
+        public void ReplaceEmptyRoles(int id) => records.Update(records.Find(id)); // GOOD for this query: ASP.NET Core rejects an empty role list
+
+        [Authorize(Roles = null, Policy = "Owners")]
+        [HttpPut]
+        public void ReplaceNullRolesWithPolicy(int id) => records.Update(records.Find(id)); // GOOD: a named policy is still restrictive
+    }
 }

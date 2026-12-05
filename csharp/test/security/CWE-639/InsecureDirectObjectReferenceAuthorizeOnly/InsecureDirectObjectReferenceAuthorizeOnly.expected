@@ -21,3 +21,4 @@
 | Controllers.cs:470:21:470:32 | UpdateRecord | This action only requires an authenticated user and does not check that the current user owns, or is authorized to modify, the resource of the provided ID. |
 | Controllers.cs:478:21:478:32 | UpdateRecord | This action only requires an authenticated user and does not check that the current user owns, or is authorized to modify, the resource of the provided ID. |
 | Controllers.cs:497:21:497:44 | ReplaceUnicodeWhitespace | This action only requires an authenticated user and does not check that the current user owns, or is authorized to modify, the resource of the provided ID. |
+| Controllers.cs:528:21:528:36 | ReplaceNullRoles | This action only requires an authenticated user and does not check that the current user owns, or is authorized to modify, the resource of the provided ID. |

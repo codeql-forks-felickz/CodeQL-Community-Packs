@@ -197,7 +197,11 @@ private predicate isEmptyAuthorizationPolicy(Expr e) {
 
 private predicate isAuthenticationOnlyAttribute(Attribute a) {
   isAuthorizeAttributeType(a.getType()) and
-  not exists(a.getNamedArgument(["Roles", "Users"])) and
+  not exists(a.getNamedArgument("Users")) and
+  not exists(Expr roles |
+    roles = a.getNamedArgument("Roles") and
+    not roles instanceof NullLiteral
+  ) and
   not exists(Expr policy |
     policy = getAnEffectivePolicyArgument(a) and
     not isEmptyAuthorizationPolicy(policy)
