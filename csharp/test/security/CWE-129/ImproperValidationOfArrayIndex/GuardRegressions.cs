@@ -207,4 +207,74 @@ public class ArrayIndexGuardRegressions
         if ((uint)data < (uint)array.Length)
             array[data] = 42;
     }
+
+    public void NonZeroLowerBound(HttpRequest req)
+    {
+        int data = int.Parse(req.QueryString["id"]); // $ Source
+        int[,] array = (int[,])Array.CreateInstance(typeof(int), new[] { 5, 2 }, new[] { 1, 1 });
+        if (data >= 0 && data < array.GetLength(0))
+            array[data, 1] = 42; // $ Alert
+    }
+
+    public void PossiblyNonZeroLowerBound(HttpRequest req, bool nonZero)
+    {
+        int data = int.Parse(req.QueryString["id"]); // $ Source
+        int[,] array;
+        if (nonZero)
+            array = (int[,])Array.CreateInstance(typeof(int), new[] { 5, 2 }, new[] { 1, 1 });
+        else
+            array = new int[5, 2];
+        if (data >= 0 && data < array.GetLength(0))
+            array[data, 1] = 42; // $ Alert
+    }
+
+    public void CheckedNonZeroLowerBound(HttpRequest req)
+    {
+        int data = int.Parse(req.QueryString["id"]);
+        int[,] array = (int[,])Array.CreateInstance(typeof(int), new[] { 5, 2 }, new[] { 1, 1 });
+        if (data >= array.GetLowerBound(0) && data <= array.GetUpperBound(0))
+            array[data, 1] = 42;
+    }
+
+    public void CheckedNegativeLowerBound(HttpRequest req)
+    {
+        int data = int.Parse(req.QueryString["id"]);
+        int[,] array = (int[,])Array.CreateInstance(typeof(int), new[] { 5, 2 }, new[] { -5, 1 });
+        if (data < array.GetLowerBound(0) || data > array.GetUpperBound(0))
+            return;
+        array[data, 1] = 42;
+    }
+
+    public void UnsignedWithImplicitLengthPromotion(HttpRequest req)
+    {
+        int data = int.Parse(req.QueryString["id"]);
+        int[] array = new int[5];
+        if ((uint)data < array.Length)
+            array[data] = 42;
+    }
+
+    public void ReversedUnsignedWithImplicitLengthPromotion(HttpRequest req)
+    {
+        int data = int.Parse(req.QueryString["id"]);
+        int[] array = new int[5];
+        if (array.Length > (uint)data)
+            array[data] = 42;
+    }
+
+    public void UnsignedWithImplicitLengthPromotionEarlyReturn(HttpRequest req)
+    {
+        int data = int.Parse(req.QueryString["id"]);
+        int[] array = new int[5];
+        if ((uint)data >= array.Length)
+            return;
+        array[data] = 42;
+    }
+
+    public void UnsignedThenSignedWidening(HttpRequest req)
+    {
+        int data = int.Parse(req.QueryString["id"]);
+        int[] array = new int[5];
+        if ((long)(uint)data < (long)array.Length)
+            array[data] = 42;
+    }
 }

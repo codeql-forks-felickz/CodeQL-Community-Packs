@@ -82,6 +82,16 @@ edges
 | GuardRegressions.cs:197:39:197:53 | access to property QueryString : NameValueCollection | GuardRegressions.cs:197:39:197:59 | access to indexer : String | provenance |  |
 | GuardRegressions.cs:197:39:197:53 | access to property QueryString : NameValueCollection | GuardRegressions.cs:197:39:197:59 | access to indexer : String | provenance | MaD:12744 |
 | GuardRegressions.cs:197:39:197:59 | access to indexer : String | GuardRegressions.cs:197:29:197:60 | call to method Parse : Int32 | provenance | MaD:2808 |
+| GuardRegressions.cs:213:13:213:16 | access to local variable data : Int32 | GuardRegressions.cs:216:19:216:22 | access to local variable data | provenance |  |
+| GuardRegressions.cs:213:20:213:51 | call to method Parse : Int32 | GuardRegressions.cs:213:13:213:16 | access to local variable data : Int32 | provenance |  |
+| GuardRegressions.cs:213:30:213:44 | access to property QueryString : NameValueCollection | GuardRegressions.cs:213:30:213:50 | access to indexer : String | provenance |  |
+| GuardRegressions.cs:213:30:213:44 | access to property QueryString : NameValueCollection | GuardRegressions.cs:213:30:213:50 | access to indexer : String | provenance | MaD:12744 |
+| GuardRegressions.cs:213:30:213:50 | access to indexer : String | GuardRegressions.cs:213:20:213:51 | call to method Parse : Int32 | provenance | MaD:2808 |
+| GuardRegressions.cs:221:13:221:16 | access to local variable data : Int32 | GuardRegressions.cs:228:19:228:22 | access to local variable data | provenance |  |
+| GuardRegressions.cs:221:20:221:51 | call to method Parse : Int32 | GuardRegressions.cs:221:13:221:16 | access to local variable data : Int32 | provenance |  |
+| GuardRegressions.cs:221:30:221:44 | access to property QueryString : NameValueCollection | GuardRegressions.cs:221:30:221:50 | access to indexer : String | provenance |  |
+| GuardRegressions.cs:221:30:221:44 | access to property QueryString : NameValueCollection | GuardRegressions.cs:221:30:221:50 | access to indexer : String | provenance | MaD:12744 |
+| GuardRegressions.cs:221:30:221:50 | access to indexer : String | GuardRegressions.cs:221:20:221:51 | call to method Parse : Int32 | provenance | MaD:2808 |
 | Test.cs:10:16:10:27 | access to local variable stringNumber : String | Test.cs:13:30:13:41 | access to local variable stringNumber : String | provenance |  |
 | Test.cs:10:31:10:40 | access to property Params : NameValueCollection | Test.cs:10:31:10:52 | call to method Get : String | provenance | MaD:12750 |
 | Test.cs:10:31:10:52 | call to method Get : String | Test.cs:10:16:10:27 | access to local variable stringNumber : String | provenance |  |
@@ -213,6 +223,16 @@ nodes
 | GuardRegressions.cs:197:39:197:53 | access to property QueryString : NameValueCollection | semmle.label | access to property QueryString : NameValueCollection |
 | GuardRegressions.cs:197:39:197:59 | access to indexer : String | semmle.label | access to indexer : String |
 | GuardRegressions.cs:200:19:200:22 | (...) ... | semmle.label | (...) ... |
+| GuardRegressions.cs:213:13:213:16 | access to local variable data : Int32 | semmle.label | access to local variable data : Int32 |
+| GuardRegressions.cs:213:20:213:51 | call to method Parse : Int32 | semmle.label | call to method Parse : Int32 |
+| GuardRegressions.cs:213:30:213:44 | access to property QueryString : NameValueCollection | semmle.label | access to property QueryString : NameValueCollection |
+| GuardRegressions.cs:213:30:213:50 | access to indexer : String | semmle.label | access to indexer : String |
+| GuardRegressions.cs:216:19:216:22 | access to local variable data | semmle.label | access to local variable data |
+| GuardRegressions.cs:221:13:221:16 | access to local variable data : Int32 | semmle.label | access to local variable data : Int32 |
+| GuardRegressions.cs:221:20:221:51 | call to method Parse : Int32 | semmle.label | call to method Parse : Int32 |
+| GuardRegressions.cs:221:30:221:44 | access to property QueryString : NameValueCollection | semmle.label | access to property QueryString : NameValueCollection |
+| GuardRegressions.cs:221:30:221:50 | access to indexer : String | semmle.label | access to indexer : String |
+| GuardRegressions.cs:228:19:228:22 | access to local variable data | semmle.label | access to local variable data |
 | Test.cs:10:16:10:27 | access to local variable stringNumber : String | semmle.label | access to local variable stringNumber : String |
 | Test.cs:10:31:10:40 | access to property Params : NameValueCollection | semmle.label | access to property Params : NameValueCollection |
 | Test.cs:10:31:10:52 | call to method Get : String | semmle.label | call to method Get : String |
@@ -279,6 +299,8 @@ subpaths
 | GuardRegressions.cs:176:25:176:28 | access to local variable data | GuardRegressions.cs:172:30:172:44 | access to property QueryString : NameValueCollection | GuardRegressions.cs:176:25:176:28 | access to local variable data | This array index depends on a $@ and is not checked against the array bounds. | GuardRegressions.cs:172:30:172:44 | access to property QueryString | user-provided value |
 | GuardRegressions.cs:192:19:192:22 | (...) ... | GuardRegressions.cs:189:39:189:53 | access to property QueryString : NameValueCollection | GuardRegressions.cs:192:19:192:22 | (...) ... | This array index depends on a $@ and is not checked against the array bounds. | GuardRegressions.cs:189:39:189:53 | access to property QueryString | user-provided value |
 | GuardRegressions.cs:200:19:200:22 | (...) ... | GuardRegressions.cs:197:39:197:53 | access to property QueryString : NameValueCollection | GuardRegressions.cs:200:19:200:22 | (...) ... | This array index depends on a $@ and is not checked against the array bounds. | GuardRegressions.cs:197:39:197:53 | access to property QueryString | user-provided value |
+| GuardRegressions.cs:216:19:216:22 | access to local variable data | GuardRegressions.cs:213:30:213:44 | access to property QueryString : NameValueCollection | GuardRegressions.cs:216:19:216:22 | access to local variable data | This array index depends on a $@ and is not checked against the array bounds. | GuardRegressions.cs:213:30:213:44 | access to property QueryString | user-provided value |
+| GuardRegressions.cs:228:19:228:22 | access to local variable data | GuardRegressions.cs:221:30:221:44 | access to property QueryString : NameValueCollection | GuardRegressions.cs:228:19:228:22 | access to local variable data | This array index depends on a $@ and is not checked against the array bounds. | GuardRegressions.cs:221:30:221:44 | access to property QueryString | user-provided value |
 | Test.cs:17:15:17:18 | access to local variable data | Test.cs:10:31:10:40 | access to property Params : NameValueCollection | Test.cs:17:15:17:18 | access to local variable data | This array index depends on a $@ and is not checked against the array bounds. | Test.cs:10:31:10:40 | access to property Params | user-provided value |
 | Test.cs:29:15:29:18 | access to local variable data | Test.cs:26:30:26:44 | access to property QueryString : NameValueCollection | Test.cs:29:15:29:18 | access to local variable data | This array index depends on a $@ and is not checked against the array bounds. | Test.cs:26:30:26:44 | access to property QueryString | user-provided value |
 | Test.cs:36:33:36:36 | access to local variable data | Test.cs:34:30:34:44 | access to property QueryString : NameValueCollection | Test.cs:36:33:36:36 | access to local variable data | This array index depends on a $@ and is not checked against the array bounds. | Test.cs:34:30:34:44 | access to property QueryString | user-provided value |

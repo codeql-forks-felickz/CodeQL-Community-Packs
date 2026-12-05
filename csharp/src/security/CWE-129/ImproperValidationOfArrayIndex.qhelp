@@ -13,9 +13,9 @@ native code, it can lead to memory corruption.
 
 <recommendation>
 <p>
-Before using a user-provided value as an array index, check that it is greater than or equal
-to zero and less than the length of the array. For unsigned index types only the upper bound
-needs to be checked.
+Before using a user-provided value as an index into a zero-based array, check that it is
+greater than or equal to zero and less than the length of the array. For unsigned index
+types only the upper bound needs to be checked.
 </p>
 <p>
 Validate the value that is actually used as the index, rather than a narrowed
@@ -23,6 +23,11 @@ conversion of it. For multidimensional arrays, check each index against
 <code>array.GetLength(dimension)</code>; <code>array.Length</code> counts all
 elements and is not the bound of an individual dimension. Ensure that the array
 reference does not change between validating its length and accessing its elements.
+</p>
+<p>
+Rectangular arrays created with explicit lower bounds are not necessarily zero-based.
+For these arrays, validate each index against the matching dimension's
+<code>GetLowerBound</code> and <code>GetUpperBound</code>, including both endpoints.
 </p>
 </recommendation>
 

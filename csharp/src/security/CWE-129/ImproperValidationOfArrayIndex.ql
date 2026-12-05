@@ -66,19 +66,43 @@ private Expr stripGuardCasts(Expr expr, boolean allowUnsigned) {
 /** Holds if `length` measures the indexed dimension of the same array. */
 bindingset[dimension]
 private predicate isArrayLength(Expr length, ArrayAccess array, int dimension) {
-  exists(PropertyAccess access |
-    stripGuardCasts(length, true) = access and
-    access.getTarget() = any(SystemArrayClass c).getLengthProperty() and
-    array.getQualifier().getType().(ArrayType).getRank() = 1 and
-    sameArray(access.getQualifier(), array.getQualifier())
+  zeroBasedArray(array.getQualifier()) and
+  (
+    exists(PropertyAccess access |
+      stripGuardCasts(length, true) = access and
+      access.getTarget() = any(SystemArrayClass c).getLengthProperty() and
+      array.getQualifier().getType().(ArrayType).getRank() = 1 and
+      sameArray(access.getQualifier(), array.getQualifier())
+    )
+    or
+    dimensionBound(length, array, dimension, "GetLength")
   )
-  or
+}
+
+bindingset[dimension]
+private predicate dimensionBound(Expr bound, ArrayAccess array, int dimension, string methodName) {
+  methodName = ["GetLength", "GetLowerBound", "GetUpperBound"] and
+  (methodName = "GetLength" or exists(stripGuardCasts(bound, false))) and
   exists(MethodCall call |
-    stripGuardCasts(length, true) = call and
+    stripGuardCasts(bound, true) = call and
     call.getTarget().getDeclaringType() instanceof SystemArrayClass and
-    call.getTarget().hasName("GetLength") and
+    call.getTarget().hasName(methodName) and
     call.getArgument(0).getIntValue() = dimension and
     sameArray(call.getQualifier(), array.getQualifier())
+  )
+}
+
+/** Rectangular arrays with unknown origins may have nonzero lower bounds. */
+private predicate zeroBasedArray(Expr array) {
+  array.getType().(ArrayType).getRank() = 1
+  or
+  array.stripCasts() instanceof ArrayCreation
+  or
+  exists(SsaDefinition definition |
+    array.stripCasts() = definition.getARead() and
+    forall(SsaDefinition origin | origin = definition.getAnUltimateDefinition() |
+      origin.(SsaExplicitWrite).getValue().stripCasts() instanceof ArrayCreation
+    )
   )
 }
 
@@ -107,6 +131,8 @@ private CastExpr getACast(Expr expr) {
 /** Holds if `bound` excludes the array length, including `Length - 1`. */
 bindingset[dimension, strict]
 private predicate safeUpperBound(Expr bound, ArrayAccess access, int dimension, boolean strict) {
+  dimensionBound(bound, access, dimension, "GetUpperBound") and strict = [true, false]
+  or
   isArrayLength(bound, access, dimension) and strict = true
   or
   exists(SubExpr sub, int offset |
@@ -155,14 +181,14 @@ private predicate upperBoundChecked(ArrayAccess access, Expr index, int dimensio
 }
 
 /**
- * Holds if the comparison casts both the index and its array length to unsigned
- * integers, so a negative index cannot satisfy the upper-bound check.
+ * Holds if a full-width unsigned conversion of the index makes a negative index
+ * fail the upper-bound check, including comparisons with implicit promotions.
  */
 private predicate unsignedCastUpperBound(
   RelationalOperation guard, Expr indexOperand, Expr boundOperand, boolean branch
 ) {
-  exists(CastExpr indexCast, CastExpr boundCast |
-    indexOperand = indexCast and
+  exists(CastExpr indexCast |
+    indexCast = getACast(indexOperand) and
     indexCast.getTargetType() instanceof UnsignedIntegralType and
     exists(stripGuardCasts(indexOperand, true)) and
     // Every unsigned conversion must send negatives above any Int32 array length.
@@ -171,8 +197,6 @@ private predicate unsignedCastUpperBound(
     |
       cast.getTargetType().(IntegralType).getSize() >= any(IntType intType).getSize()
     ) and
-    boundOperand = boundCast and
-    boundCast.getTargetType() instanceof UnsignedIntegralType and
     exists(stripGuardCasts(boundOperand, true)) and
     (
       branch = true and
@@ -189,17 +213,15 @@ private predicate unsignedCastUpperBound(
 }
 
 /**
- * Holds if `index` cannot be negative, either because it has an unsigned type or
- * because it is bounded from below by a dominating comparison.
+ * Holds if `index` is bounded from below by its array dimension's lower bound.
  */
 bindingset[access, index, dimension]
 private predicate lowerBoundChecked(ArrayAccess access, Expr index, int dimension) {
-  index.getType() instanceof UnsignedIntegralType
+  zeroBasedArray(access.getQualifier()) and index.getType() instanceof UnsignedIntegralType
   or
-  exists(RelationalOperation guard, Expr operand, Expr bound, boolean branch, int value |
+  exists(RelationalOperation guard, Expr operand, Expr bound, boolean branch |
     guardedIndex(index, guard, operand, branch) and
-    exists(stripGuardCasts(operand, false)) and
-    value = bound.getIntValue()
+    exists(stripGuardCasts(operand, false))
   |
     (
       branch = true and operand = guard.getGreaterOperand() and bound = guard.getLesserOperand()
@@ -207,13 +229,18 @@ private predicate lowerBoundChecked(ArrayAccess access, Expr index, int dimensio
       branch = false and operand = guard.getLesserOperand() and bound = guard.getGreaterOperand()
     ) and
     (
-      value >= 0
+      dimensionBound(bound, access, dimension, "GetLowerBound")
       or
-      value = -1 and
-      (
-        branch = true and guard.isStrict()
+      zeroBasedArray(access.getQualifier()) and
+      exists(int value | value = bound.getIntValue() |
+        value >= 0
         or
-        branch = false and not guard.isStrict()
+        value = -1 and
+        (
+          branch = true and guard.isStrict()
+          or
+          branch = false and not guard.isStrict()
+        )
       )
     )
   )
