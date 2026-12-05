@@ -7,6 +7,6 @@ namespace QueryTest
     public class ProtectedService
     {
         [OperationContract]
-        public void UpdateRecord(int id) { Console.WriteLine(id); }
+        public void UpdateRecord(int id) { Console.WriteLine(id); } // $ Alert
     }
 }

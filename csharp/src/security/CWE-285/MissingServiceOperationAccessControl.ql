@@ -14,6 +14,7 @@
  */
 
 import csharp
+import semmle.code.asp.WebConfig
 import semmle.code.csharp.security.auth.ActionMethods
 import semmle.code.csharp.security.auth.MissingFunctionLevelAccessControlQuery as MissingAccessControl
 
@@ -84,7 +85,7 @@ private class CurrentUserCheck extends Expr {
     or
     this.getType()
         .(ValueOrRefType)
-        .hasFullyQualifiedName("System.ServiceModel", ["ServiceSecurityContext", "OperationContext"])
+        .hasFullyQualifiedName("System.ServiceModel", "ServiceSecurityContext")
     or
     this.(Call).getTarget().getDeclaringType().getName().regexpMatch("(?i).*auth.*")
     or
@@ -109,37 +110,103 @@ private Class getAnUnboundBaseClass(ValueOrRefType t) {
   result = t.(Class).getBaseClass().getUnboundDeclaration()
 }
 
+private predicate hasAttributeUsage(Class c) {
+  c.getAnAttribute().getType().hasFullyQualifiedName("System", "AttributeUsageAttribute")
+}
+
+private Class getAttributeUsageDeclaringClass(Class c) {
+  result = c.getBaseClass*() and
+  hasAttributeUsage(result) and
+  not exists(Class closer |
+    closer = c.getBaseClass*() and
+    result = closer.getBaseClass+() and
+    hasAttributeUsage(closer)
+  )
+}
+
+private predicate isInheritableAttribute(Attribute a) {
+  not a.getType()
+      .hasFullyQualifiedName("System.Security.Permissions", "PrincipalPermissionAttribute") and
+  not exists(Attribute usage |
+    usage = getAttributeUsageDeclaringClass(a.getType()).getAnAttribute() and
+    usage.getType().hasFullyQualifiedName("System", "AttributeUsageAttribute") and
+    usage.getNamedArgument("Inherited").getValue() = "false"
+  )
+}
+
 // Attributes on a service contract interface do not protect its implementation.
 private Attribute getAnApplicableAttribute(WcfServiceOperation m) {
-  result = m.getOverridee*().getAnAttribute() and
-  m.getOverridee*().getDeclaringType() instanceof Class and
-  not m.getOverridee*().getDeclaringType() instanceof Interface
+  result = m.getAnAttribute()
   or
-  result = getAnUnboundBaseClass*(m.getDeclaringType()).getAnAttribute()
+  result = m.getDeclaringType().getAnAttribute()
+  or
+  exists(Method overridden |
+    overridden = m.getOverridee+() and
+    overridden.getDeclaringType() instanceof Class and
+    result = overridden.getAnAttribute() and
+    isInheritableAttribute(result)
+  )
+  or
+  exists(Class base |
+    base = getAnUnboundBaseClass+(m.getDeclaringType()) and
+    result = base.getAnAttribute() and
+    isInheritableAttribute(result)
+  )
 }
 
-private predicate isAuthorizeAttributeType(Class c) {
-  c.hasFullyQualifiedName([
-      "Microsoft.AspNetCore.Authorization", "System.Web.Mvc", "System.Web.Http"
-    ], "AuthorizeAttribute")
+private predicate isWcfAuthorizationAttribute(Attribute a) {
+  a.getType().hasFullyQualifiedName("System.Security.Permissions", "PrincipalPermissionAttribute")
+  or
+  a.getType().getABaseType*().getName().regexpMatch("(?i).*(auth|permission|principal|role).*") and
+  (
+    a.getTarget() instanceof Method and
+    a.getType()
+        .getABaseType*()
+        .hasFullyQualifiedName("System.ServiceModel.Description", "IOperationBehavior")
+    or
+    a.getTarget() instanceof Class and
+    a.getType()
+        .getABaseType*()
+        .hasFullyQualifiedName("System.ServiceModel.Description", "IServiceBehavior")
+  )
 }
 
-private predicate isAllowAnonymousAttributeType(Class c) {
-  c.hasFullyQualifiedName([
-      "Microsoft.AspNetCore.Authorization", "System.Web.Mvc", "System.Web.Http"
-    ], "AllowAnonymousAttribute")
+private XmlElement getAspNetCompatibilitySetting() {
+  result.getFile() instanceof WebConfigXml and
+  result.getName().toLowerCase() = "servicehostingenvironment" and
+  result.getParent().getName().toLowerCase() = "system.servicemodel" and
+  result.getParent().(XmlElement).getParent() instanceof ConfigurationXmlElement and
+  result.getAnAttribute().getName().toLowerCase() = "aspnetcompatibilityenabled"
 }
 
-private predicate isAuthenticationOnlyAttribute(Attribute a) {
-  isAuthorizeAttributeType(a.getType()) and
-  not exists(a.getConstructorArgument(_)) and
-  not exists(a.getNamedArgument(["Roles", "Users", "Policy"]))
+private string getXmlDirectory(XmlElement e) {
+  result = e.getFile().getParentContainer().getRelativePath()
 }
 
-private predicate isRestrictingAuthorizationAttribute(Attribute a) {
-  not isAuthenticationOnlyAttribute(a) and
-  not isAllowAnonymousAttributeType(a.getType()) and
-  a.getType().getABaseType*().getName().regexpMatch("(?i).*(auth|permission|principal|role).*")
+bindingset[path, directory]
+private predicate pathIsWithinDirectory(string path, string directory) {
+  directory = ["", "."]
+  or
+  exists(string rest | path = directory + "/" + rest)
+}
+
+private predicate hasAspNetCompatibleXmlAuth(WcfServiceOperation m) {
+  MissingAccessControl::hasAuthViaXml(m) and
+  exists(XmlElement setting, XmlAttribute enabled, string directory |
+    setting = getAspNetCompatibilitySetting() and
+    enabled = setting.getAnAttribute() and
+    enabled.getName().toLowerCase() = "aspnetcompatibilityenabled" and
+    enabled.getValue().toLowerCase() = "true" and
+    directory = getXmlDirectory(setting) and
+    pathIsWithinDirectory(m.getARoute(), directory) and
+    not exists(XmlElement closer, string closerDirectory |
+      closer = getAspNetCompatibilitySetting() and
+      closerDirectory = getXmlDirectory(closer) and
+      closerDirectory != directory and
+      pathIsWithinDirectory(closerDirectory, directory) and
+      pathIsWithinDirectory(m.getARoute(), closerDirectory)
+    )
+  )
 }
 
 from WcfServiceOperation m
@@ -147,13 +214,10 @@ where
   isStateChanging(m) and
   isIdParameter(m.getAParameter()) and
   not checksCurrentUser(m) and
-  not MissingAccessControl::hasAuthViaXml(m) and
+  not hasAspNetCompatibleXmlAuth(m) and
   not exists(Attribute a |
     a = getAnApplicableAttribute(m) and
-    (
-      isRestrictingAuthorizationAttribute(a) or
-      a.getType().getName().matches("Authorize%")
-    )
+    isWcfAuthorizationAttribute(a)
   ) and
   exists(m.getBody().getAChildStmt())
 select m,

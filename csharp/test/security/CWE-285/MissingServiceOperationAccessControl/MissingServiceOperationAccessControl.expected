@@ -1,7 +1,17 @@
+| ReviewCases.cs:23:21:23:33 | UpdateHeaders | This service operation modifies the resource of the provided ID without checking that the caller is authorized to do so. |
+| ReviewCases.cs:39:21:39:35 | UpdateWithRoles | This service operation modifies the resource of the provided ID without checking that the caller is authorized to do so. |
+| ReviewCases.cs:43:21:43:43 | UpdateWithDerivedFilter | This service operation modifies the resource of the provided ID without checking that the caller is authorized to do so. |
+| ReviewCases.cs:67:21:67:37 | UpdateUnprotected | This service operation modifies the resource of the provided ID without checking that the caller is authorized to do so. |
+| ReviewCases.cs:81:21:81:37 | UpdateUnprotected | This service operation modifies the resource of the provided ID without checking that the caller is authorized to do so. |
+| ReviewCases.cs:89:21:89:37 | UpdateUnprotected | This service operation modifies the resource of the provided ID without checking that the caller is authorized to do so. |
 | ServiceCases.cs:18:21:18:30 | UpdateItem | This service operation modifies the resource of the provided ID without checking that the caller is authorized to do so. |
 | ServiceCases.cs:21:21:21:30 | RemoveItem | This service operation modifies the resource of the provided ID without checking that the caller is authorized to do so. |
 | ServiceCases.cs:25:21:25:29 | PurgeItem | This service operation modifies the resource of the provided ID without checking that the caller is authorized to do so. |
 | ServiceCases.cs:29:21:29:35 | UpdateAnonymous | This service operation modifies the resource of the provided ID without checking that the caller is authorized to do so. |
+| ServiceCases.cs:86:21:86:39 | UpdateAuthenticated | This service operation modifies the resource of the provided ID without checking that the caller is authorized to do so. |
 | ServiceCases.cs:108:21:108:32 | RemoveShared | This service operation modifies the resource of the provided ID without checking that the caller is authorized to do so. |
 | ServiceCases.cs:110:21:110:32 | UpdateShared | This service operation modifies the resource of the provided ID without checking that the caller is authorized to do so. |
 | ServiceCases.cs:115:30:115:41 | SaveExplicit | This service operation modifies the resource of the provided ID without checking that the caller is authorized to do so. |
+| ServiceCases.cs:125:21:125:36 | UpdateRestricted | This service operation modifies the resource of the provided ID without checking that the caller is authorized to do so. |
+| XmlCompatible/NestedDisabled/DisabledService.cs:10:21:10:32 | UpdateRecord | This service operation modifies the resource of the provided ID without checking that the caller is authorized to do so. |
+| XmlProtected/ProtectedService.cs:10:21:10:32 | UpdateRecord | This service operation modifies the resource of the provided ID without checking that the caller is authorized to do so. |

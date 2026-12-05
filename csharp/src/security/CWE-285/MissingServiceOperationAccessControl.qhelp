@@ -11,9 +11,10 @@ user's resource.
 </p>
 <p>
 This query uses operation and parameter names to identify potentially affected methods. It
-treats authorization attributes, applicable <code>web.config</code> deny rules, and uses of
-caller identity as possible access controls. It does not establish that these controls are
-sufficient for the particular resource.
+treats WCF authorization behaviors, principal-permission attributes, uses of caller identity,
+and applicable <code>web.config</code> deny rules in ASP.NET compatibility mode as possible
+access controls. It does not establish that these controls are sufficient for the particular
+resource. ASP.NET MVC or Web API authorization attributes alone do not secure a WCF operation.
 </p>
 </overview>
 <recommendation>

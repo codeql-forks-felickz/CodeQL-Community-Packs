@@ -78,12 +78,12 @@ namespace QueryTest
         }
 
         [OperationContract]
-        [PrincipalPermission(Role = "Operator")]
+        [PrincipalPermission(SecurityAction.Demand, Role = "Operator")]
         public void DeleteRestricted(int id) { Store(id); }
 
         [OperationContract]
         [Authorize]
-        public void UpdateAuthenticated(int id) { Store(id); }
+        public void UpdateAuthenticated(int id) { Store(id); } // $ Alert
     }
 
     [ServiceContract]
@@ -93,7 +93,7 @@ namespace QueryTest
         void RemoveShared(int id);
 
         [OperationContract]
-        [PrincipalPermission(Role = "Operator")]
+        [PrincipalPermission(SecurityAction.Demand, Role = "Operator")]
         void UpdateShared(int id);
 
         [OperationContract]
@@ -109,20 +109,20 @@ namespace QueryTest
 
         public void UpdateShared(int id) { Console.WriteLine(id); } // $ Alert
 
-        [PrincipalPermission(Role = "Operator")]
+        [PrincipalPermission(SecurityAction.Demand, Role = "Operator")]
         public void DeleteShared(int id) { Console.WriteLine(id); }
 
         void IItemOperations.SaveExplicit(int id) { Console.WriteLine(id); } // $ Alert
     }
 
-    [PrincipalPermission(Role = "Operator")]
+    [PrincipalPermission(SecurityAction.Demand, Role = "Operator")]
     public abstract class RestrictedBase { }
 
     [ServiceContract]
     public class RestrictedService : RestrictedBase
     {
         [OperationContract]
-        public void UpdateRestricted(int id) { Console.WriteLine(id); }
+        public void UpdateRestricted(int id) { Console.WriteLine(id); } // $ Alert
     }
 
     public class NotAServiceContract
