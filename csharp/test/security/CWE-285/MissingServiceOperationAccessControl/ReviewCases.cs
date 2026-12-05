@@ -88,4 +88,72 @@ namespace QueryTest
         [OperationContract]
         public void UpdateUnprotected(int id) { Console.WriteLine(id); } // $ Alert
     }
+
+    public static class AuthorRepository
+    {
+        public static string GetAuthor() => "author";
+    }
+
+    [AttributeUsage(AttributeTargets.Class)]
+    public sealed class AuthorLoggingAttribute : Attribute, IServiceBehavior { }
+
+    public static class AuthorizationService
+    {
+        public static bool Verify() => true;
+    }
+
+    [ServiceContract]
+    public class SecondReviewService
+    {
+        [OperationContract]
+        public void UpdateAuthor(int id) // $ Alert
+        {
+            Console.WriteLine(AuthorRepository.GetAuthor());
+            Console.WriteLine(id);
+        }
+
+        [OperationContract]
+        public void UpdateWithUnusedLambda(int id) // $ Alert
+        {
+            Func<bool> allowed = () => System.Threading.Thread.CurrentPrincipal.IsInRole("Operator");
+            Console.WriteLine(id);
+        }
+
+        [OperationContract]
+        public void UpdateWithAuthorizationService(int id)
+        {
+            if (!AuthorizationService.Verify())
+                throw new UnauthorizedAccessException();
+            Console.WriteLine(id);
+        }
+
+        [OperationContract]
+        public void DeleteExpression(int id) => Console.WriteLine(id); // $ Alert
+    }
+
+    [ServiceContract]
+    [AuthorLogging]
+    public class AuthorLoggingService
+    {
+        [OperationContract]
+        public void UpdateAuthor(int id) { Console.WriteLine(id); } // $ Alert
+    }
+
+    [ServiceContract]
+    public interface IReviewedContract
+    {
+        [OperationContract]
+        void UpdateNamedResource(int id);
+
+        [OperationContract]
+        [WcfAuthorization]
+        void UpdateWithContractBehavior(int id);
+    }
+
+    public class ReviewedContract : IReviewedContract
+    {
+        public void UpdateNamedResource(int value) { Console.WriteLine(value); } // $ Alert
+
+        public void UpdateWithContractBehavior(int id) { Console.WriteLine(id); }
+    }
 }

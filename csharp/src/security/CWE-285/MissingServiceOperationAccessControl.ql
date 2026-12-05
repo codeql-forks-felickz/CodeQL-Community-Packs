@@ -48,6 +48,12 @@ private string splitWords(string s) {
   result = s.regexpReplaceAll("([a-z0-9])([A-Z])", "$1_$2").toLowerCase()
 }
 
+bindingset[name]
+private predicate hasAuthorizationName(string name) {
+  splitWords(name.regexpReplaceAll("([A-Z]+)([A-Z][a-z])", "$1_$2"))
+      .regexpMatch("(.*_)?(auth|authn|authz|authenticate|authenticated|authentication|authorize|authorized|authorization|authorise|authorised|authorisation|permission|permissions|principal|role|roles)(_.*)?")
+}
+
 private predicate isStateChanging(ActionMethod m) {
   m.isEdit()
   or
@@ -76,7 +82,13 @@ private predicate isIdParameter(Parameter p) {
 
 private class CurrentUserCheck extends Expr {
   CurrentUserCheck() {
-    this instanceof MissingAccessControl::AuthExpr
+    this.(MethodCall)
+        .getTarget()
+        .hasFullyQualifiedName("System.Security.Principal", "IPrincipal", "IsInRole")
+    or
+    this.(PropertyAccess)
+        .getTarget()
+        .hasFullyQualifiedName("System.Security.Principal", "IIdentity", ["IsAuthenticated", "Name"])
     or
     this.getType()
         .(ValueOrRefType)
@@ -87,23 +99,18 @@ private class CurrentUserCheck extends Expr {
         .(ValueOrRefType)
         .hasFullyQualifiedName("System.ServiceModel", "ServiceSecurityContext")
     or
-    this.(Call).getTarget().getDeclaringType().getName().regexpMatch("(?i).*auth.*")
+    hasAuthorizationName(this.(Call).getTarget().getName())
     or
-    this.(MemberAccess).getTarget().getDeclaringType().getName().regexpMatch("(?i).*auth.*")
+    hasAuthorizationName(this.(MemberAccess).getTarget().getName())
+    or
+    hasAuthorizationName(this.(Call).getTarget().getDeclaringType().getName())
+    or
+    hasAuthorizationName(this.(MemberAccess).getTarget().getDeclaringType().getName())
   }
 }
 
-private Callable getAnEnclosingCallable(Expr e) {
-  result = e.getEnclosingCallable()
-  or
-  result = getAnEnclosingCallable(e.getEnclosingCallable().(AnonymousFunctionExpr))
-}
-
 private predicate checksCurrentUser(ActionMethod m) {
-  exists(Callable c, CurrentUserCheck check |
-    m.getAnAuthorizingCallable().calls*(c) and
-    c = getAnEnclosingCallable(check)
-  )
+  exists(CurrentUserCheck check | m.getAnAuthorizingCallable().calls*(check.getEnclosingCallable()))
 }
 
 private Class getAnUnboundBaseClass(ValueOrRefType t) {
@@ -134,11 +141,20 @@ private predicate isInheritableAttribute(Attribute a) {
   )
 }
 
-// Attributes on a service contract interface do not protect its implementation.
 private Attribute getAnApplicableAttribute(WcfServiceOperation m) {
   result = m.getAnAttribute()
   or
   result = m.getDeclaringType().getAnAttribute()
+  or
+  exists(Method contract |
+    contract = m.getAnUltimateImplementee() and
+    isOperationContract(contract) and
+    result = contract.getAnAttribute() and
+    result
+        .getType()
+        .getABaseType*()
+        .hasFullyQualifiedName("System.ServiceModel.Description", "IOperationBehavior")
+  )
   or
   exists(Method overridden |
     overridden = m.getOverridee+() and
@@ -157,7 +173,7 @@ private Attribute getAnApplicableAttribute(WcfServiceOperation m) {
 private predicate isWcfAuthorizationAttribute(Attribute a) {
   a.getType().hasFullyQualifiedName("System.Security.Permissions", "PrincipalPermissionAttribute")
   or
-  a.getType().getABaseType*().getName().regexpMatch("(?i).*(auth|permission|principal|role).*") and
+  hasAuthorizationName(a.getType().getABaseType*().getName()) and
   (
     a.getTarget() instanceof Method and
     a.getType()
@@ -212,13 +228,21 @@ private predicate hasAspNetCompatibleXmlAuth(WcfServiceOperation m) {
 from WcfServiceOperation m
 where
   isStateChanging(m) and
-  isIdParameter(m.getAParameter()) and
+  (
+    isIdParameter(m.getAParameter())
+    or
+    exists(Method contract |
+      contract = m.getAnUltimateImplementee() and
+      isOperationContract(contract) and
+      isIdParameter(contract.getAParameter())
+    )
+  ) and
   not checksCurrentUser(m) and
   not hasAspNetCompatibleXmlAuth(m) and
   not exists(Attribute a |
     a = getAnApplicableAttribute(m) and
     isWcfAuthorizationAttribute(a)
   ) and
-  exists(m.getBody().getAChildStmt())
+  (m.hasExpressionBody() or exists(m.getStatementBody().getAChildStmt()))
 select m,
   "This service operation modifies the resource of the provided ID without checking that the caller is authorized to do so."
