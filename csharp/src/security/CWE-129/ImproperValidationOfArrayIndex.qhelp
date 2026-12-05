@@ -1,0 +1,52 @@
+<!DOCTYPE qhelp PUBLIC "-//Semmle//qhelp//EN" "qhelp.dtd">
+<qhelp>
+<overview>
+<p>
+Using an externally controlled integer, such as a value parsed from an HTTP query string
+parameter, as an array index without first checking that it is within the bounds of the
+array allows an attacker to supply a negative or overly large index. In managed C# code this
+causes an <code>IndexOutOfRangeException</code>, which can result in a denial of service or
+expose error details. When the same index is used in <code>unsafe</code> code or passed to
+native code, it can lead to memory corruption.
+</p>
+</overview>
+
+<recommendation>
+<p>
+Before using a user-provided value as an index into a zero-based array, check that it is
+greater than or equal to zero and less than the length of the array. For unsigned index
+types only the upper bound needs to be checked.
+</p>
+<p>
+Validate the value that is actually used as the index, rather than a narrowed
+conversion of it. For multidimensional arrays, check each index against
+<code>array.GetLength(dimension)</code>; <code>array.Length</code> counts all
+elements and is not the bound of an individual dimension. Ensure that the array
+reference does not change between validating its length and accessing its elements.
+</p>
+<p>
+Rectangular arrays created with explicit lower bounds are not necessarily zero-based.
+For these arrays, validate each index against the matching dimension's
+<code>GetLowerBound</code> and <code>GetUpperBound</code>, including both endpoints.
+</p>
+</recommendation>
+
+<example>
+<p>
+In the following example, an integer is parsed from the <code>id</code> query string parameter
+and used directly to write to an array:
+</p>
+<sample src="ImproperValidationOfArrayIndexBad.cs" />
+
+<p>
+The fix is to verify that the index is within <code>0</code> and
+<code>array.Length - 1</code> before using it:
+</p>
+<sample src="ImproperValidationOfArrayIndexGood.cs" />
+</example>
+
+<references>
+<li>MITRE CWE: <a href="https://cwe.mitre.org/data/definitions/129.html">CWE-129: Improper Validation of Array Index</a>.</li>
+<li>Microsoft Learn: <a href="https://learn.microsoft.com/en-us/dotnet/api/system.indexoutofrangeexception">IndexOutOfRangeException Class</a>.</li>
+</references>
+</qhelp>
