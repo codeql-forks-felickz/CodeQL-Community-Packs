@@ -42,6 +42,7 @@ namespace Microsoft.AspNetCore.Mvc
     public class HttpPutAttribute : Attribute { }
     public class HttpPatchAttribute : Attribute { }
     public class HttpDeleteAttribute : Attribute { }
+    public class NonActionAttribute : Attribute { }
 
     public abstract class ControllerBase
     {

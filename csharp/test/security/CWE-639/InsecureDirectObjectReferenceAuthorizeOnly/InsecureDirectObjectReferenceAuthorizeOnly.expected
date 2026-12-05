@@ -38,3 +38,7 @@
 | Controllers.cs:830:21:830:43 | UpdateGenericRegistered | This action only requires an authenticated user and does not check that the current user owns, or is authorized to modify, the resource of the provided ID. |
 | Controllers.cs:850:21:850:42 | UpdateGenericInherited | This action only requires an authenticated user and does not check that the current user owns, or is authorized to modify, the resource of the provided ID. |
 | Controllers.cs:895:21:895:41 | UpdateMultipleGeneric | This action only requires an authenticated user and does not check that the current user owns, or is authorized to modify, the resource of the provided ID. |
+| Controllers.cs:907:21:907:47 | ReplaceDerivedAuthorization | This action only requires an authenticated user and does not check that the current user owns, or is authorized to modify, the resource of the provided ID. |
+| Controllers.cs:939:21:939:41 | ReplaceGenericDerived | This action only requires an authenticated user and does not check that the current user owns, or is authorized to modify, the resource of the provided ID. |
+| Controllers.cs:946:21:946:44 | ReplaceGenericExpression | This action only requires an authenticated user and does not check that the current user owns, or is authorized to modify, the resource of the provided ID. |
+| Controllers.cs:984:30:984:48 | ReplaceOpenOverride | This action only requires an authenticated user and does not check that the current user owns, or is authorized to modify, the resource of the provided ID. |

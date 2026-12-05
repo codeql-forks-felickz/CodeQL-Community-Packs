@@ -18,6 +18,9 @@
             An application's default authorization policy may impose additional requirements.
             Calls or member accesses on types whose names indicate authentication or
             authorization are also treated as checks, even when they do not enforce access.
+            An inherited controller action is reported if any concrete controller that
+            exposes it requires only authentication. Classic ASP.NET MVC and ASP.NET Web API
+            controllers are not covered by the underlying action model.
             CoreWCF contracts are covered, as are System.ServiceModel contracts on services
             explicitly registered with CoreWCF. Classic WCF services without such a
             registration are excluded. For native CoreWCF contracts, concrete service

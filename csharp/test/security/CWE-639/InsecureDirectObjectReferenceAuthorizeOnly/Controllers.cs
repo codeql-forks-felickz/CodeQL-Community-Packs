@@ -900,4 +900,87 @@ namespace QueryFixtures
         [Authorize(Roles = "Administrator")]
         void IMultipleGenericContracts<string>.UpdateMultipleGeneric(int id) { new RecordStore().Update(new RecordStore().Find(id)); }
     }
+
+    public abstract class DerivedAuthorizationBaseController : Controller
+    {
+        [HttpPut]
+        public void ReplaceDerivedAuthorization(int id) { new RecordStore().Update(new RecordStore().Find(id)); } // BAD: one derived controller requires only authentication
+    }
+
+    [Authorize]
+    public class OpenDerivedController : DerivedAuthorizationBaseController { }
+
+    [Authorize(Roles = "Administrator")]
+    public class RestrictedSiblingController : DerivedAuthorizationBaseController { }
+
+    [Authorize]
+    public abstract class RestrictedInheritedBaseController : Controller
+    {
+        [HttpPut]
+        public void ReplaceRestrictedInherited(int id) { new RecordStore().Update(new RecordStore().Find(id)); } // GOOD: the derived controller restricts access
+    }
+
+    [Authorize(Roles = "Administrator")]
+    public class RestrictedInheritedController : RestrictedInheritedBaseController { }
+
+    [Authorize]
+    public abstract class AnonymousInheritedBaseController : Controller
+    {
+        [HttpPut]
+        public void ReplaceAnonymousInherited(int id) { new RecordStore().Update(new RecordStore().Find(id)); } // GOOD for this query: the derived controller allows anonymous access
+    }
+
+    [AllowAnonymous]
+    public class AnonymousInheritedController : AnonymousInheritedBaseController { }
+
+    public abstract class GenericDerivedBaseController<T> : Controller
+    {
+        [HttpPut]
+        public void ReplaceGenericDerived(int id) { new RecordStore().Update(new RecordStore().Find(id)); } // BAD: the constructed base method is exposed by an authenticated controller
+
+        [NonAction]
+        [HttpPut]
+        public void ReplaceGenericNonAction(int id) { new RecordStore().Update(new RecordStore().Find(id)); } // GOOD: the method is not an action
+
+        [HttpPut]
+        public void ReplaceGenericExpression(int id) => new RecordStore().Update(new RecordStore().Find(id)); // BAD: expression-bodied inherited action
+    }
+
+    [Authorize]
+    public class GenericDerivedController : GenericDerivedBaseController<int> { }
+
+    [Authorize]
+    public abstract class GenericRestrictedBaseController<T> : Controller
+    {
+        [HttpPut]
+        public void ReplaceGenericRestricted(int id) { new RecordStore().Update(new RecordStore().Find(id)); } // GOOD: the derived controller restricts access
+    }
+
+    [Authorize(Roles = "Administrator")]
+    public class GenericRestrictedController : GenericRestrictedBaseController<int> { }
+
+    [Authorize]
+    public abstract class RestrictedOverrideBaseController : Controller
+    {
+        [HttpPut]
+        public virtual void ReplaceRestrictedOverride(int id) { new RecordStore().Update(new RecordStore().Find(id)); }
+    }
+
+    [Authorize(Roles = "Administrator")]
+    public class RestrictedOverrideController : RestrictedOverrideBaseController
+    {
+        public override void ReplaceRestrictedOverride(int id) { new RecordStore().Update(new RecordStore().Find(id)); } // GOOD: the derived controller restricts access
+    }
+
+    public abstract class OpenOverrideBaseController : Controller
+    {
+        [Authorize]
+        [HttpPut]
+        public virtual void ReplaceOpenOverride(int id) { new RecordStore().Update(new RecordStore().Find(id)); }
+    }
+
+    public class OpenOverrideController : OpenOverrideBaseController
+    {
+        public override void ReplaceOpenOverride(int id) { new RecordStore().Update(new RecordStore().Find(id)); } // BAD: the override inherits the authentication-only attribute
+    }
 }

@@ -16,6 +16,7 @@
  */
 
 import csharp
+import semmle.code.csharp.frameworks.microsoft.AspNetCore
 import semmle.code.csharp.security.auth.ActionMethods
 private import semmle.code.csharp.security.auth.MissingFunctionLevelAccessControlQuery as MissingAccessControl
 
@@ -143,6 +144,18 @@ private class CoreWcfServiceOperation extends ActionMethod {
   }
 }
 
+// Constructed inherited methods do not have a source body.
+private class SourceMvcActionMethod extends ActionMethod {
+  SourceMvcActionMethod() {
+    this.fromSource() and
+    exists(this.getBody()) and
+    not this.getOverridee*().getAnAttribute() instanceof MicrosoftAspNetCoreMvcNonActionAttribute and
+    exists(MicrosoftAspNetCoreMvcController controller |
+      this = controller.getAnActionMethod().getUnboundDeclaration()
+    )
+  }
+}
+
 bindingset[s]
 private string splitWords(string s) {
   result = s.regexpReplaceAll("([a-z0-9])([A-Z])", "$1_$2").toLowerCase()
@@ -228,7 +241,7 @@ private Attribute getAnApplicableAttribute(ActionMethod m, ValueOrRefType servic
   (
     result = m.getOverridee*().getAnAttribute()
     or
-    result = getAnUnboundBaseClass*(m.getDeclaringType()).getAnAttribute()
+    result = getAnUnboundBaseClass*(serviceType).getAnAttribute()
   )
 }
 
@@ -311,7 +324,17 @@ private predicate isProtectedOnlyByAuthentication(ActionMethod m) {
       serviceType = getACoreWcfServiceType(m)
       or
       not m instanceof CoreWcfServiceOperation and
-      serviceType = m.getDeclaringType()
+      (
+        exists(MicrosoftAspNetCoreMvcController controller |
+          serviceType = controller and
+          m = controller.getAnActionMethod().getUnboundDeclaration()
+        )
+        or
+        not exists(MicrosoftAspNetCoreMvcController controller |
+          m = controller.getAnActionMethod().getUnboundDeclaration()
+        ) and
+        serviceType = m.getDeclaringType()
+      )
     ) and
     exists(Attribute a |
       a = getAnApplicableAttribute(m, serviceType) and
