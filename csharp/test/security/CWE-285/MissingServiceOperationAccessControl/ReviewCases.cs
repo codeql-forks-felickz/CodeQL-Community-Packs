@@ -156,4 +156,52 @@ namespace QueryTest
 
         public void UpdateWithContractBehavior(int id) { Console.WriteLine(id); }
     }
+
+    public static class RoleRepository
+    {
+        public static string LoadRole(int id) => "role";
+    }
+
+    [ServiceContract]
+    public class RoleService
+    {
+        private int lastId;
+
+        private static void Store(int id) { Console.WriteLine(id); }
+
+        [OperationContract]
+        public void UpdateRole(int id) { Store(id); } // $ Alert
+
+        [OperationContract]
+        public void DeleteRole(int id) { Console.WriteLine(lastId); } // $ Alert
+
+        [OperationContract]
+        public void SaveRole(int id) { Console.WriteLine(RoleRepository.LoadRole(id)); } // $ Alert
+    }
+
+    [ServiceContract]
+    public class AuthorizationManagementService
+    {
+        private static void Store(int id) { Console.WriteLine(id); }
+
+        [OperationContract]
+        public void UpdatePolicy(int id) { Store(id); } // $ Alert
+    }
+
+    public static class PermissionRepository
+    {
+        public static bool HasPermission(int id) => true;
+    }
+
+    [ServiceContract]
+    public class PermissionCheckedService
+    {
+        [OperationContract]
+        public void UpdateChecked(int id)
+        {
+            if (!PermissionRepository.HasPermission(id))
+                throw new UnauthorizedAccessException();
+            Console.WriteLine(id);
+        }
+    }
 }

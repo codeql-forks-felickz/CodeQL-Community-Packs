@@ -49,9 +49,29 @@ private string splitWords(string s) {
 }
 
 bindingset[name]
+private string securityWords(string name) {
+  result = splitWords(name.regexpReplaceAll("([A-Z]+)([A-Z][a-z])", "$1_$2"))
+}
+
+bindingset[name]
 private predicate hasAuthorizationName(string name) {
-  splitWords(name.regexpReplaceAll("([A-Z]+)([A-Z][a-z])", "$1_$2"))
-      .regexpMatch("(.*_)?(auth|authn|authz|authenticate|authenticated|authentication|authorize|authorized|authorization|authorise|authorised|authorisation|permission|permissions|principal|role|roles)(_.*)?")
+  securityWords(name)
+      .regexpMatch("(.*_)?(auth|authn|authz|authenticate|authenticated|authentication|authorize|authorized|authorization|authorise|authorised|authorisation)(_.*)?")
+}
+
+bindingset[name]
+private predicate hasSecurityCheckName(string name) {
+  hasAuthorizationName(name)
+  or
+  securityWords(name)
+      .regexpMatch("(.*_)?(is|has|check|verify|validate|require|demand|can)(_.*)?_(role|roles|permission|permissions|principal)(_.*)?")
+}
+
+bindingset[name]
+private predicate hasAuthorizationBehaviorName(string name) {
+  hasAuthorizationName(name)
+  or
+  securityWords(name).regexpMatch("(.*_)?(permission|permissions|principal|role|roles)(_.*)?")
 }
 
 private predicate isStateChanging(ActionMethod m) {
@@ -99,18 +119,33 @@ private class CurrentUserCheck extends Expr {
         .(ValueOrRefType)
         .hasFullyQualifiedName("System.ServiceModel", "ServiceSecurityContext")
     or
-    hasAuthorizationName(this.(Call).getTarget().getName())
+    hasSecurityCheckName(this.(Call).getTarget().getName())
     or
-    hasAuthorizationName(this.(MemberAccess).getTarget().getName())
-    or
-    hasAuthorizationName(this.(Call).getTarget().getDeclaringType().getName())
-    or
-    hasAuthorizationName(this.(MemberAccess).getTarget().getDeclaringType().getName())
+    hasSecurityCheckName(this.(MemberAccess).getTarget().getName())
   }
 }
 
-private predicate checksCurrentUser(ActionMethod m) {
-  exists(CurrentUserCheck check | m.getAnAuthorizingCallable().calls*(check.getEnclosingCallable()))
+private predicate isAuthorizationHelperCheck(WcfServiceOperation m, Expr e) {
+  exists(ValueOrRefType t |
+    (
+      t = e.(Call).getTarget().getDeclaringType()
+      or
+      t = e.(MemberAccess).getTarget().getDeclaringType()
+    ) and
+    hasAuthorizationName(t.getName()) and
+    not t.getUnboundDeclaration() = m.getDeclaringType().getABaseType*().getUnboundDeclaration()
+  )
+}
+
+private predicate checksCurrentUser(WcfServiceOperation m) {
+  exists(Expr check |
+    (
+      check instanceof CurrentUserCheck
+      or
+      isAuthorizationHelperCheck(m, check)
+    ) and
+    m.getAnAuthorizingCallable().calls*(check.getEnclosingCallable())
+  )
 }
 
 private Class getAnUnboundBaseClass(ValueOrRefType t) {
@@ -173,7 +208,7 @@ private Attribute getAnApplicableAttribute(WcfServiceOperation m) {
 private predicate isWcfAuthorizationAttribute(Attribute a) {
   a.getType().hasFullyQualifiedName("System.Security.Permissions", "PrincipalPermissionAttribute")
   or
-  hasAuthorizationName(a.getType().getABaseType*().getName()) and
+  hasAuthorizationBehaviorName(a.getType().getABaseType*().getName()) and
   (
     a.getTarget() instanceof Method and
     a.getType()

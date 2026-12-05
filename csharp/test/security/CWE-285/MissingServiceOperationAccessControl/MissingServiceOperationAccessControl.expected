@@ -9,6 +9,10 @@
 | ReviewCases.cs:131:21:131:36 | DeleteExpression | This service operation modifies the resource of the provided ID without checking that the caller is authorized to do so. |
 | ReviewCases.cs:139:21:139:32 | UpdateAuthor | This service operation modifies the resource of the provided ID without checking that the caller is authorized to do so. |
 | ReviewCases.cs:155:21:155:39 | UpdateNamedResource | This service operation modifies the resource of the provided ID without checking that the caller is authorized to do so. |
+| ReviewCases.cs:173:21:173:30 | UpdateRole | This service operation modifies the resource of the provided ID without checking that the caller is authorized to do so. |
+| ReviewCases.cs:176:21:176:30 | DeleteRole | This service operation modifies the resource of the provided ID without checking that the caller is authorized to do so. |
+| ReviewCases.cs:179:21:179:28 | SaveRole | This service operation modifies the resource of the provided ID without checking that the caller is authorized to do so. |
+| ReviewCases.cs:188:21:188:32 | UpdatePolicy | This service operation modifies the resource of the provided ID without checking that the caller is authorized to do so. |
 | ServiceCases.cs:18:21:18:30 | UpdateItem | This service operation modifies the resource of the provided ID without checking that the caller is authorized to do so. |
 | ServiceCases.cs:21:21:21:30 | RemoveItem | This service operation modifies the resource of the provided ID without checking that the caller is authorized to do so. |
 | ServiceCases.cs:25:21:25:29 | PurgeItem | This service operation modifies the resource of the provided ID without checking that the caller is authorized to do so. |
