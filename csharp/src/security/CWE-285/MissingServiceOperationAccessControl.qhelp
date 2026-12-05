@@ -1,0 +1,30 @@
+<!DOCTYPE qhelp PUBLIC
+  "-//Semmle//qhelp//EN"
+  "qhelp.dtd">
+<qhelp>
+<overview>
+<p>
+A Windows Communication Foundation (WCF) operation may be remotely callable when it is marked
+with <code>OperationContract</code> on a service contract. If a state-changing operation accepts
+a resource identifier without restricting access, a caller may be able to modify another
+user's resource.
+</p>
+<p>
+This query uses operation and parameter names to identify potentially affected methods. It
+treats WCF authorization behaviors, principal-permission attributes, uses of caller identity,
+and applicable <code>web.config</code> deny rules in ASP.NET compatibility mode as possible
+access controls. It does not establish that these controls are sufficient for the particular
+resource. ASP.NET MVC or Web API authorization attributes alone do not secure a WCF operation.
+</p>
+</overview>
+<recommendation>
+<p>
+Authenticate callers and verify that each caller is authorized to modify the specific resource
+before making changes. Avoid exposing state-changing operations through HTTP GET.
+</p>
+</recommendation>
+<references>
+<li><a href="https://learn.microsoft.com/en-us/dotnet/framework/wcf/feature-details/authorization-in-wcf">Authorization in WCF</a>.</li>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html">Insecure Direct Object Reference Prevention Cheat Sheet</a>.</li>
+</references>
+</qhelp>
