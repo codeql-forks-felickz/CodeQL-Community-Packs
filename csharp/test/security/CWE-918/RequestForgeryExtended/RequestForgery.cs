@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -285,6 +286,69 @@ namespace RequestForgeryTests
         {
             return await client.GetStringAsync($"http://{a}.{b}.{c}.{d}/");
         }
+
+        private static readonly HashSet<string> IgnoreCaseUrls = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "https://imports.example.com/feed"
+        };
+
+        // GOOD: a built-in string comparer still compares the full URL.
+        [HttpGet("allowlist-ignorecase")]
+        public async Task<string> ImportAllowListIgnoreCase(string url)
+        {
+            if (IgnoreCaseUrls.Contains(url))
+            {
+                return await client.GetStringAsync(url);
+            }
+            return null;
+        }
+
+        private static readonly HashSet<string> PathComparedUrls = new HashSet<string>(new PathComparer())
+        {
+            "https://imports.example.com/feed"
+        };
+
+        // BAD: the allowlist compares URLs by path only.
+        [HttpGet("allowlist-comparer")]
+        public async Task<string> ImportAllowListCustomComparer(string url)
+        {
+            if (PathComparedUrls.Contains(url))
+            {
+                return await client.GetStringAsync(url);
+            }
+            return null;
+        }
+
+        // BAD: the membership check compares URLs by path only.
+        [HttpGet("allowlist-explicit-comparer")]
+        public async Task<string> ImportAllowListExplicitComparer(string url)
+        {
+            if (AllowedUrls.Contains(url, new PathComparer()))
+            {
+                return await client.GetStringAsync(url);
+            }
+            return null;
+        }
+
+        // BAD: enum values can still carry a numeric host part.
+        [HttpGet("enum-host")]
+        public async Task<string> ImportEnumHost(string input)
+        {
+            var octet = (Octet)int.Parse(input);
+            return await client.GetStringAsync($"http://{(int)octet}.0.0.1/");
+        }
+    }
+
+    public enum Octet
+    {
+        Zero
+    }
+
+    public class PathComparer : IEqualityComparer<string>
+    {
+        public bool Equals(string x, string y) => new Uri(x).AbsolutePath == new Uri(y).AbsolutePath;
+
+        public int GetHashCode(string obj) => 0;
     }
 
     public class SubstringValidator

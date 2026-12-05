@@ -33,6 +33,16 @@ module RequestForgery {
     predicate isSink(DataFlow::Node sink) { sink instanceof Sink }
 
     predicate isBarrier(DataFlow::Node node) { node instanceof Barrier }
+
+    /**
+     * Holds if taint flows through a cast to or from an enum type, as enum values can still
+     * carry attacker-controlled numbers, for example an octet of an IP address.
+     */
+    predicate isAdditionalFlowStep(DataFlow::Node pred, DataFlow::Node succ) {
+      exists(CastExpr cast | cast = succ.asExpr() and pred.asExpr() = cast.getExpr() |
+        cast.getType() instanceof Enum or cast.getExpr().getType() instanceof Enum
+      )
+    }
   }
 
   /**
@@ -234,11 +244,36 @@ module RequestForgery {
   }
 
   /**
+   * Holds if `arg` is an equality comparer other than one of the built-in
+   * `System.StringComparer` comparers, so it may not compare urls by their full value.
+   */
+  private predicate isCustomComparer(Expr arg) {
+    arg.getType()
+        .(ValueOrRefType)
+        .getABaseType*()
+        .getUnboundDeclaration()
+        .hasFullyQualifiedName("System.Collections.Generic", "IEqualityComparer`1") and
+    not arg.(PropertyAccess)
+        .getProperty()
+        .getDeclaringType()
+        .hasFullyQualifiedName("System", "StringComparer")
+  }
+
+  /** Holds if `collection` may have been constructed with a custom equality comparer. */
+  private predicate mayUseCustomComparer(Expr collection) {
+    exists(ObjectCreation oc | isCustomComparer(oc.getAnArgument()) |
+      DataFlow::localExprFlow(oc, collection)
+      or
+      exists(Assignable v | collection = v.getAnAccess() and oc = v.getAnAssignedValue())
+    )
+  }
+
+  /**
    * A collection membership check of the url against a trusted allowlist, for example
    * `allowed.Contains(url)` where `allowed` implements `ICollection<T>`, or
    * `Enumerable.Contains(allowed, url)`, is assumed to be a guard for Server Side Request
-   * Forgery(SSRF) Vulnerabilities. Arbitrary methods that happen to be named `Contains`
-   * are not guards.
+   * Forgery(SSRF) Vulnerabilities. Arbitrary methods that happen to be named `Contains`,
+   * and membership checks that use a custom equality comparer, are not guards.
    */
   private predicate allowListGuard(Guard g, Expr e, GuardValue v) {
     exists(MethodCall mc, Method m, Expr collection | mc = g and m = mc.getTarget() |
@@ -253,10 +288,12 @@ module RequestForgery {
         e = mc.getArgument(0)
         or
         m.hasFullyQualifiedName("System.Linq", "Enumerable", "Contains") and
+        mc.getNumberOfArguments() = 2 and
         collection = mc.getArgument(0) and
         e = mc.getArgument(1)
       ) and
       not mayBeUntrusted(collection) and
+      not mayUseCustomComparer(collection) and
       v.asBooleanValue() = true
     )
   }
@@ -294,9 +331,9 @@ module RequestForgery {
   }
 
   /**
-   * A value of a type that cannot encode a host, such as `bool`, an enum, a date or a
-   * `Guid`. Numeric values are not barriers, as they can still select a host, for example
-   * through the octets of an IP address.
+   * A value of a type that cannot encode a host, such as `bool`, a date or a `Guid`.
+   * Numeric and enum values are not barriers, as they can still select a host, for
+   * example through the octets of an IP address.
    */
   private class SimpleTypeBarrier extends Barrier {
     SimpleTypeBarrier() {
@@ -305,7 +342,6 @@ module RequestForgery {
         t = this.(DataFlow::ExprNode).getType().(NullableType).getUnderlyingType()
       |
         t instanceof BoolType or
-        t instanceof Enum or
         t instanceof SystemDateTimeStruct or
         t instanceof SystemDateTimeOffsetStruct
       )
