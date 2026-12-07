@@ -48,26 +48,23 @@ predicate sameBuilder(CorsPolicyBuilderCall c1, CorsPolicyBuilderCall c2) {
       (
         r1 = v.getAnAccess() and
         initialization.getVariable() = v and
-        (r2 = initialization.getInitializer() or r2.getParent*() = initialization.getInitializer())
+        (
+          r2 = initialization.getInitializer() or
+          r2 = getChainRoot(initialization.getInitializer())
+        )
         or
         r2 = v.getAnAccess() and
         initialization.getVariable() = v and
-        (r1 = initialization.getInitializer() or r1.getParent*() = initialization.getInitializer())
+        (
+          r1 = initialization.getInitializer() or
+          r1 = getChainRoot(initialization.getInitializer())
+        )
       ) and
       not exists(Assignment reassignment |
         reassignment.getTargetVariable() = v and
         not reassignment instanceof LocalVariableDeclAndInitExpr
       )
     )
-  )
-}
-
-/** Holds if `c` is inside an if branch. */
-private predicate isConditionalOverride(CorsPolicyBuilderCall c) {
-  exists(IfStmt branch |
-    c.getEnclosingStmt().getParent*() = branch.getThen()
-    or
-    c.getEnclosingStmt().getParent*() = branch.getElse()
   )
 }
 
@@ -84,6 +81,12 @@ private predicate callComesAfter(CorsPolicyBuilderCall earlier, CorsPolicyBuilde
   )
 }
 
+/** Holds if execution can proceed from `earlier` to `later`. */
+private predicate callCanComeAfter(CorsPolicyBuilderCall earlier, CorsPolicyBuilderCall later) {
+  earlier.getEnclosingCallable() = later.getEnclosingCallable() and
+  later.reachableFrom(earlier)
+}
+
 /**
  * Holds if `override` runs before every explicit build that follows `configured`.
  * With a configuration callback, the framework builds the policy after the callback returns.
@@ -94,18 +97,29 @@ private predicate precedesPolicyConstruction(
   not exists(CorsPolicyBuilderCall build |
     build.getTarget().hasName("Build") and
     sameBuilder(configured, build) and
-    callComesAfter(configured, build) and
-    not callComesAfter(override, build)
+    callCanComeAfter(configured, build) and
+    not override.getControlFlowNode().dominates(build.getControlFlowNode())
   )
 }
 
-/** Holds if `e` is the literal boolean value `true`. */
-private predicate isLiteralTrue(Expr e) {
+/** Holds if `e` is provably true. */
+private predicate isAlwaysTrue(Expr e) {
   e.(BoolLiteral).getBoolValue() = true
   or
+  e.getValue() = "true"
+  or
   e instanceof ConditionalExpr and
-  isLiteralTrue(e.(ConditionalExpr).getThen()) and
-  isLiteralTrue(e.(ConditionalExpr).getElse())
+  isAlwaysTrue(e.(ConditionalExpr).getThen()) and
+  isAlwaysTrue(e.(ConditionalExpr).getElse())
+  or
+  exists(Callable target | e = target.getACall() and alwaysReturnsTrue(target))
+}
+
+/** Holds if a callable returns only true and contains no explicit throw. */
+private predicate alwaysReturnsTrue(Callable allowed) {
+  allowed.getReturnType() instanceof BoolType and
+  not exists(ThrowElement thrown | thrown.getEnclosingCallable() = allowed) and
+  forex(Expr returnedExpr | allowed.canReturn(returnedExpr) | isAlwaysTrue(returnedExpr))
 }
 
 /**
@@ -117,9 +131,7 @@ predicate setIsOriginAllowedReturnsTrue(MethodCall mc) {
         "SetIsOriginAllowed") and
   exists(Callable allowed |
     allowed = getCallableFromExpr(mc.getArgument(0)) and
-    allowed.getReturnType() instanceof BoolType and
-    exists(Expr returnedExpr | allowed.canReturn(returnedExpr)) and
-    forex(Expr returnedExpr | allowed.canReturn(returnedExpr) | isLiteralTrue(returnedExpr))
+    alwaysReturnsTrue(allowed)
   )
 }
 
@@ -130,18 +142,15 @@ predicate allowsAnyOrigin(CorsPolicyBuilderCall c) {
   setIsOriginAllowedReturnsTrue(c)
 }
 
-/** Holds if `c` replaces an any-origin setting with a statically known restrictive setting. */
-private predicate restrictsOrigins(CorsPolicyBuilderCall c) {
+/** Holds if `c` appends a known nonempty set of origins to the origin list. */
+private predicate appendsOrigins(CorsPolicyBuilderCall c) {
   c.getTarget().hasName("WithOrigins") and
   c.getNumberOfArguments() > 0 and
-  forall(Expr argument | argument = c.getAnArgument() |
-    exists(StringLiteral origin |
-      origin = argument and
-      origin.getValue() != "*" and
-      origin.getValue() != "null"
-    )
-  )
-  or
+  forall(Expr argument | argument = c.getAnArgument() | argument instanceof StringLiteral)
+}
+
+/** Holds if `c` installs a known restrictive origin predicate. */
+private predicate restrictsPredicate(CorsPolicyBuilderCall c) {
   c.getTarget().hasName("SetIsOriginAllowed") and
   exists(
     Callable allowed, EqualityOperation comparison, VariableAccess parameter, StringLiteral origin
@@ -159,6 +168,124 @@ private predicate restrictsOrigins(CorsPolicyBuilderCall c) {
 }
 
 /**
+ * Holds if `target` receives the builder supplied as `parameter`, including through
+ * arguments of helper methods.
+ */
+private predicate builderFromParameter(Parameter parameter, Expr target) {
+  parameter
+      .getType()
+      .hasFullyQualifiedName("Microsoft.AspNetCore.Cors.Infrastructure", "CorsPolicyBuilder") and
+  (
+    DataFlow::localExprFlow(parameter.getAnAccess(), target)
+    or
+    exists(MethodCall call, Parameter next, int i |
+      next = call.getTarget().getParameter(i) and
+      builderFromParameter(parameter, call.getArgument(i)) and
+      builderFromParameter(next, target)
+    )
+  )
+}
+
+/** Holds if the call configures the builder passed to the registration callback. */
+private predicate configuresCallbackBuilder(Callable callback, CorsPolicyBuilderCall call) {
+  builderFromParameter(callback.getParameter(0), getChainRoot(call))
+}
+
+/** A callback whose policy is registered and used. */
+private predicate registeredPolicyCallback(Callable callback) {
+  exists(MethodCall addPolicy |
+    addPolicy
+        .getTarget()
+        .hasFullyQualifiedName("Microsoft.AspNetCore.Cors.Infrastructure.CorsOptions", "AddPolicy") and
+    usedPolicy(addPolicy) and
+    callback = getCallableFromExpr(addPolicy.getArgument(1))
+    or
+    addPolicy
+        .getTarget()
+        .hasFullyQualifiedName("Microsoft.AspNetCore.Cors.Infrastructure.CorsOptions",
+          "AddDefaultPolicy") and
+    callback = getCallableFromExpr(addPolicy.getArgument(0))
+  )
+}
+
+/**
+ * Gets the call in the callback at which a setting is applied to its builder, either
+ * directly or by passing the builder to a helper.
+ */
+private MethodCall callbackSettingAnchor(Callable callback, CorsPolicyBuilderCall setting) {
+  setting.getEnclosingCallable() = callback and
+  configuresCallbackBuilder(callback, setting) and
+  result = setting
+  or
+  exists(Parameter parameter, int i |
+    result.getEnclosingCallable() = callback and
+    parameter = result.getTarget().getParameter(i) and
+    builderFromParameter(callback.getParameter(0), result.getArgument(i)) and
+    builderFromParameter(parameter, getChainRoot(setting))
+  )
+}
+
+/** Holds if no reachable explicit build can precede this callback override. */
+private predicate callbackOverridePrecedesBuild(
+  Callable callback, MethodCall configuredAnchor, CorsPolicyBuilderCall override
+) {
+  not exists(CorsPolicyBuilderCall build |
+    build.getTarget().hasName("Build") and
+    build.getEnclosingCallable() = callback and
+    configuresCallbackBuilder(callback, build) and
+    build.reachableFrom(configuredAnchor) and
+    not override.getControlFlowNode().dominates(build.getControlFlowNode())
+  )
+}
+
+/** Holds if a callback combines settings configured at distinct call sites. */
+private predicate splitCallbackSettings(
+  CorsPolicyBuilderCall credentials, CorsPolicyBuilderCall anyOrigin
+) {
+  exists(Callable callback, MethodCall credentialsAnchor, MethodCall originAnchor |
+    registeredPolicyCallback(callback) and
+    credentialsAnchor = callbackSettingAnchor(callback, credentials) and
+    originAnchor = callbackSettingAnchor(callback, anyOrigin) and
+    credentialsAnchor != originAnchor and
+    (
+      credentialsAnchor.reachableFrom(originAnchor)
+      or
+      originAnchor.reachableFrom(credentialsAnchor)
+    ) and
+    not exists(CorsPolicyBuilderCall override |
+      override.getTarget().hasName("DisallowCredentials") and
+      (
+        sameBuilder(credentials, override) and
+        callComesAfter(credentials, override) and
+        precedesPolicyConstruction(credentials, override)
+        or
+        override.getEnclosingCallable() = callback and
+        configuresCallbackBuilder(callback, override) and
+        override.getControlFlowNode().postDominates(credentialsAnchor.getControlFlowNode()) and
+        callbackOverridePrecedesBuild(callback, credentialsAnchor, override)
+      )
+    ) and
+    not exists(CorsPolicyBuilderCall override |
+      (
+        anyOrigin.getTarget().hasName("AllowAnyOrigin") and appendsOrigins(override)
+        or
+        setIsOriginAllowedReturnsTrue(anyOrigin) and restrictsPredicate(override)
+      ) and
+      (
+        sameBuilder(anyOrigin, override) and
+        callComesAfter(anyOrigin, override) and
+        precedesPolicyConstruction(anyOrigin, override)
+        or
+        override.getEnclosingCallable() = callback and
+        configuresCallbackBuilder(callback, override) and
+        override.getControlFlowNode().postDominates(originAnchor.getControlFlowNode()) and
+        callbackOverridePrecedesBuild(callback, originAnchor, override)
+      )
+    )
+  )
+}
+
+/**
  * Holds if the credentials and origin settings are part of an active named policy,
  * the default policy, or a built policy.
  */
@@ -169,15 +296,15 @@ private predicate activePolicy(CorsPolicyBuilderCall credentials, CorsPolicyBuil
           .getTarget()
           .hasFullyQualifiedName("Microsoft.AspNetCore.Cors.Infrastructure.CorsOptions", "AddPolicy") and
       usedPolicy(addPolicy) and
-      getCallableFromExpr(addPolicy.getArgument(1)) = credentials.getEnclosingCallable() and
-      getCallableFromExpr(addPolicy.getArgument(1)) = anyOrigin.getEnclosingCallable()
+      configuresCallbackBuilder(getCallableFromExpr(addPolicy.getArgument(1)), credentials) and
+      configuresCallbackBuilder(getCallableFromExpr(addPolicy.getArgument(1)), anyOrigin)
       or
       addPolicy
           .getTarget()
           .hasFullyQualifiedName("Microsoft.AspNetCore.Cors.Infrastructure.CorsOptions",
             "AddDefaultPolicy") and
-      getCallableFromExpr(addPolicy.getArgument(0)) = credentials.getEnclosingCallable() and
-      getCallableFromExpr(addPolicy.getArgument(0)) = anyOrigin.getEnclosingCallable()
+      configuresCallbackBuilder(getCallableFromExpr(addPolicy.getArgument(0)), credentials) and
+      configuresCallbackBuilder(getCallableFromExpr(addPolicy.getArgument(0)), anyOrigin)
     )
   )
   or
@@ -185,8 +312,8 @@ private predicate activePolicy(CorsPolicyBuilderCall credentials, CorsPolicyBuil
     build.getTarget().hasName("Build") and
     sameBuilder(credentials, build) and
     sameBuilder(anyOrigin, build) and
-    callComesAfter(credentials, build) and
-    callComesAfter(anyOrigin, build)
+    callCanComeAfter(credentials, build) and
+    callCanComeAfter(anyOrigin, build)
   )
 }
 
@@ -196,21 +323,33 @@ predicate corsMisconfigurationCredentials(
 ) {
   credentials.getTarget().hasName("AllowCredentials") and
   allowsAnyOrigin(anyOrigin) and
-  sameBuilder(credentials, anyOrigin) and
-  activePolicy(credentials, anyOrigin) and
-  not exists(CorsPolicyBuilderCall override |
-    override.getTarget().hasName("DisallowCredentials") and
-    sameBuilder(credentials, override) and
-    not isConditionalOverride(override) and
-    callComesAfter(credentials, override) and
-    precedesPolicyConstruction(credentials, override)
-  ) and
-  not exists(CorsPolicyBuilderCall override |
-    restrictsOrigins(override) and
-    sameBuilder(anyOrigin, override) and
-    not isConditionalOverride(override) and
-    callComesAfter(anyOrigin, override) and
-    precedesPolicyConstruction(anyOrigin, override)
+  (
+    credentials.getEnclosingCallable() != anyOrigin.getEnclosingCallable() and
+    splitCallbackSettings(credentials, anyOrigin)
+    or
+    sameBuilder(credentials, anyOrigin) and
+    (
+      callCanComeAfter(credentials, anyOrigin)
+      or
+      callCanComeAfter(anyOrigin, credentials)
+    ) and
+    activePolicy(credentials, anyOrigin) and
+    not exists(CorsPolicyBuilderCall override |
+      override.getTarget().hasName("DisallowCredentials") and
+      sameBuilder(credentials, override) and
+      callComesAfter(credentials, override) and
+      precedesPolicyConstruction(credentials, override)
+    ) and
+    not exists(CorsPolicyBuilderCall override |
+      (
+        anyOrigin.getTarget().hasName("AllowAnyOrigin") and appendsOrigins(override)
+        or
+        setIsOriginAllowedReturnsTrue(anyOrigin) and restrictsPredicate(override)
+      ) and
+      sameBuilder(anyOrigin, override) and
+      callComesAfter(anyOrigin, override) and
+      precedesPolicyConstruction(anyOrigin, override)
+    )
   )
 }
 

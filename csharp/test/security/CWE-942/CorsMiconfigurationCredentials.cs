@@ -139,6 +139,16 @@ public class Startup {
       return null;
     }
 
+    public CorsPolicy SameBranchOriginOverride(bool enabled) {
+      if (enabled) {
+        var b = new CorsPolicyBuilder();
+        b.AllowAnyOrigin().AllowCredentials();
+        b.WithOrigins("https://app.example.com");
+        return b.Build(); // GOOD
+      }
+      return null;
+    }
+
     public CorsPolicy ConstantExpression() =>
       new CorsPolicyBuilder().SetIsOriginAllowed(_ => !false).AllowCredentials().Build(); // BAD
 
@@ -148,6 +158,9 @@ public class Startup {
     public CorsPolicy HelperPredicate() =>
       new CorsPolicyBuilder().SetIsOriginAllowed(AlwaysTrue).AllowCredentials().Build(); // BAD
 
+    public CorsPolicy CalledHelperPredicate() =>
+      new CorsPolicyBuilder().SetIsOriginAllowed(origin => AlwaysTrue(origin)).AllowCredentials().Build(); // BAD
+
     public CorsPolicy RejectingThrow() =>
       new CorsPolicyBuilder().SetIsOriginAllowed(origin => {
         if (origin != "https://app.example.com") throw new Exception();
@@ -156,7 +169,7 @@ public class Startup {
 
     public void DiscardedBuilder() {
       new CorsOptions().AddDefaultPolicy(b => {
-        new CorsPolicyBuilder().AllowAnyOrigin().AllowCredentials(); // GOOD: discarded
+        new CorsPolicyBuilder().SetIsOriginAllowed(_ => true).AllowCredentials(); // GOOD: discarded
       });
     }
 
@@ -164,12 +177,42 @@ public class Startup {
       b.SetIsOriginAllowed(_ => true).AllowCredentials(); // BAD: configures callback builder
     }
 
+    private static void ConfigureNamed(CorsPolicyBuilder b) {
+      b.SetIsOriginAllowed(_ => true).AllowCredentials(); // BAD
+    }
+
+    private static void ConfigureUnrelated(CorsPolicyBuilder b) {
+      b.SetIsOriginAllowed(_ => true).AllowCredentials(); // GOOD: unrelated builder
+    }
+
+    private static void EnableCredentials(CorsPolicyBuilder b) {
+      b.AllowCredentials();
+    }
+
+    public void SplitHelper() {
+      new CorsOptions().AddDefaultPolicy(b => {
+        b.SetIsOriginAllowed(_ => true); // BAD: credentials configured in helper
+        EnableCredentials(b);
+      });
+    }
+
     public void DefaultHelper() {
       new CorsOptions().AddDefaultPolicy(b => Configure(b));
     }
 
+    public void DefaultAlias() {
+      new CorsOptions().AddDefaultPolicy(b => {
+        var alias = b;
+        alias.SetIsOriginAllowed(_ => true).AllowCredentials(); // BAD
+      });
+    }
+
+    public void UnrelatedHelperBuilder() {
+      new CorsOptions().AddDefaultPolicy(b => ConfigureUnrelated(new CorsPolicyBuilder())); // GOOD
+    }
+
     public void NamedHelper() {
-      new CorsOptions().AddPolicy("Helper", b => Configure(b));
+      new CorsOptions().AddPolicy("Helper", b => ConfigureNamed(b));
       CorsMiddlewareExtensions.UseCors(null, "Helper");
     }
 
@@ -178,6 +221,14 @@ public class Startup {
       b.SetIsOriginAllowed(_ => true).AllowCredentials();
       if (enabled) return b.Build(); // BAD
       return null;
+    }
+
+    public CorsPolicy BuildBeforeOverride(bool enabled) {
+      var b = new CorsPolicyBuilder();
+      b.SetIsOriginAllowed(_ => true).AllowCredentials(); // BAD: one build precedes the override
+      if (enabled) return b.Build();
+      b.DisallowCredentials();
+      return b.Build();
     }
 
     public CorsPolicy ExclusiveBranches(bool flag) {
@@ -241,5 +292,128 @@ public class Startup {
     var options = new CorsOptions();
     options.AddPolicy("Unused",
       builder => builder.AllowAnyOrigin().AllowCredentials());
+  }
+
+  private static void EnableOrigin(CorsPolicyBuilder b) {
+    b.SetIsOriginAllowed(_ => true);
+  }
+
+  public void SplitOriginHelper() {
+    new CorsOptions().AddDefaultPolicy(b => {
+      EnableOrigin(b);
+      b.AllowCredentials(); // BAD: origin configured in helper
+    });
+  }
+
+  private static void EnableThenDisable(CorsPolicyBuilder b) {
+    b.AllowCredentials();
+    b.DisallowCredentials();
+  }
+
+  public void SplitHelperDisabledInside() {
+    new CorsOptions().AddDefaultPolicy(b => {
+      b.SetIsOriginAllowed(_ => true);
+      EnableThenDisable(b); // GOOD: the helper disables credentials
+    });
+  }
+
+  private static void EnableBeforeOverride(CorsPolicyBuilder b) {
+    b.AllowCredentials();
+  }
+
+  public void SplitHelperDisabledAfter() {
+    new CorsOptions().AddDefaultPolicy(b => {
+      b.SetIsOriginAllowed(_ => true);
+      EnableBeforeOverride(b);
+      b.DisallowCredentials(); // GOOD: the callback disables credentials
+    });
+  }
+
+  private static void EnableOnlyOnElse(CorsPolicyBuilder b) {
+    b.AllowCredentials();
+  }
+
+  public void SplitHelperExclusive(bool flag) {
+    new CorsOptions().AddDefaultPolicy(b => {
+      if (flag) b.SetIsOriginAllowed(_ => true);
+      else EnableOnlyOnElse(b); // GOOD: the two settings are mutually exclusive
+    });
+  }
+
+  private static void EnableOnOtherBuilder(CorsPolicyBuilder b) {
+    b.AllowCredentials();
+  }
+
+  public void SplitHelperOtherBuilder() {
+    new CorsOptions().AddDefaultPolicy(b => {
+      b.SetIsOriginAllowed(_ => true);
+      EnableOnOtherBuilder(new CorsPolicyBuilder()); // GOOD: not the callback builder
+    });
+  }
+
+  private static void EnableNamedOrigin(CorsPolicyBuilder b) {
+    b.SetIsOriginAllowed(_ => true);
+  }
+
+  private static void EnableNamedCredentials(CorsPolicyBuilder b) {
+    b.AllowCredentials(); // BAD: both helpers configure the named policy
+  }
+
+  public void NamedSplitHelpers() {
+    new CorsOptions().AddPolicy("Split", b => {
+      EnableNamedOrigin(b);
+      EnableNamedCredentials(b);
+    });
+    CorsMiddlewareExtensions.UseCors(null, "Split");
+  }
+
+  private static void EnableUnusedCredentials(CorsPolicyBuilder b) {
+    b.AllowCredentials(); // GOOD: the named policy is unused
+  }
+
+  public void UnusedSplitHelper() {
+    new CorsOptions().AddPolicy("UnusedSplit", b => {
+      b.SetIsOriginAllowed(_ => true);
+      EnableUnusedCredentials(b);
+    });
+  }
+
+  private static void EnableBeforeBuild(CorsPolicyBuilder b) {
+    b.AllowCredentials(); // BAD: one build precedes the callback override
+  }
+
+  private static void Observe(CorsPolicy policy) { }
+
+  public void SplitBuildBeforeOverride(bool enabled) {
+    new CorsOptions().AddDefaultPolicy(b => {
+      b.SetIsOriginAllowed(_ => true);
+      EnableBeforeBuild(b);
+      if (enabled) Observe(b.Build());
+      b.DisallowCredentials();
+    });
+  }
+
+  private static void EnableConditionallyDisabled(CorsPolicyBuilder b, bool disable) {
+    b.AllowCredentials(); // BAD: the override is conditional
+    if (disable) b.DisallowCredentials();
+  }
+
+  public void SplitConditionalOverride(bool disable) {
+    new CorsOptions().AddDefaultPolicy(b => {
+      b.SetIsOriginAllowed(_ => true);
+      EnableConditionallyDisabled(b, disable);
+    });
+  }
+
+  private static void NestedOrigin(CorsPolicyBuilder b) => b.SetIsOriginAllowed(_ => true);
+  private static void NestedCredentials(CorsPolicyBuilder b) => b.AllowCredentials();
+
+  private static void NestedSettings(CorsPolicyBuilder b) {
+    NestedOrigin(b);
+    NestedCredentials(b);
+  }
+
+  public void NestedSplit() {
+    new CorsOptions().AddDefaultPolicy(b => NestedSettings(b)); // BAD: not currently detected
   }
 }
