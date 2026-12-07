@@ -1,5 +1,6 @@
 using System.Linq;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Api
@@ -130,10 +131,10 @@ namespace Api
         }
 
         [HttpGet("{id}")]
-        public IActionResult GetOwned(int id, Microsoft.AspNetCore.Http.ISession session) // $ Source
+        public IActionResult GetOwned(int id, ISession session) // $ Source
         {
-            int sessionUserId = Microsoft.AspNetCore.Http.SessionExtensions.GetInt32(session, "UserId");
-            return Ok(_context.Users.Where(user => user.ID == sessionUserId)
+            string sessionUserId = session.GetString("UserId");
+            return Ok(_context.Users.Where(user => user.email == sessionUserId)
                 .SingleOrDefault(user => user.ID == id));
         }
     }

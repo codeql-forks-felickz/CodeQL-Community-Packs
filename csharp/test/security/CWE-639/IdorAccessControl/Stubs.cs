@@ -148,7 +148,8 @@ namespace Microsoft.AspNetCore.Http
 
     public static class SessionExtensions
     {
-        public static int GetInt32(ISession session, string key) => 0;
+        public static int GetInt32(this ISession session, string key) => 0;
+        public static string GetString(this ISession session, string key) => null;
     }
 }
 
