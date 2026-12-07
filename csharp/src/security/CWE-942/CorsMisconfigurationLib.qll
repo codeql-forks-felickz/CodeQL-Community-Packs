@@ -135,18 +135,69 @@ predicate setIsOriginAllowedReturnsTrue(MethodCall mc) {
   )
 }
 
-/** Holds if `c` makes the policy accept every origin. */
-predicate allowsAnyOrigin(CorsPolicyBuilderCall c) {
-  c.getTarget().hasName("AllowAnyOrigin")
-  or
-  setIsOriginAllowedReturnsTrue(c)
-}
-
 /** Holds if `c` appends a known nonempty set of origins to the origin list. */
 private predicate appendsOrigins(CorsPolicyBuilderCall c) {
   c.getTarget().hasName("WithOrigins") and
   c.getNumberOfArguments() > 0 and
   forall(Expr argument | argument = c.getAnArgument() | argument instanceof StringLiteral)
+}
+
+/** Holds if `c` appends the only origin to a freshly created empty builder. */
+private predicate singletonWildcardOrigins(CorsPolicyBuilderCall c) {
+  c.getTarget().hasName("WithOrigins") and
+  c.getNumberOfArguments() = 1 and
+  c.getArgument(0).(StringLiteral).getValue() = "*" and
+  exists(ObjectCreation creation |
+    creation
+        .getType()
+        .hasFullyQualifiedName("Microsoft.AspNetCore.Cors.Infrastructure", "CorsPolicyBuilder") and
+    creation.getNumberOfArguments() = 0 and
+    (
+      getChainRoot(c) = creation
+      or
+      exists(LocalVariable v, LocalVariableDeclAndInitExpr initialization |
+        getChainRoot(c) = v.getAnAccess() and
+        initialization.getVariable() = v and
+        initialization.getInitializer() = creation and
+        not exists(Assignment reassignment |
+          reassignment.getTargetVariable() = v and
+          not reassignment instanceof LocalVariableDeclAndInitExpr
+        )
+      )
+    )
+  ) and
+  not exists(CorsPolicyBuilderCall earlier |
+    earlier != c and
+    earlier.getTarget().hasName(["AllowAnyOrigin", "WithOrigins"]) and
+    sameBuilder(earlier, c) and
+    callCanComeAfter(earlier, c)
+  ) and
+  not exists(MethodCall otherCall, LocalVariable v |
+    (
+      getChainRoot(c) = v.getAnAccess()
+      or
+      exists(LocalVariableDeclAndInitExpr initialization |
+        initialization.getVariable() = v and
+        (
+          initialization.getInitializer() = c
+          or
+          getChainRoot(initialization.getInitializer()) = getChainRoot(c)
+        )
+      )
+    ) and
+    otherCall.getAnArgument() = v.getAnAccess() and
+    otherCall.getEnclosingCallable() = c.getEnclosingCallable() and
+    (c.reachableFrom(otherCall) or otherCall.reachableFrom(c))
+  )
+}
+
+/** Holds if `c` makes the policy accept every origin. */
+predicate allowsAnyOrigin(CorsPolicyBuilderCall c) {
+  c.getTarget().hasName("AllowAnyOrigin")
+  or
+  singletonWildcardOrigins(c)
+  or
+  setIsOriginAllowedReturnsTrue(c)
 }
 
 /** Holds if `c` installs a known restrictive origin predicate. */
@@ -266,8 +317,10 @@ private predicate splitCallbackSettings(
       )
     ) and
     not exists(CorsPolicyBuilderCall override |
+      override != anyOrigin and
       (
-        anyOrigin.getTarget().hasName("AllowAnyOrigin") and appendsOrigins(override)
+        anyOrigin.getTarget().hasName(["AllowAnyOrigin", "WithOrigins"]) and
+        appendsOrigins(override)
         or
         setIsOriginAllowedReturnsTrue(anyOrigin) and restrictsPredicate(override)
       ) and
@@ -341,8 +394,10 @@ predicate corsMisconfigurationCredentials(
       precedesPolicyConstruction(credentials, override)
     ) and
     not exists(CorsPolicyBuilderCall override |
+      override != anyOrigin and
       (
-        anyOrigin.getTarget().hasName("AllowAnyOrigin") and appendsOrigins(override)
+        anyOrigin.getTarget().hasName(["AllowAnyOrigin", "WithOrigins"]) and
+        appendsOrigins(override)
         or
         setIsOriginAllowedReturnsTrue(anyOrigin) and restrictsPredicate(override)
       ) and

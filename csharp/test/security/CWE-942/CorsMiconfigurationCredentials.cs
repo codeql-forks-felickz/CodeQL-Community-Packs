@@ -416,4 +416,82 @@ public class Startup {
   public void NestedSplit() {
     new CorsOptions().AddDefaultPolicy(b => NestedSettings(b)); // BAD: not currently detected
   }
+
+  public CorsPolicy FreshWildcardOrigins() =>
+    new CorsPolicyBuilder().WithOrigins("*").AllowCredentials().Build(); // BAD
+
+  public CorsPolicy FreshWildcardStatements() {
+    var b = new CorsPolicyBuilder();
+    b.WithOrigins("*");
+    b.AllowCredentials(); // BAD
+    return b.Build();
+  }
+
+  public CorsPolicy WildcardAddedTwice() {
+    var b = new CorsPolicyBuilder();
+    b.WithOrigins("*");
+    b.WithOrigins("*");
+    b.AllowCredentials(); // GOOD: the list contains two wildcards
+    return b.Build();
+  }
+
+  public CorsPolicy WildcardAfterTrusted() {
+    var b = new CorsPolicyBuilder();
+    b.WithOrigins("https://app.example.com");
+    b.WithOrigins("*");
+    b.AllowCredentials(); // GOOD: the list already contains an origin
+    return b.Build();
+  }
+
+  public CorsPolicy WildcardAndTrusted() =>
+    new CorsPolicyBuilder().WithOrigins("*", "https://app.example.com")
+      .AllowCredentials().Build(); // GOOD: the list contains two entries
+
+  public CorsPolicy WildcardAfterConstructorOrigin() =>
+    new CorsPolicyBuilder("https://app.example.com").WithOrigins("*")
+      .AllowCredentials().Build(); // GOOD: the constructor added an origin
+
+  public CorsPolicy WildcardBeforeTrusted() =>
+    new CorsPolicyBuilder().WithOrigins("*").WithOrigins("https://app.example.com")
+      .AllowCredentials().Build(); // GOOD: a second entry is appended
+
+  public CorsPolicy WildcardWithRestrictivePredicate() =>
+    new CorsPolicyBuilder().WithOrigins("*")
+      .SetIsOriginAllowed(origin => origin == "https://app.example.com")
+      .AllowCredentials().Build(); // BAD: the origin list still contains a singleton wildcard
+
+  public CorsPolicy WildcardWithConditionalAppend(bool append) {
+    var b = new CorsPolicyBuilder();
+    b.WithOrigins("*");
+    if (append) b.WithOrigins("https://app.example.com");
+    b.AllowCredentials(); // BAD: the append is not guaranteed
+    return b.Build();
+  }
+
+  private static void AddTrustedOrigin(CorsPolicyBuilder b) {
+    b.WithOrigins("https://app.example.com");
+  }
+
+  public CorsPolicy WildcardAfterHelper() {
+    var b = new CorsPolicyBuilder();
+    AddTrustedOrigin(b);
+    b.WithOrigins("*");
+    b.AllowCredentials(); // GOOD: the helper appended an origin
+    return b.Build();
+  }
+
+  public CorsPolicy WildcardBeforeHelper() {
+    var b = new CorsPolicyBuilder();
+    b.WithOrigins("*");
+    AddTrustedOrigin(b);
+    b.AllowCredentials(); // GOOD: the helper appended an origin
+    return b.Build();
+  }
+
+  public CorsPolicy FluentWildcardBeforeHelper() {
+    var b = new CorsPolicyBuilder().WithOrigins("*");
+    AddTrustedOrigin(b);
+    b.AllowCredentials(); // GOOD: the helper appended an origin
+    return b.Build();
+  }
 }
