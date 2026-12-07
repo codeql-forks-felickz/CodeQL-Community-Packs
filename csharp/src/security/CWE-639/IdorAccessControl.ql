@@ -19,10 +19,16 @@ import csharp
 import semmle.code.csharp.security.dataflow.flowsources.FlowSources
 import semmle.code.csharp.security.dataflow.SqlInjectionQuery as SqlInjection
 
-/** Holds if `name` looks like the name of a record identifier, such as `id`, `userId` or `orderNumber`. */
+/** Holds if `name` looks like the name of a record identifier, such as `id`, `recordKey` or `orderNumber`. */
 bindingset[name]
 predicate isIdentifierName(string name) {
-  name.toLowerCase().regexpMatch(".*(id|ids|idx|number|num|account|accounts|acct)")
+  name.toLowerCase()
+      .regexpMatch("^(id|ids|idx|key|slug|guid|uuid|number|num|account|accounts|acct)$")
+  or
+  name.regexpMatch(".*(Id|ID|Ids|IDs|Idx|IDX|Key|Slug|Guid|GUID|Uuid|UUID|Number|Num|Account|Accounts|Acct)$")
+  or
+  name.toLowerCase()
+      .regexpMatch(".*_(id|ids|idx|key|slug|guid|uuid|number|num|account|accounts|acct)$")
 }
 
 /** Gets the qualifier of the keyed lookup `c`, such as `Request.Params` in `Request.Params["id"]`. */
@@ -138,11 +144,21 @@ private predicate isKnownNonSelectionParameter(Call addWithValue) {
   )
 }
 
+/** Holds if `expr` is a comparison operand inside a Queryable projection. */
+private predicate isQueryableProjection(Expr expr) {
+  exists(MethodCall query, LambdaExpr lambda, EqualityOperation eq |
+    query.getTarget().getName().regexpMatch("^(Select|SelectMany)(<.*>)?$") and
+    lambda = query.getAnArgument() and
+    eq.getEnclosingCallable() = lambda and
+    expr = eq.getAnOperand()
+  )
+}
+
 /** A value that is used to select a database record. */
 class RecordLookupSink extends DataFlow::Node {
   RecordLookupSink() {
     // SQL text
-    this instanceof SqlInjection::Sink
+    this instanceof SqlInjection::Sink and not isQueryableProjection(this.asExpr())
     or
     exists(ObjectCreation oc, ValueOrRefType t |
       t = oc.getObjectType() and
@@ -184,6 +200,7 @@ class RecordLookupSink extends DataFlow::Node {
     // LINQ-to-database predicates: `dbSet.SingleOrDefault(x => x.Id == id)`
     exists(MethodCall mc, LambdaExpr lambda, EqualityOperation eq |
       mc.getTarget().getDeclaringType().hasFullyQualifiedName("System.Linq", "Queryable") and
+      not mc.getTarget().getName().regexpMatch("^(Select|SelectMany)(<.*>)?$") and
       lambda = mc.getAnArgument() and
       eq.getEnclosingCallable() = lambda and
       this.asExpr() = eq.getAnOperand()
@@ -241,17 +258,18 @@ private predicate referencesCurrentUserInQueryChain(Expr sink) {
   )
 }
 
-/**
- * Holds if `c`, or its declaring type, is restricted to specific roles or policies,
- * for example `[Authorize(Roles = "Administrator")]`, or is an administrative handler.
- */
+/** Holds if `c`, or its declaring type, is restricted to an administrator role or policy. */
 predicate isRoleRestricted(Callable c) {
-  exists(Attribute attr |
+  exists(Attribute attr, StringLiteral role |
     attr = c.(Attributable).getAnAttribute() or
     attr = c.getDeclaringType().getABaseType*().getAnAttribute()
   |
     attr.getType().getName() = "AuthorizeAttribute" and
-    (exists(attr.getNamedArgument(["Roles", "Policy"])) or exists(attr.getArgument(0)))
+    (
+      role = attr.getNamedArgument(["Roles", "Policy"]) or
+      role = attr.getArgument(0)
+    ) and
+    role.getValue().toLowerCase().regexpMatch(".*(admin|superuser).*")
   )
   or
   c.getName().toLowerCase().matches("%admin%")
