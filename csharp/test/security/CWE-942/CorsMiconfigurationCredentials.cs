@@ -108,12 +108,93 @@ public class Startup {
     return builder.Build();
   }
 
-  public CorsPolicy WildcardWithOrigins() {
+  public CorsPolicy WildcardWithOrigins() { // GOOD: the list contains two wildcard entries
     var builder = new CorsPolicyBuilder();
     builder.AllowAnyOrigin();
     builder.WithOrigins("*");
     builder.AllowCredentials();
     return builder.Build();
+  }
+
+  public class ReviewRegressions {
+    private static CorsPolicyBuilder CreateSafe(CorsPolicyBuilder ignored) =>
+      new CorsPolicyBuilder("https://app.example.com");
+
+    private static bool AlwaysTrue(string origin) => true;
+    private const bool Accept = true;
+
+    public CorsPolicy FactoryArgument() {
+      var b = CreateSafe(new CorsPolicyBuilder().SetIsOriginAllowed(_ => true));
+      b.AllowCredentials();
+      return b.Build(); // GOOD: the factory returns a different builder
+    }
+
+    public CorsPolicy SameBranch(bool enabled) {
+      if (enabled) {
+        var b = new CorsPolicyBuilder();
+        b.SetIsOriginAllowed(_ => true).AllowCredentials();
+        b.DisallowCredentials();
+        return b.Build(); // GOOD
+      }
+      return null;
+    }
+
+    public CorsPolicy ConstantExpression() =>
+      new CorsPolicyBuilder().SetIsOriginAllowed(_ => !false).AllowCredentials().Build(); // BAD
+
+    public CorsPolicy ConstantField() =>
+      new CorsPolicyBuilder().SetIsOriginAllowed(_ => Accept).AllowCredentials().Build(); // BAD
+
+    public CorsPolicy HelperPredicate() =>
+      new CorsPolicyBuilder().SetIsOriginAllowed(AlwaysTrue).AllowCredentials().Build(); // BAD
+
+    public CorsPolicy RejectingThrow() =>
+      new CorsPolicyBuilder().SetIsOriginAllowed(origin => {
+        if (origin != "https://app.example.com") throw new Exception();
+        return true;
+      }).AllowCredentials().Build(); // GOOD
+
+    public void DiscardedBuilder() {
+      new CorsOptions().AddDefaultPolicy(b => {
+        new CorsPolicyBuilder().AllowAnyOrigin().AllowCredentials(); // GOOD: discarded
+      });
+    }
+
+    private static void Configure(CorsPolicyBuilder b) {
+      b.SetIsOriginAllowed(_ => true).AllowCredentials(); // BAD: configures callback builder
+    }
+
+    public void DefaultHelper() {
+      new CorsOptions().AddDefaultPolicy(b => Configure(b));
+    }
+
+    public void NamedHelper() {
+      new CorsOptions().AddPolicy("Helper", b => Configure(b));
+      CorsMiddlewareExtensions.UseCors(null, "Helper");
+    }
+
+    public CorsPolicy ConditionalBuild(bool enabled) {
+      var b = new CorsPolicyBuilder();
+      b.SetIsOriginAllowed(_ => true).AllowCredentials();
+      if (enabled) return b.Build(); // BAD
+      return null;
+    }
+
+    public CorsPolicy ExclusiveBranches(bool flag) {
+      var b = new CorsPolicyBuilder();
+      if (flag) b.SetIsOriginAllowed(_ => true);
+      else b.AllowCredentials();
+      return b.Build(); // GOOD
+    }
+
+    public CorsPolicy PredicateThenOrigins() =>
+      new CorsPolicyBuilder().SetIsOriginAllowed(_ => true)
+        .WithOrigins("https://app.example.com").AllowCredentials().Build(); // BAD
+
+    public CorsPolicy WildcardThenPredicate() =>
+      new CorsPolicyBuilder().AllowAnyOrigin()
+        .SetIsOriginAllowed(origin => origin == "https://app.example.com")
+        .AllowCredentials().Build(); // BAD
   }
 
   public CorsPolicy NullWithOrigins() {
