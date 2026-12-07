@@ -124,6 +124,13 @@ namespace Api
             return Ok(user);
         }
 
+        [Authorize]
+        [HttpGet("owned-in-predicate/{id}")]
+        public IActionResult GetOwnedInPredicate(int id) // $ Source
+        {
+            return Ok(_context.Users.SingleOrDefault(m => m.ID == id && m.email == User.Identity.Name));
+        }
+
         // Safe: the service scopes the lookup to the current user.
         [Authorize]
         [HttpGet("{id}")]

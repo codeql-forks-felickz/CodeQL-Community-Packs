@@ -28,6 +28,8 @@ namespace Bank
             // Not an identifier: not a direct object reference.
             string sortOrder = Request.Params["sortKey"];
             GetSorted(sortOrder);
+            string underscoredSortOrder = Request.Params["sort_key"];
+            GetSorted(underscoredSortOrder);
         }
 
         private void GetAccounts(string userId)
@@ -149,6 +151,22 @@ namespace Bank
             SqlCommand storedProcedure = new SqlCommand("SELECT * FROM invoices WHERE status = @status", connection);
             storedProcedure.CommandType = System.Data.CommandType.StoredProcedure;
             storedProcedure.Parameters.AddWithValue("@invoiceId", invoiceId); // $ Alert
+
+            string reassignedInvoiceId = page.Request.Params["reassignedInvoiceId"]; // $ Source
+            SqlCommand changedCommandText = new SqlCommand("SELECT 1", connection);
+            changedCommandText.CommandText = "SELECT * FROM invoices WHERE id = @invoiceId";
+            changedCommandText.Parameters.AddWithValue("@invoiceId", reassignedInvoiceId); // $ Alert
+
+            SqlCommand replacedCommand = new SqlCommand("SELECT 1", connection);
+            replacedCommand = new SqlCommand("SELECT * FROM invoices WHERE id = @invoiceId", connection);
+            replacedCommand.Parameters.AddWithValue("@invoiceId", reassignedInvoiceId); // $ Alert
+
+            string batchInvoiceId = page.Request.Params["batchInvoiceId"]; // $ Source
+            SqlCommand batch = new SqlCommand(
+                "INSERT INTO audit VALUES (0); DELETE FROM invoices WHERE id=@invoiceId; INSERT INTO audit VALUES (@invoiceId)",
+                connection
+            );
+            batch.Parameters.AddWithValue("@invoiceId", batchInvoiceId); // $ Alert
         }
     }
 }

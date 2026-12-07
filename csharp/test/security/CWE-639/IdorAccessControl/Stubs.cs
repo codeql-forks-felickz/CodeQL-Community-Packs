@@ -138,6 +138,18 @@ namespace Microsoft.AspNetCore.Authorization
         public string Roles { get; set; }
         public string Policy { get; set; }
     }
+
+    public class AllowAnonymousAttribute : System.Attribute { }
+}
+
+namespace Microsoft.AspNetCore.Http
+{
+    public interface ISession { }
+
+    public static class SessionExtensions
+    {
+        public static int GetInt32(ISession session, string key) => 0;
+    }
 }
 
 namespace Microsoft.EntityFrameworkCore

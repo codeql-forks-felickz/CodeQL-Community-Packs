@@ -23,6 +23,8 @@ import semmle.code.csharp.security.dataflow.SqlInjectionQuery as SqlInjection
 bindingset[name]
 predicate isIdentifierName(string name) {
   name.toLowerCase() != "sortkey" and
+  name.toLowerCase() != "sort_key" and
+  name.toLowerCase() != "sort-key" and
   (
     name.toLowerCase()
         .regexpMatch("^(id|ids|idx|key|slug|guid|uuid|number|num|account|accounts|acct)$")
@@ -33,6 +35,13 @@ predicate isIdentifierName(string name) {
         .regexpMatch(".*[-_](id|ids|idx|key|slug|guid|uuid|number|num|account|accounts|acct)$")
     or
     name.regexpMatch(".*(Id|ID|Ids|IDs|Idx|IDX|Key|Slug|Guid|GUID|Uuid|UUID|Number|Num|Account|Accounts|Acct)$")
+  )
+}
+
+/** Holds if the callable containing `sink` is a lambda that references the current user. */
+private predicate referencesCurrentUserInSinkLambda(Expr sink) {
+  exists(LambdaExpr lambda |
+    lambda = sink.getEnclosingCallable() and referencesCurrentUser(lambda)
   )
 }
 
@@ -108,6 +117,25 @@ private predicate isStoredProcedureCommand(LocalVariable command) {
   )
 }
 
+/** Holds if `commandText` is not reassigned in the parameter call's callable. */
+private predicate commandTextIsUnchanged(
+  LocalVariable command, LocalVariableDeclAndInitExpr declaration, Call parameterCall
+) {
+  declaration.getVariable() = command and
+  declaration.getEnclosingCallable() = parameterCall.getEnclosingCallable() and
+  not exists(AssignExpr assignment, PropertyAccess commandText |
+    assignment.getEnclosingCallable() = parameterCall.getEnclosingCallable() and
+    commandText = assignment.getLeftOperand() and
+    commandText.getTarget().hasName("CommandText") and
+    commandText.getQualifier().(LocalVariableAccess).getTarget() = command
+  ) and
+  not exists(AssignExpr assignment, LocalVariableAccess commandAccess |
+    assignment.getEnclosingCallable() = parameterCall.getEnclosingCallable() and
+    commandAccess = assignment.getLeftOperand() and
+    commandAccess.getTarget() = command
+  )
+}
+
 /**
  * Holds if an AddWithValue parameter is known not to select an existing record.
  * Unknown command text and stored procedures deliberately do not satisfy this predicate.
@@ -115,7 +143,7 @@ private predicate isStoredProcedureCommand(LocalVariable command) {
 private predicate isKnownNonSelectionParameter(Call addWithValue) {
   exists(
     PropertyAccess parameters, LocalVariableAccess commandAccess,
-    LocalVariableDeclAndInitExpr declaration, ObjectCreation command, StringLiteral commandText,
+    LocalVariable commandVariable, LocalVariableDeclAndInitExpr declaration, ObjectCreation command, StringLiteral commandText,
     StringLiteral parameterName
   |
     addWithValue instanceof MethodCall and
@@ -123,7 +151,8 @@ private predicate isKnownNonSelectionParameter(Call addWithValue) {
     parameters = addWithValue.(MethodCall).getQualifier() and
     parameters.getTarget().hasName("Parameters") and
     commandAccess = parameters.getQualifier() and
-    declaration.getVariable() = commandAccess.getTarget() and
+    commandVariable = commandAccess.getTarget() and
+    commandTextIsUnchanged(commandVariable, declaration, addWithValue) and
     command = declaration.getInitializer() and
     isDataType(command.getObjectType()) and
     command.getObjectType().getName() = "SqlCommand" and
@@ -142,20 +171,57 @@ private predicate isKnownNonSelectionParameter(Call addWithValue) {
         commandText
             .getValue()
             .toLowerCase()
-            .regexpMatch("(?is)^\\s*insert\\b.*\\bvalues\\s*\\([^)]*" + parameter +
+            .regexpMatch("(?is)^\\s*insert\\b[^;]*\\bvalues\\s*\\([^);]*" + parameter +
                 "\\b[^)]*\\)\\s*;?\\s*$")
       )
     )
   )
 }
 
-/** Holds if `eq` is the Boolean body of a Queryable projection. */
+/** Holds if `eq` is used only as a Boolean value in a Queryable projection. */
 private predicate isBooleanQueryableProjection(EqualityOperation eq) {
   exists(MethodCall query, LambdaExpr lambda |
     query.getTarget().getName().regexpMatch("^(Select|SelectMany)(<.*>)?$") and
     lambda = query.getAnArgument() and
     eq.getEnclosingCallable() = lambda and
-    lambda.getBody() = eq
+    (
+      lambda.getBody() = eq
+      or
+      exists(AnonymousObjectCreation projection, MemberInitializer initializer |
+        projection.getEnclosingCallable() = lambda and
+        projection.getParent*() = lambda and
+        initializer = projection.getInitializer().getAMemberInitializer() and
+        initializer.getRightOperand() = eq
+      )
+    )
+  )
+}
+
+/** Holds if `parameter` is attached to an ADO.NET command's parameter collection. */
+private predicate isAttachedDbParameter(Expr parameter) {
+  exists(MethodCall add, PropertyAccess parameters |
+    add.getTarget().hasName("Add") and
+    parameters = add.getQualifier() and
+    parameters.getTarget().hasName("Parameters") and
+    isDataType(parameters.getQualifier().getType()) and
+    (
+      add.getArgument(0) = parameter
+      or
+      exists(LocalVariableAccess attachedParameter |
+        parameter instanceof LocalVariableAccess and
+        attachedParameter = add.getArgument(0) and
+        attachedParameter.getTarget() = parameter.(LocalVariableAccess).getTarget()
+      )
+    )
+  )
+}
+
+/** Holds if `query` operates on an in-memory array converted with `AsQueryable`. */
+private predicate isInMemoryQueryable(MethodCall query) {
+  exists(MethodCall asQueryable, ArrayCreation array |
+    asQueryable.getTarget().getName().regexpMatch("^AsQueryable(<.*>)?$") and
+    array.getParent*() = query and
+    array.getParent*() = asQueryable
   )
 }
 
@@ -182,12 +248,21 @@ class RecordLookupSink extends DataFlow::Node {
       pa = ae.getLeftOperand() and
       pa.getTarget().hasName("Value") and
       isDbParameterType(pa.getTarget().getDeclaringType()) and
+      isAttachedDbParameter(pa.getQualifier()) and
       this.asExpr() = ae.getRightOperand()
     )
     or
     exists(Call c |
       (
-        isDbParameterType(c.(ObjectCreation).getObjectType())
+        isDbParameterType(c.(ObjectCreation).getObjectType()) and
+        (
+          exists(LocalVariableDeclAndInitExpr declaration, LocalVariableAccess parameterAccess |
+            declaration.getInitializer() = c and
+            parameterAccess.getTarget() = declaration.getVariable() and
+            isAttachedDbParameter(parameterAccess)
+          )
+          or isAttachedDbParameter(c)
+        )
         or
         c.getTarget().hasName("AddWithValue") and
         isDataType(c.getTarget().getDeclaringType())
@@ -208,6 +283,7 @@ class RecordLookupSink extends DataFlow::Node {
     // LINQ-to-database predicates: `dbSet.SingleOrDefault(x => x.Id == id)`
     exists(MethodCall mc, LambdaExpr lambda, EqualityOperation eq |
       mc.getTarget().getDeclaringType().hasFullyQualifiedName("System.Linq", "Queryable") and
+      not isInMemoryQueryable(mc) and
       lambda = mc.getAnArgument() and
       eq.getEnclosingCallable() = lambda and
       not isBooleanQueryableProjection(eq) and
@@ -239,6 +315,17 @@ predicate referencesCurrentUser(Callable c) {
       call.getTarget().getDeclaringType().getName() =
         ["HttpSessionState", "HttpSessionStateBase", "ISession"] and
       call.getArgument(0)
+          .getValue()
+          .toLowerCase()
+          .regexpMatch(".*(user|customer|member|owner|account|principal).*")
+    )
+    or
+    exists(Call call | call = e |
+      call.getTarget().getDeclaringType().hasFullyQualifiedName(
+        "Microsoft.AspNetCore.Http", "SessionExtensions"
+      ) and
+      call.getTarget().hasName(["GetString", "GetInt32"]) and
+      call.getArgument(1)
           .getValue()
           .toLowerCase()
           .regexpMatch(".*(user|customer|member|owner|account|principal).*")
@@ -276,26 +363,36 @@ private predicate areAllRolesPrivileged(string roles) {
 
 /** Holds if `c`, or its declaring type, is restricted to an administrator role or policy. */
 predicate isRoleRestricted(Callable c) {
-  exists(Attribute attr |
-    attr = c.(Attributable).getAnAttribute() or
-    attr = c.getDeclaringType().getABaseType*().getAnAttribute()
-  |
-    attr.getType().getName() = "AuthorizeAttribute" and
+  not exists(Attribute anonymous |
+    anonymous.getType().getName() = "AllowAnonymousAttribute" and
     (
-      exists(Expr roles |
-        roles = attr.getNamedArgument("Roles") and areAllRolesPrivileged(roles.getValue())
-      )
+      anonymous = c.(Attributable).getAnAttribute()
       or
-      exists(Expr policy |
-        (policy = attr.getNamedArgument("Policy") or policy = attr.getArgument(0)) and
-        policy.getValue().toLowerCase().regexpMatch(".*(admin|superuser).*")
+      anonymous = c.getDeclaringType().getABaseType*().getAnAttribute()
+    )
+  ) and
+  (
+    exists(Attribute attr |
+      attr = c.(Attributable).getAnAttribute() or
+      attr = c.getDeclaringType().getABaseType*().getAnAttribute()
+    |
+      attr.getType().getName() = "AuthorizeAttribute" and
+      (
+        exists(Expr roles |
+          roles = attr.getNamedArgument("Roles") and areAllRolesPrivileged(roles.getValue())
+        )
+        or
+        exists(Expr policy |
+          policy = attr.getNamedArgument("Policy") or policy = attr.getConstructorArgument(0) |
+          policy.getValue().toLowerCase().regexpMatch(".*(admin|superuser).*")
+        )
       )
     )
+    or
+    c.getName().toLowerCase().matches("%admin%")
+    or
+    c.getDeclaringType().getName().toLowerCase().matches("%admin%")
   )
-  or
-  c.getName().toLowerCase().matches("%admin%")
-  or
-  c.getDeclaringType().getName().toLowerCase().matches("%admin%")
 }
 
 module IdorAccessControlConfig implements DataFlow::ConfigSig {
@@ -317,6 +414,7 @@ where
   IdorAccessControlFlow::flowPath(source, sink) and
   handler = getOutermostEnclosingCallable(source.getNode().getEnclosingCallable()) and
   not referencesCurrentUser(handler) and
+  not referencesCurrentUserInSinkLambda(sink.getNode().asExpr()) and
   not referencesCurrentUser(getOutermostEnclosingCallable(sink.getNode().getEnclosingCallable())) and
   not referencesCurrentUserInQueryChain(sink.getNode().asExpr()) and
   not isRoleRestricted(handler)

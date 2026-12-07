@@ -25,8 +25,16 @@ namespace Invoices
                 preparedStatement.CommandText = "select * from invoices where uid=@id";
                 SqlParameter idParam = new SqlParameter("@id", SqlDbType.Int, 0);
                 idParam.Value = id; // $ Alert
+                preparedStatement.Parameters.Add(idParam);
                 preparedStatement.ExecuteNonQuery();
             }
+        }
+
+        public void UnattachedParameter(HttpRequest req, SqlConnection connection)
+        {
+            string data = req.Params.Get("unattachedId"); // $ Source
+            SqlParameter idParam = new SqlParameter("@id", int.Parse(data));
+            idParam.Value = data;
         }
 
         // Hard-coded key: no user-controlled object reference.

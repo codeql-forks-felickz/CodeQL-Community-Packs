@@ -62,10 +62,22 @@ namespace Api
             return Ok(_context.Users.Select(user => user.ID == id).ToList());
         }
 
+        [HttpGet("projection-object/{id}")]
+        public IActionResult ProjectMatch(int id) // $ Source
+        {
+            return Ok(_context.Users.Select(user => new { Match = user.ID == id }).ToList());
+        }
+
         [HttpGet("conditional/{id}")]
         public IActionResult ProjectEmail(int id) // $ Source
         {
             return Ok(_context.Users.Select(user => user.ID == id ? user.email : null).ToList()); // $ Alert
+        }
+
+        [HttpGet("in-memory/{id}")]
+        public IActionResult FindInMemory(int id) // $ Source
+        {
+            return Ok(new[] { 1, 2, 3 }.AsQueryable().FirstOrDefault(number => number == id));
         }
 
         [Authorize(Roles = RoleNames.Administrator)]
@@ -87,6 +99,42 @@ namespace Api
         public IActionResult GetForMixedRoles(int id) // $ Source
         {
             return Ok(_context.Users.Find(id)); // $ Alert
+        }
+    }
+
+    [Authorize(Roles = "Administrator")]
+    public class AnonymousActionController : Controller
+    {
+        private readonly DataContext _context;
+
+        public AnonymousActionController(DataContext context)
+        {
+            _context = context;
+        }
+
+        [AllowAnonymous]
+        [HttpGet("{id}")]
+        public IActionResult Get(int id) // $ Source
+        {
+            return Ok(_context.Users.Find(id)); // $ Alert
+        }
+    }
+
+    public class SessionScopedController : Controller
+    {
+        private readonly DataContext _context;
+
+        public SessionScopedController(DataContext context)
+        {
+            _context = context;
+        }
+
+        [HttpGet("{id}")]
+        public IActionResult GetOwned(int id, Microsoft.AspNetCore.Http.ISession session) // $ Source
+        {
+            int sessionUserId = Microsoft.AspNetCore.Http.SessionExtensions.GetInt32(session, "UserId");
+            return Ok(_context.Users.Where(user => user.ID == sessionUserId)
+                .SingleOrDefault(user => user.ID == id));
         }
     }
 }
