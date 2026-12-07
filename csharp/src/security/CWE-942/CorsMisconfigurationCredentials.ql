@@ -1,7 +1,6 @@
 /**
  * @name Credentialed CORS Misconfiguration
- * @description Allowing any origin while allowing credentials may result in security issues as third party website may be able to
- *              access private resources.
+ * @description Allowing any origin or the literal null origin while allowing credentials may let third-party websites access private resources.
  * @kind problem
  * @problem.severity error
  * @security-severity 7.5
@@ -15,6 +14,6 @@
 import csharp
 import CorsMisconfigurationLib
 
-from CorsPolicyBuilderCall credentials, CorsPolicyBuilderCall anyOrigin
-where corsMisconfigurationCredentials(credentials, anyOrigin)
-select credentials, "This CORS policy allows credentials for $@.", anyOrigin, "any origin"
+from CorsPolicyBuilderCall credentials, CorsPolicyBuilderCall anyOrigin, string originKind
+where corsMisconfigurationCredentials(credentials, anyOrigin, originKind)
+select credentials, "This CORS policy allows credentials for $@.", anyOrigin, originKind

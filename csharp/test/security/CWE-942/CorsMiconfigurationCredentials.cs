@@ -42,7 +42,7 @@ public class Startup {
   public CorsPolicy SeparateStatements() {
     var builder = new CorsPolicyBuilder();
     builder.AllowAnyOrigin();
-    builder.AllowCredentials();
+    builder.AllowCredentials(); // GOOD: Build rejects this configuration
     return builder.Build();
   }
 
@@ -200,11 +200,45 @@ public class Startup {
       new CorsOptions().AddDefaultPolicy(b => Configure(b));
     }
 
+    public void HelperOverridesCredentials() {
+      new CorsOptions().AddDefaultPolicy(b => {
+        ConfigureUnsafePair(b);
+        b.DisallowCredentials();
+      });
+    }
+
+    public void HelperOverridesOrigin() {
+      new CorsOptions().AddDefaultPolicy(b => {
+        ConfigureUnsafePair(b);
+        b.SetIsOriginAllowed(origin => origin == "https://app.example.com");
+      });
+    }
+
+    private static void ConfigureUnsafePair(CorsPolicyBuilder b) {
+      b.SetIsOriginAllowed(_ => true).AllowCredentials();
+    }
+
     public void DefaultAlias() {
       new CorsOptions().AddDefaultPolicy(b => {
         var alias = b;
         alias.SetIsOriginAllowed(_ => true).AllowCredentials(); // BAD
       });
+    }
+
+    public void ReassignedCallbackBuilder() {
+      new CorsOptions().AddDefaultPolicy(b => {
+        b = new CorsPolicyBuilder();
+        b.SetIsOriginAllowed(_ => true).AllowCredentials(); // GOOD: the replacement builder is discarded
+      });
+    }
+
+    private static void ConfigureReassigned(CorsPolicyBuilder b) {
+      b = new CorsPolicyBuilder();
+      b.SetIsOriginAllowed(_ => true).AllowCredentials(); // GOOD: the replacement builder is discarded
+    }
+
+    public void ReassignedHelperBuilder() {
+      new CorsOptions().AddDefaultPolicy(b => ConfigureReassigned(b));
     }
 
     public void UnrelatedHelperBuilder() {
@@ -245,13 +279,13 @@ public class Startup {
     public CorsPolicy WildcardThenPredicate() =>
       new CorsPolicyBuilder().AllowAnyOrigin()
         .SetIsOriginAllowed(origin => origin == "https://app.example.com")
-        .AllowCredentials().Build(); // BAD
+          .AllowCredentials().Build(); // GOOD: Build rejects this configuration
   }
 
   public CorsPolicy NullWithOrigins() {
     var builder = new CorsPolicyBuilder();
     builder.AllowAnyOrigin();
-    builder.WithOrigins("null");
+    builder.WithOrigins("null"); // BAD: this policy accepts the null origin
     builder.AllowCredentials();
     return builder.Build();
   }
@@ -259,7 +293,7 @@ public class Startup {
   public CorsPolicy NullOriginPredicate() {
     var builder = new CorsPolicyBuilder();
     builder.SetIsOriginAllowed(origin => true);
-    builder.SetIsOriginAllowed(origin => origin == "null");
+    builder.SetIsOriginAllowed(origin => origin == "null"); // BAD: the effective predicate allows null
     builder.AllowCredentials();
     return builder.Build();
   }
@@ -418,14 +452,18 @@ public class Startup {
   }
 
   public CorsPolicy FreshWildcardOrigins() =>
-    new CorsPolicyBuilder().WithOrigins("*").AllowCredentials().Build(); // BAD
+    new CorsPolicyBuilder().WithOrigins("*").AllowCredentials().Build(); // GOOD: Build rejects this configuration
 
   public CorsPolicy FreshWildcardStatements() {
     var b = new CorsPolicyBuilder();
     b.WithOrigins("*");
-    b.AllowCredentials(); // BAD
+    b.AllowCredentials(); // GOOD: Build rejects this configuration
     return b.Build();
   }
+
+  public CorsPolicy WildcardAndAlwaysTruePredicate() =>
+    new CorsPolicyBuilder().AllowAnyOrigin().SetIsOriginAllowed(_ => true)
+      .AllowCredentials().Build(); // GOOD: Build rejects this configuration
 
   public CorsPolicy WildcardAddedTwice() {
     var b = new CorsPolicyBuilder();
@@ -458,13 +496,13 @@ public class Startup {
   public CorsPolicy WildcardWithRestrictivePredicate() =>
     new CorsPolicyBuilder().WithOrigins("*")
       .SetIsOriginAllowed(origin => origin == "https://app.example.com")
-      .AllowCredentials().Build(); // BAD: the origin list still contains a singleton wildcard
+      .AllowCredentials().Build(); // GOOD: Build rejects this configuration
 
   public CorsPolicy WildcardWithConditionalAppend(bool append) {
     var b = new CorsPolicyBuilder();
     b.WithOrigins("*");
     if (append) b.WithOrigins("https://app.example.com");
-    b.AllowCredentials(); // BAD: the append is not guaranteed
+    b.AllowCredentials(); // GOOD: a singleton wildcard is rejected, and an appended literal is not a browser origin
     return b.Build();
   }
 
