@@ -1,0 +1,53 @@
+<!DOCTYPE qhelp PUBLIC
+"-//Semmle//qhelp//EN"
+"qhelp.dtd">
+<qhelp>
+
+<overview>
+<p>Web handlers often use an identifier supplied by the client (a route value such as <code>{id}</code>, a query or form parameter such as <code>orderNumber</code>, or a cookie such as <code>userId</code>) to choose which database record to read, change, or delete. If the handler doesn't check that the authenticated user owns that record or is otherwise allowed to access it, an attacker can change the identifier and access other users' data. This is called an insecure direct object reference (IDOR), or authorization bypass through a user-controlled key.</p>
+<p>Authenticating the caller with <code>[Authorize]</code> or a session flag isn't enough. It proves who the caller is, but it doesn't prove that the caller may access the requested record.</p>
+<p>This query tracks identifier-like request values to record lookups: SQL command text, SQL parameter values, Entity Framework <code>Find</code>, and <code>IQueryable</code> predicates. It reports a lookup when neither the handler that reads the identifier nor the method that performs the lookup refers to the current user (<code>User</code>, <code>IPrincipal</code>/<code>IIdentity</code>, <code>UserManager</code>, <code>IAuthorizationService.AuthorizeAsync</code>, or a user-keyed session value). The query ignores handlers that are restricted to roles or policies (for example <code>[Authorize(Roles = "Administrator")]</code>) and handlers with "admin" in their name.</p>
+<p><strong>Known limitations</strong></p>
+<p>For ADO.NET parameters, exclusion is currently limited to direct <code>AddWithValue</code> calls on a local <code>SqlCommand</code> initialized with constant inline SQL. Parameters created or assigned indirectly, command text assigned later, unknown command text, and stored procedures remain reportable.</p>
+</overview>
+
+<recommendation>
+<p>Get the current user from server-side state, such as the authenticated principal or the session. Don't take it from a client-controlled cookie or parameter. Before you use a client-supplied identifier, check that the record belongs to the current user, or scope the lookup to that user (for example <code>WHERE id = @id AND owner = @currentUser</code>).</p>
+</recommendation>
+
+<example>
+<p>The following ASP.NET Core action loads and updates any user selected by <code>{id}</code>. Its only protection is <code>[Authorize]</code>:</p>
+<sample language="csharp">[Authorize]
+[HttpPut("{id}")]
+public IActionResult Put(int id, [FromBody] UserUpdateRequest user)
+{
+    var existingUser = _context.Users.SingleOrDefault(m =&gt; m.ID == id);
+    existingUser.email = user.email;
+    _context.SaveChanges();
+    return Ok(existingUser);
+}</sample>
+<p>The fixed version checks that the requested record belongs to the authenticated user:</p>
+<sample language="csharp">[Authorize]
+[HttpPut("{id}")]
+public IActionResult Put(int id, [FromBody] UserUpdateRequest user)
+{
+    if (User.FindFirst("sub")?.Value != id.ToString())
+        return Forbid();
+    var existingUser = _context.Users.SingleOrDefault(m =&gt; m.ID == id);
+    existingUser.email = user.email;
+    _context.SaveChanges();
+    return Ok(existingUser);
+}</sample>
+<p>The following Web Forms page takes the current customer from a cookie that the client can change:</p>
+<sample language="csharp">int.TryParse(Request.Cookies["customerNumber"].Value, out id);
+DataSet orders = du.GetOrders(id);</sample>
+<p>Use the authenticated principal or server-side session instead.</p>
+</example>
+
+<references>
+<li>OWASP: <a href="https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html">Insecure Direct Object Reference Prevention Cheat Sheet</a>.</li>
+<li>Common Weakness Enumeration: <a href="https://cwe.mitre.org/data/definitions/566.html">CWE-566</a>.</li>
+<li>Common Weakness Enumeration: <a href="https://cwe.mitre.org/data/definitions/639.html">CWE-639</a>.</li>
+</references>
+
+</qhelp>
