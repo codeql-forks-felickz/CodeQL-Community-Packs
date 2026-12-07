@@ -22,8 +22,11 @@ namespace Bank
             string userAccount = Request.Params["listAccounts"]; // $ Source
             GetBalance(userAccount);
 
+            string legacyUserId = Request.Params["user-id"]; // $ Source
+            GetAccounts(legacyUserId);
+
             // Not an identifier: not a direct object reference.
-            string sortOrder = Request.Params["sort"];
+            string sortOrder = Request.Params["sortKey"];
             GetSorted(sortOrder);
         }
 

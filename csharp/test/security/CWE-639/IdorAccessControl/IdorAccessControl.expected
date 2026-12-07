@@ -2,36 +2,47 @@ edges
 | BankPages.cs:19:20:19:27 | access to local variable thisUser : String | BankPages.cs:20:25:20:32 | access to local variable thisUser : String | provenance |  |
 | BankPages.cs:19:31:19:57 | access to indexer : HttpCookie | BankPages.cs:19:31:19:63 | access to property Value : String | provenance | MaD:2257 |
 | BankPages.cs:19:31:19:63 | access to property Value : String | BankPages.cs:19:20:19:27 | access to local variable thisUser : String | provenance |  |
-| BankPages.cs:20:25:20:32 | access to local variable thisUser : String | BankPages.cs:30:41:30:46 | userId : String | provenance |  |
+| BankPages.cs:20:25:20:32 | access to local variable thisUser : String | BankPages.cs:33:41:33:46 | userId : String | provenance |  |
 | BankPages.cs:22:20:22:30 | access to local variable userAccount : String | BankPages.cs:23:24:23:34 | access to local variable userAccount : String | provenance |  |
 | BankPages.cs:22:34:22:63 | access to indexer : String | BankPages.cs:22:20:22:30 | access to local variable userAccount : String | provenance |  |
-| BankPages.cs:23:24:23:34 | access to local variable userAccount : String | BankPages.cs:38:40:38:52 | accountNumber : String | provenance |  |
-| BankPages.cs:30:41:30:46 | userId : String | BankPages.cs:33:20:33:24 | access to local variable query : String | provenance |  |
-| BankPages.cs:33:20:33:24 | access to local variable query : String | BankPages.cs:34:63:34:67 | access to local variable query | provenance |  |
-| BankPages.cs:38:40:38:52 | accountNumber : String | BankPages.cs:41:20:41:24 | access to local variable query : String | provenance |  |
-| BankPages.cs:41:20:41:24 | access to local variable query : String | BankPages.cs:42:63:42:67 | access to local variable query | provenance |  |
-| BankPages.cs:61:20:61:30 | access to local variable userAccount : String | BankPages.cs:67:61:67:119 | ... + ... | provenance |  |
-| BankPages.cs:61:34:61:63 | access to indexer : String | BankPages.cs:61:20:61:30 | access to local variable userAccount : String | provenance |  |
-| BankPages.cs:83:53:83:53 | t : MoneyTransfer [field debitAccount] : String | BankPages.cs:87:55:87:55 | access to parameter t : MoneyTransfer [field debitAccount] : String | provenance |  |
-| BankPages.cs:87:55:87:55 | access to parameter t : MoneyTransfer [field debitAccount] : String | BankPages.cs:87:55:87:68 | access to field debitAccount | provenance |  |
-| BankPages.cs:100:20:100:31 | access to local variable debitAccount : String | BankPages.cs:105:42:105:53 | access to local variable debitAccount : String | provenance |  |
-| BankPages.cs:100:35:100:69 | access to indexer : String | BankPages.cs:100:20:100:31 | access to local variable debitAccount : String | provenance |  |
-| BankPages.cs:105:13:105:25 | [post] access to local variable myTransaction : MoneyTransfer [field debitAccount] : String | BankPages.cs:106:13:106:25 | access to local variable myTransaction : MoneyTransfer [field debitAccount] : String | provenance |  |
-| BankPages.cs:105:42:105:53 | access to local variable debitAccount : String | BankPages.cs:105:13:105:25 | [post] access to local variable myTransaction : MoneyTransfer [field debitAccount] : String | provenance |  |
-| BankPages.cs:106:13:106:25 | access to local variable myTransaction : MoneyTransfer [field debitAccount] : String | BankPages.cs:107:13:107:25 | access to local variable myTransaction : MoneyTransfer [field debitAccount] : String | provenance |  |
-| BankPages.cs:107:13:107:25 | access to local variable myTransaction : MoneyTransfer [field debitAccount] : String | BankPages.cs:108:44:108:56 | access to local variable myTransaction : MoneyTransfer [field debitAccount] : String | provenance |  |
-| BankPages.cs:108:44:108:56 | access to local variable myTransaction : MoneyTransfer [field debitAccount] : String | BankPages.cs:83:53:83:53 | t : MoneyTransfer [field debitAccount] : String | provenance |  |
-| BankPages.cs:118:20:118:31 | access to local variable debitAccount : String | BankPages.cs:124:42:124:53 | access to local variable debitAccount : String | provenance |  |
-| BankPages.cs:118:35:118:69 | access to indexer : String | BankPages.cs:118:20:118:31 | access to local variable debitAccount : String | provenance |  |
-| BankPages.cs:124:13:124:25 | [post] access to local variable myTransaction : MoneyTransfer [field debitAccount] : String | BankPages.cs:125:44:125:56 | access to local variable myTransaction : MoneyTransfer [field debitAccount] : String | provenance |  |
-| BankPages.cs:124:42:124:53 | access to local variable debitAccount : String | BankPages.cs:124:13:124:25 | [post] access to local variable myTransaction : MoneyTransfer [field debitAccount] : String | provenance |  |
-| BankPages.cs:125:44:125:56 | access to local variable myTransaction : MoneyTransfer [field debitAccount] : String | BankPages.cs:83:53:83:53 | t : MoneyTransfer [field debitAccount] : String | provenance |  |
-| BankPages.cs:135:20:135:28 | access to local variable invoiceId : String | BankPages.cs:144:64:144:72 | access to local variable invoiceId | provenance |  |
-| BankPages.cs:135:20:135:28 | access to local variable invoiceId : String | BankPages.cs:148:67:148:75 | access to local variable invoiceId | provenance |  |
-| BankPages.cs:135:32:135:63 | access to indexer : String | BankPages.cs:135:20:135:28 | access to local variable invoiceId : String | provenance |  |
-| IdentifierNames.cs:18:48:18:55 | recordId : Int32 | IdentifierNames.cs:20:43:20:50 | (...) ... | provenance |  |
-| IdentifierNames.cs:24:52:24:60 | recordKey : String | IdentifierNames.cs:26:43:26:51 | access to parameter recordKey | provenance |  |
-| IdentifierNames.cs:31:46:31:55 | customerId : Int32 | IdentifierNames.cs:33:43:33:52 | (...) ... | provenance |  |
+| BankPages.cs:23:24:23:34 | access to local variable userAccount : String | BankPages.cs:41:40:41:52 | accountNumber : String | provenance |  |
+| BankPages.cs:25:20:25:31 | access to local variable legacyUserId : String | BankPages.cs:26:25:26:36 | access to local variable legacyUserId : String | provenance |  |
+| BankPages.cs:25:35:25:59 | access to indexer : String | BankPages.cs:25:20:25:31 | access to local variable legacyUserId : String | provenance |  |
+| BankPages.cs:26:25:26:36 | access to local variable legacyUserId : String | BankPages.cs:33:41:33:46 | userId : String | provenance |  |
+| BankPages.cs:33:41:33:46 | userId : String | BankPages.cs:36:20:36:24 | access to local variable query : String | provenance |  |
+| BankPages.cs:36:20:36:24 | access to local variable query : String | BankPages.cs:37:63:37:67 | access to local variable query | provenance |  |
+| BankPages.cs:41:40:41:52 | accountNumber : String | BankPages.cs:44:20:44:24 | access to local variable query : String | provenance |  |
+| BankPages.cs:44:20:44:24 | access to local variable query : String | BankPages.cs:45:63:45:67 | access to local variable query | provenance |  |
+| BankPages.cs:64:20:64:30 | access to local variable userAccount : String | BankPages.cs:70:61:70:119 | ... + ... | provenance |  |
+| BankPages.cs:64:34:64:63 | access to indexer : String | BankPages.cs:64:20:64:30 | access to local variable userAccount : String | provenance |  |
+| BankPages.cs:86:53:86:53 | t : MoneyTransfer [field debitAccount] : String | BankPages.cs:90:55:90:55 | access to parameter t : MoneyTransfer [field debitAccount] : String | provenance |  |
+| BankPages.cs:90:55:90:55 | access to parameter t : MoneyTransfer [field debitAccount] : String | BankPages.cs:90:55:90:68 | access to field debitAccount | provenance |  |
+| BankPages.cs:103:20:103:31 | access to local variable debitAccount : String | BankPages.cs:108:42:108:53 | access to local variable debitAccount : String | provenance |  |
+| BankPages.cs:103:35:103:69 | access to indexer : String | BankPages.cs:103:20:103:31 | access to local variable debitAccount : String | provenance |  |
+| BankPages.cs:108:13:108:25 | [post] access to local variable myTransaction : MoneyTransfer [field debitAccount] : String | BankPages.cs:109:13:109:25 | access to local variable myTransaction : MoneyTransfer [field debitAccount] : String | provenance |  |
+| BankPages.cs:108:42:108:53 | access to local variable debitAccount : String | BankPages.cs:108:13:108:25 | [post] access to local variable myTransaction : MoneyTransfer [field debitAccount] : String | provenance |  |
+| BankPages.cs:109:13:109:25 | access to local variable myTransaction : MoneyTransfer [field debitAccount] : String | BankPages.cs:110:13:110:25 | access to local variable myTransaction : MoneyTransfer [field debitAccount] : String | provenance |  |
+| BankPages.cs:110:13:110:25 | access to local variable myTransaction : MoneyTransfer [field debitAccount] : String | BankPages.cs:111:44:111:56 | access to local variable myTransaction : MoneyTransfer [field debitAccount] : String | provenance |  |
+| BankPages.cs:111:44:111:56 | access to local variable myTransaction : MoneyTransfer [field debitAccount] : String | BankPages.cs:86:53:86:53 | t : MoneyTransfer [field debitAccount] : String | provenance |  |
+| BankPages.cs:121:20:121:31 | access to local variable debitAccount : String | BankPages.cs:127:42:127:53 | access to local variable debitAccount : String | provenance |  |
+| BankPages.cs:121:35:121:69 | access to indexer : String | BankPages.cs:121:20:121:31 | access to local variable debitAccount : String | provenance |  |
+| BankPages.cs:127:13:127:25 | [post] access to local variable myTransaction : MoneyTransfer [field debitAccount] : String | BankPages.cs:128:44:128:56 | access to local variable myTransaction : MoneyTransfer [field debitAccount] : String | provenance |  |
+| BankPages.cs:127:42:127:53 | access to local variable debitAccount : String | BankPages.cs:127:13:127:25 | [post] access to local variable myTransaction : MoneyTransfer [field debitAccount] : String | provenance |  |
+| BankPages.cs:128:44:128:56 | access to local variable myTransaction : MoneyTransfer [field debitAccount] : String | BankPages.cs:86:53:86:53 | t : MoneyTransfer [field debitAccount] : String | provenance |  |
+| BankPages.cs:138:20:138:28 | access to local variable invoiceId : String | BankPages.cs:147:64:147:72 | access to local variable invoiceId | provenance |  |
+| BankPages.cs:138:20:138:28 | access to local variable invoiceId : String | BankPages.cs:151:67:151:75 | access to local variable invoiceId | provenance |  |
+| BankPages.cs:138:32:138:63 | access to indexer : String | BankPages.cs:138:20:138:28 | access to local variable invoiceId : String | provenance |  |
+| IdentifierNames.cs:23:48:23:55 | recordId : Int32 | IdentifierNames.cs:25:43:25:50 | (...) ... | provenance |  |
+| IdentifierNames.cs:29:52:29:60 | recordKey : String | IdentifierNames.cs:31:43:31:51 | access to parameter recordKey | provenance |  |
+| IdentifierNames.cs:35:55:35:60 | userid : Int32 | IdentifierNames.cs:37:43:37:48 | (...) ... | provenance |  |
+| IdentifierNames.cs:41:53:41:65 | accountnumber : Int32 | IdentifierNames.cs:43:43:43:55 | (...) ... | provenance |  |
+| IdentifierNames.cs:48:46:48:55 | customerId : Int32 | IdentifierNames.cs:50:43:50:52 | (...) ... | provenance |  |
+| IdentifierNames.cs:66:47:66:48 | id : Int32 | IdentifierNames.cs:68:45:68:85 | (...) => ... : (...) => ... [captured id] : Int32 | provenance |  |
+| IdentifierNames.cs:68:45:68:85 | (...) => ... : (...) => ... [captured id] : Int32 | IdentifierNames.cs:68:64:68:65 | access to parameter id | provenance | MaD:1813 |
+| IdentifierNames.cs:68:45:68:85 | (...) => ... : (...) => ... [captured id] : Int32 | IdentifierNames.cs:68:64:68:65 | access to parameter id | provenance | MaD:1814 |
+| IdentifierNames.cs:73:54:73:55 | id : Int32 | IdentifierNames.cs:75:43:75:44 | (...) ... | provenance |  |
+| IdentifierNames.cs:80:60:80:61 | id : Int32 | IdentifierNames.cs:82:43:82:44 | (...) ... | provenance |  |
+| IdentifierNames.cs:87:51:87:52 | id : Int32 | IdentifierNames.cs:89:43:89:44 | (...) ... | provenance |  |
 | InvoiceHandler.cs:13:20:13:23 | access to local variable data : String | InvoiceHandler.cs:17:32:17:35 | access to local variable data : String | provenance |  |
 | InvoiceHandler.cs:13:27:13:46 | call to method Get : String | InvoiceHandler.cs:13:20:13:23 | access to local variable data : String | provenance |  |
 | InvoiceHandler.cs:17:17:17:18 | access to local variable id : Int32 | InvoiceHandler.cs:27:33:27:34 | (...) ... | provenance |  |
@@ -75,40 +86,56 @@ nodes
 | BankPages.cs:22:20:22:30 | access to local variable userAccount : String | semmle.label | access to local variable userAccount : String |
 | BankPages.cs:22:34:22:63 | access to indexer : String | semmle.label | access to indexer : String |
 | BankPages.cs:23:24:23:34 | access to local variable userAccount : String | semmle.label | access to local variable userAccount : String |
-| BankPages.cs:30:41:30:46 | userId : String | semmle.label | userId : String |
-| BankPages.cs:33:20:33:24 | access to local variable query : String | semmle.label | access to local variable query : String |
-| BankPages.cs:34:63:34:67 | access to local variable query | semmle.label | access to local variable query |
-| BankPages.cs:38:40:38:52 | accountNumber : String | semmle.label | accountNumber : String |
-| BankPages.cs:41:20:41:24 | access to local variable query : String | semmle.label | access to local variable query : String |
-| BankPages.cs:42:63:42:67 | access to local variable query | semmle.label | access to local variable query |
-| BankPages.cs:61:20:61:30 | access to local variable userAccount : String | semmle.label | access to local variable userAccount : String |
-| BankPages.cs:61:34:61:63 | access to indexer : String | semmle.label | access to indexer : String |
-| BankPages.cs:67:61:67:119 | ... + ... | semmle.label | ... + ... |
-| BankPages.cs:83:53:83:53 | t : MoneyTransfer [field debitAccount] : String | semmle.label | t : MoneyTransfer [field debitAccount] : String |
-| BankPages.cs:87:55:87:55 | access to parameter t : MoneyTransfer [field debitAccount] : String | semmle.label | access to parameter t : MoneyTransfer [field debitAccount] : String |
-| BankPages.cs:87:55:87:68 | access to field debitAccount | semmle.label | access to field debitAccount |
-| BankPages.cs:100:20:100:31 | access to local variable debitAccount : String | semmle.label | access to local variable debitAccount : String |
-| BankPages.cs:100:35:100:69 | access to indexer : String | semmle.label | access to indexer : String |
-| BankPages.cs:105:13:105:25 | [post] access to local variable myTransaction : MoneyTransfer [field debitAccount] : String | semmle.label | [post] access to local variable myTransaction : MoneyTransfer [field debitAccount] : String |
-| BankPages.cs:105:42:105:53 | access to local variable debitAccount : String | semmle.label | access to local variable debitAccount : String |
-| BankPages.cs:106:13:106:25 | access to local variable myTransaction : MoneyTransfer [field debitAccount] : String | semmle.label | access to local variable myTransaction : MoneyTransfer [field debitAccount] : String |
-| BankPages.cs:107:13:107:25 | access to local variable myTransaction : MoneyTransfer [field debitAccount] : String | semmle.label | access to local variable myTransaction : MoneyTransfer [field debitAccount] : String |
-| BankPages.cs:108:44:108:56 | access to local variable myTransaction : MoneyTransfer [field debitAccount] : String | semmle.label | access to local variable myTransaction : MoneyTransfer [field debitAccount] : String |
-| BankPages.cs:118:20:118:31 | access to local variable debitAccount : String | semmle.label | access to local variable debitAccount : String |
-| BankPages.cs:118:35:118:69 | access to indexer : String | semmle.label | access to indexer : String |
-| BankPages.cs:124:13:124:25 | [post] access to local variable myTransaction : MoneyTransfer [field debitAccount] : String | semmle.label | [post] access to local variable myTransaction : MoneyTransfer [field debitAccount] : String |
-| BankPages.cs:124:42:124:53 | access to local variable debitAccount : String | semmle.label | access to local variable debitAccount : String |
-| BankPages.cs:125:44:125:56 | access to local variable myTransaction : MoneyTransfer [field debitAccount] : String | semmle.label | access to local variable myTransaction : MoneyTransfer [field debitAccount] : String |
-| BankPages.cs:135:20:135:28 | access to local variable invoiceId : String | semmle.label | access to local variable invoiceId : String |
-| BankPages.cs:135:32:135:63 | access to indexer : String | semmle.label | access to indexer : String |
-| BankPages.cs:144:64:144:72 | access to local variable invoiceId | semmle.label | access to local variable invoiceId |
-| BankPages.cs:148:67:148:75 | access to local variable invoiceId | semmle.label | access to local variable invoiceId |
-| IdentifierNames.cs:18:48:18:55 | recordId : Int32 | semmle.label | recordId : Int32 |
-| IdentifierNames.cs:20:43:20:50 | (...) ... | semmle.label | (...) ... |
-| IdentifierNames.cs:24:52:24:60 | recordKey : String | semmle.label | recordKey : String |
-| IdentifierNames.cs:26:43:26:51 | access to parameter recordKey | semmle.label | access to parameter recordKey |
-| IdentifierNames.cs:31:46:31:55 | customerId : Int32 | semmle.label | customerId : Int32 |
-| IdentifierNames.cs:33:43:33:52 | (...) ... | semmle.label | (...) ... |
+| BankPages.cs:25:20:25:31 | access to local variable legacyUserId : String | semmle.label | access to local variable legacyUserId : String |
+| BankPages.cs:25:35:25:59 | access to indexer : String | semmle.label | access to indexer : String |
+| BankPages.cs:26:25:26:36 | access to local variable legacyUserId : String | semmle.label | access to local variable legacyUserId : String |
+| BankPages.cs:33:41:33:46 | userId : String | semmle.label | userId : String |
+| BankPages.cs:36:20:36:24 | access to local variable query : String | semmle.label | access to local variable query : String |
+| BankPages.cs:37:63:37:67 | access to local variable query | semmle.label | access to local variable query |
+| BankPages.cs:41:40:41:52 | accountNumber : String | semmle.label | accountNumber : String |
+| BankPages.cs:44:20:44:24 | access to local variable query : String | semmle.label | access to local variable query : String |
+| BankPages.cs:45:63:45:67 | access to local variable query | semmle.label | access to local variable query |
+| BankPages.cs:64:20:64:30 | access to local variable userAccount : String | semmle.label | access to local variable userAccount : String |
+| BankPages.cs:64:34:64:63 | access to indexer : String | semmle.label | access to indexer : String |
+| BankPages.cs:70:61:70:119 | ... + ... | semmle.label | ... + ... |
+| BankPages.cs:86:53:86:53 | t : MoneyTransfer [field debitAccount] : String | semmle.label | t : MoneyTransfer [field debitAccount] : String |
+| BankPages.cs:90:55:90:55 | access to parameter t : MoneyTransfer [field debitAccount] : String | semmle.label | access to parameter t : MoneyTransfer [field debitAccount] : String |
+| BankPages.cs:90:55:90:68 | access to field debitAccount | semmle.label | access to field debitAccount |
+| BankPages.cs:103:20:103:31 | access to local variable debitAccount : String | semmle.label | access to local variable debitAccount : String |
+| BankPages.cs:103:35:103:69 | access to indexer : String | semmle.label | access to indexer : String |
+| BankPages.cs:108:13:108:25 | [post] access to local variable myTransaction : MoneyTransfer [field debitAccount] : String | semmle.label | [post] access to local variable myTransaction : MoneyTransfer [field debitAccount] : String |
+| BankPages.cs:108:42:108:53 | access to local variable debitAccount : String | semmle.label | access to local variable debitAccount : String |
+| BankPages.cs:109:13:109:25 | access to local variable myTransaction : MoneyTransfer [field debitAccount] : String | semmle.label | access to local variable myTransaction : MoneyTransfer [field debitAccount] : String |
+| BankPages.cs:110:13:110:25 | access to local variable myTransaction : MoneyTransfer [field debitAccount] : String | semmle.label | access to local variable myTransaction : MoneyTransfer [field debitAccount] : String |
+| BankPages.cs:111:44:111:56 | access to local variable myTransaction : MoneyTransfer [field debitAccount] : String | semmle.label | access to local variable myTransaction : MoneyTransfer [field debitAccount] : String |
+| BankPages.cs:121:20:121:31 | access to local variable debitAccount : String | semmle.label | access to local variable debitAccount : String |
+| BankPages.cs:121:35:121:69 | access to indexer : String | semmle.label | access to indexer : String |
+| BankPages.cs:127:13:127:25 | [post] access to local variable myTransaction : MoneyTransfer [field debitAccount] : String | semmle.label | [post] access to local variable myTransaction : MoneyTransfer [field debitAccount] : String |
+| BankPages.cs:127:42:127:53 | access to local variable debitAccount : String | semmle.label | access to local variable debitAccount : String |
+| BankPages.cs:128:44:128:56 | access to local variable myTransaction : MoneyTransfer [field debitAccount] : String | semmle.label | access to local variable myTransaction : MoneyTransfer [field debitAccount] : String |
+| BankPages.cs:138:20:138:28 | access to local variable invoiceId : String | semmle.label | access to local variable invoiceId : String |
+| BankPages.cs:138:32:138:63 | access to indexer : String | semmle.label | access to indexer : String |
+| BankPages.cs:147:64:147:72 | access to local variable invoiceId | semmle.label | access to local variable invoiceId |
+| BankPages.cs:151:67:151:75 | access to local variable invoiceId | semmle.label | access to local variable invoiceId |
+| IdentifierNames.cs:23:48:23:55 | recordId : Int32 | semmle.label | recordId : Int32 |
+| IdentifierNames.cs:25:43:25:50 | (...) ... | semmle.label | (...) ... |
+| IdentifierNames.cs:29:52:29:60 | recordKey : String | semmle.label | recordKey : String |
+| IdentifierNames.cs:31:43:31:51 | access to parameter recordKey | semmle.label | access to parameter recordKey |
+| IdentifierNames.cs:35:55:35:60 | userid : Int32 | semmle.label | userid : Int32 |
+| IdentifierNames.cs:37:43:37:48 | (...) ... | semmle.label | (...) ... |
+| IdentifierNames.cs:41:53:41:65 | accountnumber : Int32 | semmle.label | accountnumber : Int32 |
+| IdentifierNames.cs:43:43:43:55 | (...) ... | semmle.label | (...) ... |
+| IdentifierNames.cs:48:46:48:55 | customerId : Int32 | semmle.label | customerId : Int32 |
+| IdentifierNames.cs:50:43:50:52 | (...) ... | semmle.label | (...) ... |
+| IdentifierNames.cs:66:47:66:48 | id : Int32 | semmle.label | id : Int32 |
+| IdentifierNames.cs:68:45:68:85 | (...) => ... : (...) => ... [captured id] : Int32 | semmle.label | (...) => ... : (...) => ... [captured id] : Int32 |
+| IdentifierNames.cs:68:64:68:65 | access to parameter id | semmle.label | access to parameter id |
+| IdentifierNames.cs:73:54:73:55 | id : Int32 | semmle.label | id : Int32 |
+| IdentifierNames.cs:75:43:75:44 | (...) ... | semmle.label | (...) ... |
+| IdentifierNames.cs:80:60:80:61 | id : Int32 | semmle.label | id : Int32 |
+| IdentifierNames.cs:82:43:82:44 | (...) ... | semmle.label | (...) ... |
+| IdentifierNames.cs:87:51:87:52 | id : Int32 | semmle.label | id : Int32 |
+| IdentifierNames.cs:89:43:89:44 | (...) ... | semmle.label | (...) ... |
 | InvoiceHandler.cs:13:20:13:23 | access to local variable data : String | semmle.label | access to local variable data : String |
 | InvoiceHandler.cs:13:27:13:46 | call to method Get : String | semmle.label | call to method Get : String |
 | InvoiceHandler.cs:17:17:17:18 | access to local variable id : Int32 | semmle.label | access to local variable id : Int32 |
@@ -156,14 +183,18 @@ nodes
 | UsersController.cs:146:47:146:48 | access to parameter id | semmle.label | access to parameter id |
 subpaths
 #select
-| BankPages.cs:34:63:34:67 | access to local variable query | BankPages.cs:19:31:19:57 | access to indexer : HttpCookie | BankPages.cs:34:63:34:67 | access to local variable query | This record lookup depends on a $@ without checking that the current user may access the record. | BankPages.cs:19:31:19:57 | access to indexer | user-controlled identifier |
-| BankPages.cs:42:63:42:67 | access to local variable query | BankPages.cs:22:34:22:63 | access to indexer : String | BankPages.cs:42:63:42:67 | access to local variable query | This record lookup depends on a $@ without checking that the current user may access the record. | BankPages.cs:22:34:22:63 | access to indexer | user-controlled identifier |
-| BankPages.cs:87:55:87:68 | access to field debitAccount | BankPages.cs:100:35:100:69 | access to indexer : String | BankPages.cs:87:55:87:68 | access to field debitAccount | This record lookup depends on a $@ without checking that the current user may access the record. | BankPages.cs:100:35:100:69 | access to indexer | user-controlled identifier |
-| BankPages.cs:144:64:144:72 | access to local variable invoiceId | BankPages.cs:135:32:135:63 | access to indexer : String | BankPages.cs:144:64:144:72 | access to local variable invoiceId | This record lookup depends on a $@ without checking that the current user may access the record. | BankPages.cs:135:32:135:63 | access to indexer | user-controlled identifier |
-| BankPages.cs:148:67:148:75 | access to local variable invoiceId | BankPages.cs:135:32:135:63 | access to indexer : String | BankPages.cs:148:67:148:75 | access to local variable invoiceId | This record lookup depends on a $@ without checking that the current user may access the record. | BankPages.cs:135:32:135:63 | access to indexer | user-controlled identifier |
-| IdentifierNames.cs:20:43:20:50 | (...) ... | IdentifierNames.cs:18:48:18:55 | recordId : Int32 | IdentifierNames.cs:20:43:20:50 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:18:48:18:55 | recordId | user-controlled identifier |
-| IdentifierNames.cs:26:43:26:51 | access to parameter recordKey | IdentifierNames.cs:24:52:24:60 | recordKey : String | IdentifierNames.cs:26:43:26:51 | access to parameter recordKey | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:24:52:24:60 | recordKey | user-controlled identifier |
-| IdentifierNames.cs:33:43:33:52 | (...) ... | IdentifierNames.cs:31:46:31:55 | customerId : Int32 | IdentifierNames.cs:33:43:33:52 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:31:46:31:55 | customerId | user-controlled identifier |
+| BankPages.cs:37:63:37:67 | access to local variable query | BankPages.cs:19:31:19:57 | access to indexer : HttpCookie | BankPages.cs:37:63:37:67 | access to local variable query | This record lookup depends on a $@ without checking that the current user may access the record. | BankPages.cs:19:31:19:57 | access to indexer | user-controlled identifier |
+| BankPages.cs:37:63:37:67 | access to local variable query | BankPages.cs:25:35:25:59 | access to indexer : String | BankPages.cs:37:63:37:67 | access to local variable query | This record lookup depends on a $@ without checking that the current user may access the record. | BankPages.cs:25:35:25:59 | access to indexer | user-controlled identifier |
+| BankPages.cs:45:63:45:67 | access to local variable query | BankPages.cs:22:34:22:63 | access to indexer : String | BankPages.cs:45:63:45:67 | access to local variable query | This record lookup depends on a $@ without checking that the current user may access the record. | BankPages.cs:22:34:22:63 | access to indexer | user-controlled identifier |
+| BankPages.cs:90:55:90:68 | access to field debitAccount | BankPages.cs:103:35:103:69 | access to indexer : String | BankPages.cs:90:55:90:68 | access to field debitAccount | This record lookup depends on a $@ without checking that the current user may access the record. | BankPages.cs:103:35:103:69 | access to indexer | user-controlled identifier |
+| BankPages.cs:147:64:147:72 | access to local variable invoiceId | BankPages.cs:138:32:138:63 | access to indexer : String | BankPages.cs:147:64:147:72 | access to local variable invoiceId | This record lookup depends on a $@ without checking that the current user may access the record. | BankPages.cs:138:32:138:63 | access to indexer | user-controlled identifier |
+| BankPages.cs:151:67:151:75 | access to local variable invoiceId | BankPages.cs:138:32:138:63 | access to indexer : String | BankPages.cs:151:67:151:75 | access to local variable invoiceId | This record lookup depends on a $@ without checking that the current user may access the record. | BankPages.cs:138:32:138:63 | access to indexer | user-controlled identifier |
+| IdentifierNames.cs:25:43:25:50 | (...) ... | IdentifierNames.cs:23:48:23:55 | recordId : Int32 | IdentifierNames.cs:25:43:25:50 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:23:48:23:55 | recordId | user-controlled identifier |
+| IdentifierNames.cs:31:43:31:51 | access to parameter recordKey | IdentifierNames.cs:29:52:29:60 | recordKey : String | IdentifierNames.cs:31:43:31:51 | access to parameter recordKey | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:29:52:29:60 | recordKey | user-controlled identifier |
+| IdentifierNames.cs:37:43:37:48 | (...) ... | IdentifierNames.cs:35:55:35:60 | userid : Int32 | IdentifierNames.cs:37:43:37:48 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:35:55:35:60 | userid | user-controlled identifier |
+| IdentifierNames.cs:43:43:43:55 | (...) ... | IdentifierNames.cs:41:53:41:65 | accountnumber : Int32 | IdentifierNames.cs:43:43:43:55 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:41:53:41:65 | accountnumber | user-controlled identifier |
+| IdentifierNames.cs:50:43:50:52 | (...) ... | IdentifierNames.cs:48:46:48:55 | customerId : Int32 | IdentifierNames.cs:50:43:50:52 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:48:46:48:55 | customerId | user-controlled identifier |
+| IdentifierNames.cs:68:64:68:65 | access to parameter id | IdentifierNames.cs:66:47:66:48 | id : Int32 | IdentifierNames.cs:68:64:68:65 | access to parameter id | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:66:47:66:48 | id | user-controlled identifier |
 | InvoiceHandler.cs:27:33:27:34 | (...) ... | InvoiceHandler.cs:13:27:13:46 | call to method Get : String | InvoiceHandler.cs:27:33:27:34 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | InvoiceHandler.cs:13:27:13:46 | call to method Get | user-controlled identifier |
 | ShopOrders.cs:18:61:18:74 | (...) ... | ShopOrders.cs:43:76:43:108 | access to indexer : HttpCookie | ShopOrders.cs:18:61:18:74 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | ShopOrders.cs:43:76:43:108 | access to indexer | user-controlled identifier |
 | ShopOrders.cs:27:23:27:33 | (...) ... | ShopOrders.cs:49:34:49:55 | access to indexer : String | ShopOrders.cs:27:23:27:33 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | ShopOrders.cs:49:34:49:55 | access to indexer | user-controlled identifier |

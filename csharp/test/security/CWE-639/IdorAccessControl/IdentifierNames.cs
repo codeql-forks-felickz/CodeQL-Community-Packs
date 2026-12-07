@@ -4,6 +4,11 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Api
 {
+    public static class RoleNames
+    {
+        public const string Administrator = "Administrator";
+    }
+
     [Route("api/[controller]")]
     public class IdentifierNamesController : Controller
     {
@@ -26,6 +31,18 @@ namespace Api
             return Ok(_context.Users.Find(recordKey)); // $ Alert
         }
 
+        [HttpGet("{userid}")]
+        public IActionResult GetByLowercaseUserId(int userid) // $ Source
+        {
+            return Ok(_context.Users.Find(userid)); // $ Alert
+        }
+
+        [HttpGet("{accountnumber}")]
+        public IActionResult GetByAccountNumber(int accountnumber) // $ Source
+        {
+            return Ok(_context.Users.Find(accountnumber)); // $ Alert
+        }
+
         [Authorize(Roles = "Customer")]
         [HttpGet("{customerId}")]
         public IActionResult GetCustomer(int customerId) // $ Source
@@ -43,6 +60,33 @@ namespace Api
         public IActionResult Project(int id) // $ Source
         {
             return Ok(_context.Users.Select(user => user.ID == id).ToList());
+        }
+
+        [HttpGet("conditional/{id}")]
+        public IActionResult ProjectEmail(int id) // $ Source
+        {
+            return Ok(_context.Users.Select(user => user.ID == id ? user.email : null).ToList()); // $ Alert
+        }
+
+        [Authorize(Roles = RoleNames.Administrator)]
+        [HttpGet("constant-role/{id}")]
+        public IActionResult GetForAdministrator(int id) // $ Source
+        {
+            return Ok(_context.Users.Find(id));
+        }
+
+        [Authorize(Policy = "AdministratorOnly")]
+        [HttpGet("administrator-policy/{id}")]
+        public IActionResult GetForAdministratorPolicy(int id) // $ Source
+        {
+            return Ok(_context.Users.Find(id));
+        }
+
+        [Authorize(Roles = "Administrator,Customer")]
+        [HttpGet("mixed-roles/{id}")]
+        public IActionResult GetForMixedRoles(int id) // $ Source
+        {
+            return Ok(_context.Users.Find(id)); // $ Alert
         }
     }
 }

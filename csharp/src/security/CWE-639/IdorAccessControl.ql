@@ -22,13 +22,18 @@ import semmle.code.csharp.security.dataflow.SqlInjectionQuery as SqlInjection
 /** Holds if `name` looks like the name of a record identifier, such as `id`, `recordKey` or `orderNumber`. */
 bindingset[name]
 predicate isIdentifierName(string name) {
-  name.toLowerCase()
-      .regexpMatch("^(id|ids|idx|key|slug|guid|uuid|number|num|account|accounts|acct)$")
-  or
-  name.regexpMatch(".*(Id|ID|Ids|IDs|Idx|IDX|Key|Slug|Guid|GUID|Uuid|UUID|Number|Num|Account|Accounts|Acct)$")
-  or
-  name.toLowerCase()
-      .regexpMatch(".*_(id|ids|idx|key|slug|guid|uuid|number|num|account|accounts|acct)$")
+  name.toLowerCase() != "sortkey" and
+  (
+    name.toLowerCase()
+        .regexpMatch("^(id|ids|idx|key|slug|guid|uuid|number|num|account|accounts|acct)$")
+    or
+    name.toLowerCase().regexpMatch("^(user|customer|account|order|invoice|record)(id|ids|number|num)$")
+    or
+    name.toLowerCase()
+        .regexpMatch(".*[-_](id|ids|idx|key|slug|guid|uuid|number|num|account|accounts|acct)$")
+    or
+    name.regexpMatch(".*(Id|ID|Ids|IDs|Idx|IDX|Key|Slug|Guid|GUID|Uuid|UUID|Number|Num|Account|Accounts|Acct)$")
+  )
 }
 
 /** Gets the qualifier of the keyed lookup `c`, such as `Request.Params` in `Request.Params["id"]`. */
@@ -144,13 +149,13 @@ private predicate isKnownNonSelectionParameter(Call addWithValue) {
   )
 }
 
-/** Holds if `expr` is a comparison operand inside a Queryable projection. */
-private predicate isQueryableProjection(Expr expr) {
-  exists(MethodCall query, LambdaExpr lambda, EqualityOperation eq |
+/** Holds if `eq` is the Boolean body of a Queryable projection. */
+private predicate isBooleanQueryableProjection(EqualityOperation eq) {
+  exists(MethodCall query, LambdaExpr lambda |
     query.getTarget().getName().regexpMatch("^(Select|SelectMany)(<.*>)?$") and
     lambda = query.getAnArgument() and
     eq.getEnclosingCallable() = lambda and
-    expr = eq.getAnOperand()
+    lambda.getBody() = eq
   )
 }
 
@@ -158,7 +163,10 @@ private predicate isQueryableProjection(Expr expr) {
 class RecordLookupSink extends DataFlow::Node {
   RecordLookupSink() {
     // SQL text
-    this instanceof SqlInjection::Sink and not isQueryableProjection(this.asExpr())
+    this instanceof SqlInjection::Sink and
+    not exists(EqualityOperation eq |
+      this.asExpr() = eq.getAnOperand() and isBooleanQueryableProjection(eq)
+    )
     or
     exists(ObjectCreation oc, ValueOrRefType t |
       t = oc.getObjectType() and
@@ -200,9 +208,9 @@ class RecordLookupSink extends DataFlow::Node {
     // LINQ-to-database predicates: `dbSet.SingleOrDefault(x => x.Id == id)`
     exists(MethodCall mc, LambdaExpr lambda, EqualityOperation eq |
       mc.getTarget().getDeclaringType().hasFullyQualifiedName("System.Linq", "Queryable") and
-      not mc.getTarget().getName().regexpMatch("^(Select|SelectMany)(<.*>)?$") and
       lambda = mc.getAnArgument() and
       eq.getEnclosingCallable() = lambda and
+      not isBooleanQueryableProjection(eq) and
       this.asExpr() = eq.getAnOperand()
     )
   }
@@ -258,18 +266,31 @@ private predicate referencesCurrentUserInQueryChain(Expr sink) {
   )
 }
 
+/** Holds if every nonempty role in `roles` is privileged. */
+bindingset[roles]
+private predicate areAllRolesPrivileged(string roles) {
+  roles.toLowerCase().regexpMatch(".*(admin|superuser).*") and
+  roles.toLowerCase()
+      .regexpMatch("^\\s*(?:[^,]*(admin|superuser)[^,]*)?(?:,\\s*(?:[^,]*(admin|superuser)[^,]*)?)*\\s*$")
+}
+
 /** Holds if `c`, or its declaring type, is restricted to an administrator role or policy. */
 predicate isRoleRestricted(Callable c) {
-  exists(Attribute attr, StringLiteral role |
+  exists(Attribute attr |
     attr = c.(Attributable).getAnAttribute() or
     attr = c.getDeclaringType().getABaseType*().getAnAttribute()
   |
     attr.getType().getName() = "AuthorizeAttribute" and
     (
-      role = attr.getNamedArgument(["Roles", "Policy"]) or
-      role = attr.getArgument(0)
-    ) and
-    role.getValue().toLowerCase().regexpMatch(".*(admin|superuser).*")
+      exists(Expr roles |
+        roles = attr.getNamedArgument("Roles") and areAllRolesPrivileged(roles.getValue())
+      )
+      or
+      exists(Expr policy |
+        (policy = attr.getNamedArgument("Policy") or policy = attr.getArgument(0)) and
+        policy.getValue().toLowerCase().regexpMatch(".*(admin|superuser).*")
+      )
+    )
   )
   or
   c.getName().toLowerCase().matches("%admin%")
