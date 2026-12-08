@@ -220,10 +220,10 @@ private predicate isKnownNonSelectionParameter(Call addWithValue) {
     exists(string parameter |
       parameter = getParameterName(parameterName) and
       (
-        not exists(int index |
-          index = commandText.getValue().toLowerCase().indexOf(parameter) and
-          index >= 0
-        )
+        not commandText
+                .getValue()
+                .toLowerCase()
+                .regexpMatch("(?s).*?(?<![a-z0-9_@])" + parameter + "(?![a-z0-9_]).*")
         or
         isSimpleInsertSql(commandText) and
         commandText
