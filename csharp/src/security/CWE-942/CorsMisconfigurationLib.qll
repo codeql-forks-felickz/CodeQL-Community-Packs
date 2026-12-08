@@ -261,15 +261,32 @@ private predicate rejectedWildcardPolicy(
     sameBuilder(wildcard, credentials) and
     sameBuilder(wildcard, originSetting) and
     (
-      callCanComeAfter(wildcard, credentials)
-      or callCanComeAfter(credentials, wildcard)
+      wildcard.getControlFlowNode().dominates(credentials.getControlFlowNode())
+      or
+      callComesAfter(credentials, wildcard) and
+      precedesPolicyConstruction(credentials, wildcard)
     ) and
     not exists(CorsPolicyBuilderCall append |
       append != wildcard and
       append.getTarget().hasName("WithOrigins") and
       append.getNumberOfArguments() > 0 and
       sameBuilder(wildcard, append) and
-      callCanComeAfter(wildcard, append)
+      callCanComeAfter(wildcard, append) and
+      not exists(CorsPolicyBuilderCall build |
+        build.getTarget().hasName("Build") and
+        sameBuilder(wildcard, build) and
+        wildcard.getControlFlowNode().dominates(build.getControlFlowNode()) and
+        credentials.getControlFlowNode().dominates(build.getControlFlowNode()) and
+        build.getControlFlowNode().dominates(append.getControlFlowNode()) and
+        not exists(CorsPolicyBuilderCall earlierAppend |
+          earlierAppend != wildcard and
+          earlierAppend.getTarget().hasName("WithOrigins") and
+          earlierAppend.getNumberOfArguments() > 0 and
+          sameBuilder(wildcard, earlierAppend) and
+          callCanComeAfter(wildcard, earlierAppend) and
+          callCanComeAfter(earlierAppend, build)
+        )
+      )
     )
   )
 }

@@ -569,4 +569,27 @@ public class Startup {
     b.SetIsOriginAllowed(o => o == "https://app.example.com");
     return b.Build();
   }
+
+  public CorsPolicy ConditionalWildcard(bool flag) {
+    var b = new CorsPolicyBuilder();
+    b.SetIsOriginAllowed(_ => true).AllowCredentials(); // BAD: wildcard is conditional
+    if (flag) b.AllowAnyOrigin();
+    return b.Build();
+  }
+
+  public CorsPolicy BuildBeforeWildcard(bool early) {
+    var b = new CorsPolicyBuilder();
+    b.SetIsOriginAllowed(_ => true).AllowCredentials(); // BAD: early build succeeds
+    if (early) return b.Build();
+    b.AllowAnyOrigin();
+    return b.Build();
+  }
+
+  public CorsPolicy AppendAfterRejectedBuild() {
+    var b = new CorsPolicyBuilder();
+    b.AllowAnyOrigin().SetIsOriginAllowed(_ => true).AllowCredentials();
+    b.Build(); // GOOD: throws before the append
+    b.WithOrigins("https://app.example.com");
+    return b.Build();
+  }
 }
