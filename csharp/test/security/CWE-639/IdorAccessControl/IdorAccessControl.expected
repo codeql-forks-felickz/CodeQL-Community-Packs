@@ -36,6 +36,7 @@
 | IdentifierNames.cs:250:77:250:78 | access to local variable id | IdentifierNames.cs:249:32:249:51 | access to indexer : String | IdentifierNames.cs:250:77:250:78 | access to local variable id | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:249:32:249:51 | access to indexer | user-controlled identifier |
 | IdentifierNames.cs:268:43:268:44 | (...) ... | IdentifierNames.cs:266:38:266:39 | id : Int32 | IdentifierNames.cs:268:43:268:44 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:266:38:266:39 | id | user-controlled identifier |
 | InvoiceHandler.cs:27:33:27:34 | (...) ... | InvoiceHandler.cs:13:27:13:46 | call to method Get : String | InvoiceHandler.cs:27:33:27:34 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | InvoiceHandler.cs:13:27:13:46 | call to method Get | user-controlled identifier |
+| SessionWrites.cs:16:52:16:71 | access to indexer | SessionWrites.cs:16:52:16:71 | access to indexer | SessionWrites.cs:16:52:16:71 | access to indexer | This record lookup depends on a $@ without checking that the current user may access the record. | SessionWrites.cs:16:52:16:71 | access to indexer | user-controlled identifier |
 | ShopOrders.cs:18:61:18:74 | (...) ... | ShopOrders.cs:43:76:43:108 | access to indexer : HttpCookie | ShopOrders.cs:18:61:18:74 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | ShopOrders.cs:43:76:43:108 | access to indexer | user-controlled identifier |
 | ShopOrders.cs:27:23:27:33 | (...) ... | ShopOrders.cs:49:43:49:76 | access to indexer : String | ShopOrders.cs:27:23:27:33 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | ShopOrders.cs:49:43:49:76 | access to indexer | user-controlled identifier |
 | UsersController.cs:40:43:40:44 | (...) ... | UsersController.cs:38:38:38:39 | id : Int32 | UsersController.cs:40:43:40:44 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | UsersController.cs:38:38:38:39 | id | user-controlled identifier |
@@ -365,6 +366,7 @@ nodes
 | InvoiceHandler.cs:17:22:17:36 | call to method Parse : Int32 | semmle.label | call to method Parse : Int32 |
 | InvoiceHandler.cs:17:32:17:35 | access to local variable data : String | semmle.label | access to local variable data : String |
 | InvoiceHandler.cs:27:33:27:34 | (...) ... | semmle.label | (...) ... |
+| SessionWrites.cs:16:52:16:71 | access to indexer | semmle.label | access to indexer |
 | ShopOrders.cs:15:38:15:51 | customerNumber : Int32 | semmle.label | customerNumber : Int32 |
 | ShopOrders.cs:18:61:18:74 | (...) ... | semmle.label | (...) ... |
 | ShopOrders.cs:23:44:23:54 | orderNumber : Int32 | semmle.label | orderNumber : Int32 |

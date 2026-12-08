@@ -6,15 +6,15 @@ namespace Shop
 {
     public class SessionWrites : Page
     {
-        public void StoreRequestValue(int id) // $ Source
+        public void StoreRequestValue()
         {
             Session["userId"] = Request.Cookies["userId"].Value;
             SqlCommand command = new SqlCommand(
                 "SELECT * FROM users WHERE id = @id",
                 new SqlConnection()
             );
-            command.Parameters.AddWithValue("@id", id);
-            command.ExecuteNonQuery(); // $ Alert
+            command.Parameters.AddWithValue("@id", Request.Params["id"]); // $ Source $ Alert
+            command.ExecuteNonQuery();
         }
     }
 }
