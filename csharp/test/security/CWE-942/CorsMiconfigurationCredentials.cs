@@ -592,4 +592,51 @@ public class Startup {
     b.WithOrigins("https://app.example.com");
     return b.Build();
   }
+
+  public CorsPolicy ConstructorNull() =>
+    new CorsPolicyBuilder("null").AllowCredentials().Build(); // BAD
+
+  public CorsPolicy ConstructorNullWithAppend() =>
+    new CorsPolicyBuilder("null").WithOrigins("https://app.example.com").AllowCredentials().Build(); // BAD
+
+  public CorsPolicy ConstructorNullReset() =>
+    new CorsPolicyBuilder("null").AllowAnyOrigin().WithOrigins("https://app.example.com")
+      .AllowCredentials().Build(); // GOOD
+
+  public CorsPolicy ConstructorNullRestricted() =>
+    new CorsPolicyBuilder("null").SetIsOriginAllowed(o => o == "https://app.example.com")
+      .AllowCredentials().Build(); // GOOD
+
+  public CorsPolicy ConstructorWildcard() =>
+    new CorsPolicyBuilder("*").SetIsOriginAllowed(_ => true).AllowCredentials().Build(); // GOOD: Build rejects it
+
+  public CorsPolicy ConstructorWildcardWithAppend() =>
+    new CorsPolicyBuilder("*").WithOrigins("https://app.example.com")
+      .SetIsOriginAllowed(_ => true).AllowCredentials().Build(); // BAD
+
+  public CorsPolicy ConstructorNullConditionalOverride(bool restrict) {
+    var b = new CorsPolicyBuilder("null");
+    b.AllowCredentials(); // BAD: restriction is conditional
+    if (restrict) b.SetIsOriginAllowed(o => o == "https://app.example.com");
+    return b.Build();
+  }
+
+  public CorsPolicy ConstructorNullBuildBeforeOverride(bool early) {
+    var b = new CorsPolicyBuilder("null");
+    b.AllowCredentials(); // BAD: early build retains null
+    if (early) return b.Build();
+    b.SetIsOriginAllowed(_ => false);
+    return b.Build();
+  }
+
+  public CorsPolicy ConstructorNullDenied() =>
+    new CorsPolicyBuilder("null").SetIsOriginAllowed(_ => false)
+      .AllowCredentials().Build(); // GOOD
+
+  public CorsPolicy ConstructorWildcardAppendAfterBuild() {
+    var b = new CorsPolicyBuilder("*").SetIsOriginAllowed(_ => true).AllowCredentials();
+    b.Build(); // GOOD: throws before the append
+    b.WithOrigins("https://app.example.com");
+    return b.Build();
+  }
 }

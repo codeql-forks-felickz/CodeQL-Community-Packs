@@ -184,10 +184,33 @@ private predicate singletonWildcardOrigins(CorsPolicyBuilderCall c) {
   )
 }
 
-/** Holds if `c` makes the policy accept every origin. */
-predicate allowsAnyOrigin(CorsPolicyBuilderCall c) {
-  setIsOriginAllowedReturnsTrue(c)
+/** Holds if `creation` creates the builder configured by `call`. */
+private predicate createdBuilder(ObjectCreation creation, CorsPolicyBuilderCall call) {
+  creation
+      .getType()
+      .hasFullyQualifiedName("Microsoft.AspNetCore.Cors.Infrastructure", "CorsPolicyBuilder") and
+  (
+    getChainRoot(call) = creation
+    or
+    DataFlow::localExprFlow(creation, getChainRoot(call))
+    or
+    exists(LocalVariable v, LocalVariableDeclAndInitExpr initialization |
+      getChainRoot(call) = v.getAnAccess() and
+      initialization.getVariable() = v and
+      (
+        initialization.getInitializer() = creation or
+        getChainRoot(initialization.getInitializer()) = creation
+      ) and
+      not exists(Assignment reassignment |
+        reassignment.getTargetVariable() = v and
+        not reassignment instanceof LocalVariableDeclAndInitExpr
+      )
+    )
+  )
 }
+
+/** Holds if `c` makes the policy accept every origin. */
+predicate allowsAnyOrigin(CorsPolicyBuilderCall c) { setIsOriginAllowedReturnsTrue(c) }
 
 private predicate setsOnlyLiteralOrigin(CorsPolicyBuilderCall c, string value) {
   c.getTarget().hasName("SetIsOriginAllowed") and
@@ -221,9 +244,7 @@ private predicate allowsNullOrigin(CorsPolicyBuilderCall c) {
   )
   or
   c.getTarget().hasName("WithOrigins") and
-  exists(StringLiteral origin |
-    origin.getValue() = "null" and c.getAnArgument() = origin
-  ) and
+  exists(StringLiteral origin | origin.getValue() = "null" and c.getAnArgument() = origin) and
   not exists(CorsPolicyBuilderCall predicateCall |
     predicateCall.getTarget().hasName("SetIsOriginAllowed") and
     sameBuilder(c, predicateCall) and
@@ -255,8 +276,8 @@ private predicate rejectedWildcardPolicy(
 ) {
   exists(CorsPolicyBuilderCall wildcard |
     (
-      wildcard.getTarget().hasName("AllowAnyOrigin")
-      or singletonWildcardOrigins(wildcard)
+      wildcard.getTarget().hasName("AllowAnyOrigin") or
+      singletonWildcardOrigins(wildcard)
     ) and
     sameBuilder(wildcard, credentials) and
     sameBuilder(wildcard, originSetting) and
@@ -289,20 +310,40 @@ private predicate rejectedWildcardPolicy(
       )
     )
   )
+  or
+  exists(ObjectCreation creation |
+    createdBuilder(creation, credentials) and
+    createdBuilder(creation, originSetting) and
+    creation.getNumberOfArguments() = 1 and
+    creation.getArgument(0).(StringLiteral).getValue() = "*" and
+    not exists(CorsPolicyBuilderCall append |
+      append.getTarget().hasName("WithOrigins") and
+      append.getNumberOfArguments() > 0 and
+      createdBuilder(creation, append) and
+      not exists(CorsPolicyBuilderCall build |
+        build.getTarget().hasName("Build") and
+        sameBuilder(credentials, build) and
+        credentials.getControlFlowNode().dominates(build.getControlFlowNode()) and
+        build.getControlFlowNode().dominates(append.getControlFlowNode()) and
+        not exists(CorsPolicyBuilderCall earlierAppend |
+          earlierAppend.getTarget().hasName("WithOrigins") and
+          earlierAppend.getNumberOfArguments() > 0 and
+          createdBuilder(creation, earlierAppend) and
+          callCanComeAfter(earlierAppend, build)
+        )
+      )
+    )
+  )
 }
 
 /** Holds if `c` installs a known restrictive origin predicate. */
 private predicate restrictsPredicate(CorsPolicyBuilderCall c) {
-  exists(string value |
-    setsOnlyLiteralOrigin(c, value) and value != "*"
-  )
+  exists(string value | setsOnlyLiteralOrigin(c, value) and value != "*")
 }
 
 /** Holds if `c` has a predicate that rejects the literal null origin. */
 private predicate rejectsNullOrigin(CorsPolicyBuilderCall c) {
-  exists(string value |
-    setsOnlyLiteralOrigin(c, value) and value != "*" and value != "null"
-  )
+  exists(string value | setsOnlyLiteralOrigin(c, value) and value != "*" and value != "null")
 }
 
 /**
@@ -390,15 +431,13 @@ private predicate callbackOverridePrecedesBuild(
 private predicate activeCallbackPair(
   Callable callback, CorsPolicyBuilderCall credentials, CorsPolicyBuilderCall originSetting
 ) {
-  exists(
-    MethodCall credentialsAnchor, MethodCall originAnchor
-  |
+  exists(MethodCall credentialsAnchor, MethodCall originAnchor |
     credentialsAnchor = callbackSettingAnchor(callback, credentials) and
     originAnchor = callbackSettingAnchor(callback, originSetting) and
     (
-      credentialsAnchor = originAnchor
-      or credentialsAnchor.reachableFrom(originAnchor)
-      or originAnchor.reachableFrom(credentialsAnchor)
+      credentialsAnchor = originAnchor or
+      credentialsAnchor.reachableFrom(originAnchor) or
+      originAnchor.reachableFrom(credentialsAnchor)
     ) and
     not exists(CorsPolicyBuilderCall override |
       override.getEnclosingCallable() = callback and
@@ -412,7 +451,8 @@ private predicate activeCallbackPair(
       configuresCallbackBuilder(callback, override) and
       (
         setIsOriginAllowedReturnsTrue(originSetting) and restrictsPredicate(override)
-        or allowsNullOrigin(originSetting) and rejectsNullOrigin(override)
+        or
+        allowsNullOrigin(originSetting) and rejectsNullOrigin(override)
       ) and
       override.getControlFlowNode().postDominates(originAnchor.getControlFlowNode()) and
       callbackOverridePrecedesBuild(callback, originAnchor, override)
@@ -451,7 +491,8 @@ private predicate splitCallbackSettings(
       override != anyOrigin and
       (
         setIsOriginAllowedReturnsTrue(anyOrigin) and restrictsPredicate(override)
-        or allowsNullOrigin(anyOrigin) and rejectsNullOrigin(override)
+        or
+        allowsNullOrigin(anyOrigin) and rejectsNullOrigin(override)
       ) and
       (
         sameBuilder(anyOrigin, override) and
@@ -514,11 +555,36 @@ predicate corsMisconfigurationCredentials(
       override != anyOrigin and
       (
         setIsOriginAllowedReturnsTrue(anyOrigin) and restrictsPredicate(override)
-        or allowsNullOrigin(anyOrigin) and rejectsNullOrigin(override)
+        or
+        allowsNullOrigin(anyOrigin) and rejectsNullOrigin(override)
       ) and
       sameBuilder(anyOrigin, override) and
       callComesAfter(anyOrigin, override) and
       precedesPolicyConstruction(anyOrigin, override)
+    )
+  )
+}
+
+/** Holds if a built policy retains a literal null origin supplied to its constructor. */
+predicate corsConstructorNullCredentials(CorsPolicyBuilderCall credentials, ObjectCreation creation) {
+  credentials.getTarget().hasName("AllowCredentials") and
+  createdBuilder(creation, credentials) and
+  exists(StringLiteral origin | creation.getAnArgument() = origin and origin.getValue() = "null") and
+  exists(CorsPolicyBuilderCall build |
+    build.getTarget().hasName("Build") and
+    sameBuilder(credentials, build) and
+    callCanComeAfter(credentials, build)
+  ) and
+  not rejectedWildcardPolicy(credentials, credentials) and
+  not exists(CorsPolicyBuilderCall override |
+    sameBuilder(credentials, override) and
+    override.getTarget().hasName(["AllowAnyOrigin", "DisallowCredentials", "SetIsOriginAllowed"]) and
+    (
+      override.getControlFlowNode().dominates(credentials.getControlFlowNode()) and
+      not override.getTarget().hasName("DisallowCredentials")
+      or
+      callComesAfter(credentials, override) and
+      precedesPolicyConstruction(credentials, override)
     )
   )
 }

@@ -14,6 +14,9 @@
 import csharp
 import CorsMisconfigurationLib
 
-from CorsPolicyBuilderCall credentials, CorsPolicyBuilderCall anyOrigin, string originKind
-where corsMisconfigurationCredentials(credentials, anyOrigin, originKind)
+from CorsPolicyBuilderCall credentials, Expr anyOrigin, string originKind
+where
+  corsMisconfigurationCredentials(credentials, anyOrigin, originKind)
+  or
+  corsConstructorNullCredentials(credentials, anyOrigin) and originKind = "null origin"
 select credentials, "This CORS policy allows credentials for $@.", anyOrigin, originKind
