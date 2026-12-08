@@ -1,1 +1,2 @@
 query: security/CWE-639/IdorAccessControl.ql
+postprocess: TestUtilities/PrettyPrintModels.ql
