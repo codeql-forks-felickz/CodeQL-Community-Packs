@@ -545,4 +545,28 @@ public class Startup {
         if (origin != "https://app.example.com") throw new Exception();
         return origin == "https://app.example.com";
       }).AllowCredentials().Build(); // GOOD: the override is still restrictive
+
+  public CorsPolicy ResetNullOriginList() {
+    var b = new CorsPolicyBuilder();
+    b.WithOrigins("null");
+    b.AllowAnyOrigin();
+    b.WithOrigins("https://app.example.com");
+    b.AllowCredentials();
+    return b.Build(); // GOOD: AllowAnyOrigin cleared the null entry
+  }
+
+  public CorsPolicy ConditionalNullPredicateOverride(bool restrict) {
+    var b = new CorsPolicyBuilder();
+    b.WithOrigins("null").AllowCredentials(); // BAD: the override is conditional
+    if (restrict) b.SetIsOriginAllowed(o => o == "https://app.example.com");
+    return b.Build();
+  }
+
+  public CorsPolicy NullBuildBeforePredicateOverride(bool early) {
+    var b = new CorsPolicyBuilder();
+    b.WithOrigins("null").AllowCredentials(); // BAD: the first build precedes the override
+    if (early) return b.Build();
+    b.SetIsOriginAllowed(o => o == "https://app.example.com");
+    return b.Build();
+  }
 }

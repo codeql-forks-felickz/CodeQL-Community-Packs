@@ -216,7 +216,8 @@ private predicate allowsNullOrigin(CorsPolicyBuilderCall c) {
     override != c and
     override.getTarget().hasName("SetIsOriginAllowed") and
     sameBuilder(c, override) and
-    callComesAfter(c, override)
+    callComesAfter(c, override) and
+    precedesPolicyConstruction(c, override)
   )
   or
   c.getTarget().hasName("WithOrigins") and
@@ -227,9 +228,17 @@ private predicate allowsNullOrigin(CorsPolicyBuilderCall c) {
     predicateCall.getTarget().hasName("SetIsOriginAllowed") and
     sameBuilder(c, predicateCall) and
     (
-      callCanComeAfter(c, predicateCall)
-      or callCanComeAfter(predicateCall, c)
+      predicateCall.getControlFlowNode().dominates(c.getControlFlowNode())
+      or
+      callComesAfter(c, predicateCall) and
+      precedesPolicyConstruction(c, predicateCall)
     )
+  ) and
+  not exists(CorsPolicyBuilderCall reset |
+    reset.getTarget().hasName("AllowAnyOrigin") and
+    sameBuilder(c, reset) and
+    callComesAfter(c, reset) and
+    precedesPolicyConstruction(c, reset)
   )
 }
 
