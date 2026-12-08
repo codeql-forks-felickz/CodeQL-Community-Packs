@@ -286,4 +286,30 @@ namespace Api
                 .SingleOrDefault(user => user.ID == id));
         }
     }
+
+    public class RolePolicyController : Controller
+    {
+        private readonly DataContext _context;
+
+        [Authorize(Roles = "NonAdmin")]
+        [HttpGet("role/{id}")]
+        public IActionResult GetRoleRecord(int id) // $ Source
+        {
+            return Ok(_context.Users.Find(id)); // $ Alert
+        }
+
+        [Authorize(Policy = "AdministratorOnly")]
+        [HttpGet("policy/{id}")]
+        public IActionResult GetPolicyRecord(int id) // $ Source
+        {
+            return Ok(_context.Users.Find(id)); // $ Alert
+        }
+
+        [Authorize(Roles = "Administrator, SuperUser")]
+        [HttpGet("privileged/{id}")]
+        public IActionResult GetPrivilegedRecord(int id)
+        {
+            return Ok(_context.Users.Find(id));
+        }
+    }
 }

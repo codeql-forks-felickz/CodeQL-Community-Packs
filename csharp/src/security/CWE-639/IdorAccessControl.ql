@@ -566,13 +566,12 @@ private predicate referencesCurrentUserInQueryChain(Expr sink) {
 /** Holds if every nonempty role in `roles` is privileged. */
 bindingset[roles]
 private predicate areAllRolesPrivileged(string roles) {
-  roles.toLowerCase().regexpMatch(".*(admin|superuser).*") and
   roles
       .toLowerCase()
-      .regexpMatch("^\\s*(?:[^,]*(admin|superuser)[^,]*)?(?:,\\s*(?:[^,]*(admin|superuser)[^,]*)?)*\\s*$")
+      .regexpMatch("^\\s*(admin|administrator|superuser)\\s*(,\\s*(admin|administrator|superuser)\\s*)*$")
 }
 
-/** Holds if `c`, or its declaring type, is restricted to an administrator role or policy. */
+/** Holds if `c`, or its declaring type, is restricted to an administrator role. */
 predicate isRoleRestricted(Callable c) {
   not exists(Attribute anonymous |
     anonymous.getType().getName() = "AllowAnonymousAttribute" and
@@ -588,16 +587,8 @@ predicate isRoleRestricted(Callable c) {
       attr = c.getDeclaringType().getABaseType*().getAnAttribute()
     |
       attr.getType().getName() = "AuthorizeAttribute" and
-      (
-        exists(Expr roles |
-          roles = attr.getNamedArgument("Roles") and areAllRolesPrivileged(roles.getValue())
-        )
-        or
-        exists(Expr policy |
-          policy = attr.getNamedArgument("Policy") or policy = attr.getConstructorArgument(0)
-        |
-          policy.getValue().toLowerCase().regexpMatch(".*(admin|superuser).*")
-        )
+      exists(Expr roles |
+        roles = attr.getNamedArgument("Roles") and areAllRolesPrivileged(roles.getValue())
       )
     )
     or

@@ -35,6 +35,8 @@
 | IdentifierNames.cs:219:77:219:78 | access to parameter id | IdentifierNames.cs:217:49:217:50 | id : Int32 | IdentifierNames.cs:219:77:219:78 | access to parameter id | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:217:49:217:50 | id | user-controlled identifier |
 | IdentifierNames.cs:250:77:250:78 | access to local variable id | IdentifierNames.cs:249:32:249:51 | access to indexer : String | IdentifierNames.cs:250:77:250:78 | access to local variable id | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:249:32:249:51 | access to indexer | user-controlled identifier |
 | IdentifierNames.cs:268:43:268:44 | (...) ... | IdentifierNames.cs:266:38:266:39 | id : Int32 | IdentifierNames.cs:268:43:268:44 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:266:38:266:39 | id | user-controlled identifier |
+| IdentifierNames.cs:298:43:298:44 | (...) ... | IdentifierNames.cs:296:48:296:49 | id : Int32 | IdentifierNames.cs:298:43:298:44 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:296:48:296:49 | id | user-controlled identifier |
+| IdentifierNames.cs:305:43:305:44 | (...) ... | IdentifierNames.cs:303:50:303:51 | id : Int32 | IdentifierNames.cs:305:43:305:44 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:303:50:303:51 | id | user-controlled identifier |
 | InvoiceHandler.cs:27:33:27:34 | (...) ... | InvoiceHandler.cs:13:27:13:46 | call to method Get : String | InvoiceHandler.cs:27:33:27:34 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | InvoiceHandler.cs:13:27:13:46 | call to method Get | user-controlled identifier |
 | ParameterAttachments.cs:39:62:39:83 | (...) ... | ParameterAttachments.cs:37:34:37:60 | access to indexer : String | ParameterAttachments.cs:39:62:39:83 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | ParameterAttachments.cs:37:34:37:60 | access to indexer | user-controlled identifier |
 | SessionWrites.cs:16:52:16:71 | access to indexer | SessionWrites.cs:16:52:16:71 | access to indexer | SessionWrites.cs:16:52:16:71 | access to indexer | This record lookup depends on a $@ without checking that the current user may access the record. | SessionWrites.cs:16:52:16:71 | access to indexer | user-controlled identifier |
@@ -159,6 +161,9 @@ edges
 | IdentifierNames.cs:266:38:266:39 | id : Int32 | IdentifierNames.cs:268:43:268:44 | (...) ... | provenance |  |
 | IdentifierNames.cs:282:43:282:44 | id : Int32 | IdentifierNames.cs:286:34:286:54 | (...) => ... : (...) => ... [captured id] : Int32 | provenance |  |
 | IdentifierNames.cs:286:34:286:54 | (...) => ... : (...) => ... [captured id] : Int32 | IdentifierNames.cs:286:53:286:54 | access to parameter id | provenance | MaD:5 |
+| IdentifierNames.cs:296:48:296:49 | id : Int32 | IdentifierNames.cs:298:43:298:44 | (...) ... | provenance |  |
+| IdentifierNames.cs:303:50:303:51 | id : Int32 | IdentifierNames.cs:305:43:305:44 | (...) ... | provenance |  |
+| IdentifierNames.cs:310:54:310:55 | id : Int32 | IdentifierNames.cs:312:43:312:44 | (...) ... | provenance |  |
 | InvoiceHandler.cs:13:20:13:23 | access to local variable data : String | InvoiceHandler.cs:17:32:17:35 | access to local variable data : String | provenance |  |
 | InvoiceHandler.cs:13:27:13:46 | call to method Get : String | InvoiceHandler.cs:13:20:13:23 | access to local variable data : String | provenance |  |
 | InvoiceHandler.cs:17:17:17:18 | access to local variable id : Int32 | InvoiceHandler.cs:27:33:27:34 | (...) ... | provenance |  |
@@ -365,6 +370,12 @@ nodes
 | IdentifierNames.cs:282:43:282:44 | id : Int32 | semmle.label | id : Int32 |
 | IdentifierNames.cs:286:34:286:54 | (...) => ... : (...) => ... [captured id] : Int32 | semmle.label | (...) => ... : (...) => ... [captured id] : Int32 |
 | IdentifierNames.cs:286:53:286:54 | access to parameter id | semmle.label | access to parameter id |
+| IdentifierNames.cs:296:48:296:49 | id : Int32 | semmle.label | id : Int32 |
+| IdentifierNames.cs:298:43:298:44 | (...) ... | semmle.label | (...) ... |
+| IdentifierNames.cs:303:50:303:51 | id : Int32 | semmle.label | id : Int32 |
+| IdentifierNames.cs:305:43:305:44 | (...) ... | semmle.label | (...) ... |
+| IdentifierNames.cs:310:54:310:55 | id : Int32 | semmle.label | id : Int32 |
+| IdentifierNames.cs:312:43:312:44 | (...) ... | semmle.label | (...) ... |
 | InvoiceHandler.cs:13:20:13:23 | access to local variable data : String | semmle.label | access to local variable data : String |
 | InvoiceHandler.cs:13:27:13:46 | call to method Get : String | semmle.label | call to method Get : String |
 | InvoiceHandler.cs:17:17:17:18 | access to local variable id : Int32 | semmle.label | access to local variable id : Int32 |
