@@ -1,0 +1,54 @@
+<!DOCTYPE qhelp PUBLIC
+"-//Semmle//qhelp//EN"
+"qhelp.dtd">
+<qhelp>
+
+<overview>
+<p>Web handlers often use an identifier supplied by the client (a route value such as <code>{id}</code>, a query or form parameter such as <code>orderNumber</code>, or a cookie such as <code>userId</code>) to choose which database record to read, change, or delete. If the handler doesn't check that the authenticated user owns that record or is otherwise allowed to access it, an attacker can change the identifier and access other users' data. This is called an insecure direct object reference (IDOR), or authorization bypass through a user-controlled key.</p>
+<p>Authenticating the caller with <code>[Authorize]</code> or a session flag isn't enough. It proves who the caller is, but it doesn't prove that the caller may access the requested record.</p>
+<p>This query tracks request values whose names look like record identifiers, such as <code>id</code>, <code>recordId</code>, <code>recordKey</code>, <code>orderNumber</code>, or <code>guid</code>, to SQL command text, SQL parameter values, Entity Framework <code>Find</code>, and <code>IQueryable</code> predicates. It reports a lookup when neither the endpoint that performs the lookup nor the method that reads the identifier refers to the current user (<code>User</code>, <code>IPrincipal</code>/<code>IIdentity</code>, <code>UserManager</code>, <code>IAuthorizationService.AuthorizeAsync</code>, or a user-keyed session value). These signals are heuristic and do not prove that the user is checked against the selected record. Roles suppress a result only when every allowed role is <code>admin</code>, <code>administrator</code>, or <code>superuser</code> (case-insensitive). Policy names alone do not suppress a result. Handlers or types with "admin" in their name are also ignored.</p>
+<p><strong>Known limitations</strong></p>
+<p>Identifier detection is based on parameter names and literal keys used in request lookups. It can miss values with arbitrary names or identifiers carried in body objects when the object's identifier property is not independently modeled as a request source. References to the current user, authorization calls, and privileged role names are approximations, so they can suppress an alert even when the authorization result is not enforced.</p>
+<p>For ADO.NET parameters, parameter attachment is recognized through <code>IDbCommand</code>, <code>IDataParameterCollection</code>, and <code>IDataParameter</code>, including local aliases and array elements. The non-selection exemption is narrower: it applies to simple parameters on a local <code>SqlCommand</code> with unchanged, constant inline SQL. Other providers, unknown or reassigned command text, and stored procedures remain reportable. A simple, comment-free single-statement <code>INSERT ... VALUES</code> is not treated as an existing-record lookup.</p>
+</overview>
+
+<recommendation>
+<p>Get the current user from server-side state, such as the authenticated principal or the session. Don't take it from a client-controlled cookie or parameter. Before you use a client-supplied identifier, check that the record belongs to the current user, or scope the lookup to that user (for example <code>WHERE id = @id AND owner = @currentUser</code>).</p>
+</recommendation>
+
+<example>
+<p>The following ASP.NET Core action loads and updates any user selected by <code>{id}</code>. Its only protection is <code>[Authorize]</code>:</p>
+<sample language="csharp">[Authorize]
+[HttpPut("{id}")]
+public IActionResult Put(int id, [FromBody] UserUpdateRequest user)
+{
+    var existingUser = _context.Users.SingleOrDefault(m =&gt; m.ID == id);
+    existingUser.email = user.email;
+    _context.SaveChanges();
+    return Ok(existingUser);
+}</sample>
+<p>The fixed version checks that the requested record belongs to the authenticated user:</p>
+<sample language="csharp">[Authorize]
+[HttpPut("{id}")]
+public IActionResult Put(int id, [FromBody] UserUpdateRequest user)
+{
+    if (User.FindFirst("sub")?.Value != id.ToString())
+        return Forbid();
+    var existingUser = _context.Users.SingleOrDefault(m =&gt; m.ID == id);
+    existingUser.email = user.email;
+    _context.SaveChanges();
+    return Ok(existingUser);
+}</sample>
+<p>The following Web Forms page takes the current customer from a cookie that the client can change:</p>
+<sample language="csharp">int.TryParse(Request.Cookies["customerNumber"].Value, out id);
+DataSet orders = du.GetOrders(id);</sample>
+<p>Use the authenticated principal or server-side session instead.</p>
+</example>
+
+<references>
+<li>OWASP: <a href="https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html">Insecure Direct Object Reference Prevention Cheat Sheet</a>.</li>
+<li>Common Weakness Enumeration: <a href="https://cwe.mitre.org/data/definitions/566.html">CWE-566</a>.</li>
+<li>Common Weakness Enumeration: <a href="https://cwe.mitre.org/data/definitions/639.html">CWE-639</a>.</li>
+</references>
+
+</qhelp>
