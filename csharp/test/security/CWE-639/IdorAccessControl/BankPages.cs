@@ -30,6 +30,9 @@ namespace Bank
             GetSorted(sortOrder);
             string underscoredSortOrder = Request.Params["sort_key"];
             GetSorted(underscoredSortOrder);
+            int page_number = int.Parse(Request.Params["page_number"]);
+            string api_key = Request.Params["api_key"];
+            UsePaginationAndCredential(page_number, api_key);
         }
 
         private void GetAccounts(string userId)
@@ -53,6 +56,23 @@ namespace Bank
             OleDbConnection myConnection = new OleDbConnection();
             OleDbDataAdapter adapter = new OleDbDataAdapter("SELECT * FROM rates ORDER BY " + column, myConnection);
             adapter.Fill(new DataSet(), "rates");
+        }
+
+        private void UsePaginationAndCredential(int page_number, string api_key)
+        {
+            SqlCommand paging = new SqlCommand(
+                "SELECT * FROM users ORDER BY id OFFSET @page_number ROWS",
+                new SqlConnection()
+            );
+            paging.Parameters.AddWithValue("@page_number", page_number);
+            paging.ExecuteNonQuery();
+
+            SqlCommand credentialCheck = new SqlCommand(
+                "SELECT * FROM api_keys WHERE api_key = @api_key",
+                new SqlConnection()
+            );
+            credentialCheck.Parameters.AddWithValue("@api_key", api_key);
+            credentialCheck.ExecuteNonQuery();
         }
     }
 
@@ -145,6 +165,21 @@ namespace Bank
             SqlCommand insert = new SqlCommand("INSERT INTO invoices (invoice_id) VALUES (@invoiceId)", connection);
             insert.Parameters.AddWithValue("@invoiceId", invoiceId);
 
+            string insertOnlyId = page.Request.Params["insertOnlyId"]; // $ Source
+            SqlCommand simpleInsert = new SqlCommand(
+                "INSERT INTO invoices (invoice_id) VALUES (@invoiceId)",
+                connection
+            );
+            simpleInsert.Parameters.AddWithValue("@invoiceId", insertOnlyId);
+            simpleInsert.ExecuteNonQuery();
+
+            string insertTextId = page.Request.Params["insertTextId"]; // $ Source
+            SqlCommand insertTextCommand = new SqlCommand(
+                "INSERT INTO invoices (invoice_id) VALUES (" + int.Parse(insertTextId) + ")",
+                connection
+            );
+            insertTextCommand.ExecuteNonQuery();
+
             SqlCommand unknownQuery = new SqlCommand(dynamicSql, connection);
             unknownQuery.Parameters.AddWithValue("@invoiceId", invoiceId); // $ Alert
 
@@ -210,6 +245,41 @@ namespace Bank
             initializedCommand.Parameters.Add(
                 new SqlParameter("@id", SqlDbType.Int, 0) { Value = int.Parse(initializedInvoiceId) }
             ); // $ Alert
+
+            string compoundInvoiceId = page.Request.Params["compoundInvoiceId"]; // $ Source
+            SqlCommand compoundCommand = new SqlCommand("SELECT 1", connection);
+            compoundCommand.CommandText += " WHERE id = @invoiceId";
+            compoundCommand.Parameters.AddWithValue("@invoiceId", compoundInvoiceId); // $ Alert
+
+            string aliasedParameterId = page.Request.Params["aliasedParameterId"]; // $ Source
+            SqlCommand aliasedParameterCommand = new SqlCommand(
+                "SELECT * FROM invoices WHERE id = @id",
+                connection
+            );
+            SqlParameter originalParameter = new SqlParameter("@id", SqlDbType.Int, 0);
+            SqlParameter attachedAlias = originalParameter;
+            aliasedParameterCommand.Parameters.Add(attachedAlias);
+            originalParameter.Value = int.Parse(aliasedParameterId); // $ Alert
+
+            string aliasedRangeId = page.Request.Params["aliasedRangeId"]; // $ Source
+            SqlParameter rangeParameter = new SqlParameter("@id", int.Parse(aliasedRangeId)); // $ Alert
+            SqlParameter rangeParameterAlias = rangeParameter;
+            SqlCommand aliasedRangeCommand = new SqlCommand(
+                "SELECT * FROM invoices WHERE id = @id",
+                connection
+            );
+            aliasedRangeCommand.Parameters.AddRange(new[] { rangeParameterAlias });
+
+            string providerInvoiceId = page.Request.Params["providerInvoiceId"]; // $ Source
+            Npgsql.NpgsqlCommand providerCommand = new Npgsql.NpgsqlCommand(
+                "SELECT * FROM invoices WHERE id = @id"
+            );
+            SqlParameter providerParameter = new SqlParameter(
+                "@id",
+                int.Parse(providerInvoiceId)
+            ); // $ Alert
+            providerCommand.Parameters.Add(providerParameter);
+            providerCommand.ExecuteNonQuery();
         }
     }
 }

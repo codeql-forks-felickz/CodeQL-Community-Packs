@@ -1,5 +1,12 @@
 // Minimal stubs for the framework types used by the IdorAccessControl tests.
 
+namespace System.Data
+{
+    public interface IDbCommand { }
+    public interface IDataParameterCollection { }
+    public interface IDataParameter { }
+}
+
 namespace System.Web
 {
     public class HttpCookie
@@ -54,14 +61,14 @@ namespace System.Data.SqlClient
 
     public class SqlTransaction { }
 
-    public class SqlParameter
+    public class SqlParameter : System.Data.IDataParameter
     {
         public SqlParameter(string parameterName, object value) { }
         public SqlParameter(string parameterName, System.Data.SqlDbType dbType, int size) { }
         public object Value { get; set; }
     }
 
-    public class SqlParameterCollection
+    public class SqlParameterCollection : System.Data.IDataParameterCollection
     {
         public SqlParameter Add(SqlParameter value) => value;
         public SqlParameter Add(string parameterName, System.Data.SqlDbType dbType) => null;
@@ -69,7 +76,7 @@ namespace System.Data.SqlClient
         public void AddRange(SqlParameter[] values) { }
     }
 
-    public class SqlCommand : System.IDisposable
+    public class SqlCommand : System.IDisposable, System.Data.IDbCommand
     {
         public SqlCommand(string cmdText, SqlConnection connection) { }
         public void Dispose() { }
@@ -91,6 +98,22 @@ namespace System.Data.OleDb
     {
         public OleDbDataAdapter(string selectCommandText, OleDbConnection selectConnection) { }
         public int Fill(System.Data.DataSet dataSet, string srcTable) => 0;
+    }
+}
+
+namespace Npgsql
+{
+    public class NpgsqlParameterCollection : System.Data.IDataParameterCollection
+    {
+        public void Add(System.Data.SqlClient.SqlParameter value) { }
+    }
+
+    public class NpgsqlCommand : System.Data.IDbCommand
+    {
+        public NpgsqlCommand(string commandText) { }
+        public string CommandText { get; set; }
+        public NpgsqlParameterCollection Parameters => null;
+        public int ExecuteNonQuery() => 0;
     }
 }
 
@@ -172,5 +195,13 @@ namespace Microsoft.EntityFrameworkCore
     public class DbContext
     {
         public int SaveChanges() => 0;
+    }
+
+    public static class EntityFrameworkQueryableExtensions
+    {
+        public static System.Threading.Tasks.Task<TEntity> FirstOrDefaultAsync<TEntity>(
+            this System.Linq.IQueryable<TEntity> source,
+            System.Linq.Expressions.Expression<System.Func<TEntity, bool>> predicate
+        ) => null;
     }
 }

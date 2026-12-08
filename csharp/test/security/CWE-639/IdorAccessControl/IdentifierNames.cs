@@ -1,7 +1,9 @@
 using System.Linq;
+using System.Web;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Data;
 using System.Data.SqlClient;
 
@@ -10,6 +12,11 @@ namespace Api
     public static class RoleNames
     {
         public const string Administrator = "Administrator";
+    }
+
+    public class PaymentGateway
+    {
+        public bool AuthorizeAsync() => true;
     }
 
     [Route("api/[controller]")]
@@ -151,6 +158,77 @@ namespace Api
             credentialCheck.Parameters.AddWithValue("@apiKey", apiKey);
             credentialCheck.ExecuteNonQuery();
             return Ok(null);
+        }
+
+        [HttpGet("payment/{id}")]
+        public IActionResult GetAfterPaymentAuthorization(int id) // $ Source
+        {
+            new PaymentGateway().AuthorizeAsync();
+            return Ok(_context.Users.Find(id)); // $ Alert
+        }
+
+        [HttpGet("separator-non-record/{page_number}/{api_key}")]
+        public IActionResult UseSeparatedNonRecordValues(int page_number, string api_key)
+        {
+            SqlCommand paging = new SqlCommand(
+                "SELECT * FROM users ORDER BY id OFFSET @page_number ROWS",
+                new SqlConnection()
+            );
+            paging.Parameters.AddWithValue("@page_number", page_number);
+            paging.ExecuteNonQuery();
+
+            SqlCommand credentialCheck = new SqlCommand(
+                "SELECT * FROM api_keys WHERE api_key = @api_key",
+                new SqlConnection()
+            );
+            credentialCheck.Parameters.AddWithValue("@api_key", api_key);
+            credentialCheck.ExecuteNonQuery();
+            return Ok(null);
+        }
+
+        [HttpGet("nested-projection/{id}")]
+        public IActionResult ProjectNestedFlags(int id) // $ Source
+        {
+            return Ok(_context.Users
+                .Select(user => new { User = user, Flags = new { Match = user.ID == id } })
+                .Where(result => result.Flags.Match)
+                .Select(result => result.User)
+                .ToList()); // $ Alert
+        }
+
+        [HttpGet("chained-in-memory/{id}")]
+        public IActionResult FindInMemoryAfterWhere(int id)
+        {
+            return Ok(new[] { 1, 2, 3 }
+                .AsQueryable()
+                .Where(number => number > 0)
+                .FirstOrDefault(number => number == id));
+        }
+
+        [HttpGet("reassigned-queryable/{id}")]
+        public IActionResult FindAfterQueryableReassignment(int id) // $ Source
+        {
+            var users = new[] { new User() }.AsQueryable();
+            users = _context.Users;
+            return Ok(users.SingleOrDefault(user => user.ID == id)); // $ Alert
+        }
+
+        [HttpGet("async/{id}")]
+        public IActionResult FindAsyncQuery(int id) // $ Source
+        {
+            return Ok(_context.Users.FirstOrDefaultAsync(user => user.ID == id)); // $ Alert
+        }
+
+        [Authorize(Roles = "Administrator")]
+        [HttpGet("admin-helper")]
+        public IActionResult GetAdministratorRecord(HttpRequest request)
+        {
+            return Ok(_context.Users.Find(ReadAdminId(request)));
+        }
+
+        private static int ReadAdminId(HttpRequest request)
+        {
+            return int.Parse(request.Params.Get("adminUserId")); // $ Source
         }
     }
 

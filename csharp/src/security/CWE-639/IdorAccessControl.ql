@@ -22,14 +22,7 @@ import semmle.code.csharp.security.dataflow.SqlInjectionQuery as SqlInjection
 /** Holds if `name` looks like the name of a record identifier, such as `id`, `recordKey` or `orderNumber`. */
 bindingset[name]
 predicate isIdentifierName(string name) {
-  name.toLowerCase() != "sortkey" and
-  name.toLowerCase() != "sort_key" and
-  name.toLowerCase() != "sort-key" and
-  name.toLowerCase() != "pagenumber" and
-  name.toLowerCase() != "pageindex" and
-  name.toLowerCase() != "pagesize" and
-  name.toLowerCase() != "apikey" and
-  name.toLowerCase() != "accesskey" and
+  not isNonRecordIdentifierName(name) and
   (
     name.toLowerCase()
         .regexpMatch("^(id|ids|idx|key|slug|guid|uuid|number|num|account|accounts|acct)$")
@@ -42,6 +35,22 @@ predicate isIdentifierName(string name) {
     or
     name.regexpMatch(".*(Id|ID|Ids|IDs|Idx|IDX|Key|Slug|Guid|GUID|Uuid|UUID|Number|Num|Account|Accounts|Acct)$")
   )
+}
+
+/** Holds if separators can be removed from `name` to produce a known non-record key. */
+bindingset[name]
+private predicate isNonRecordIdentifierName(string name) {
+  name.toLowerCase().regexpMatch("^s[-_]*o[-_]*r[-_]*t[-_]*k[-_]*e[-_]*y$")
+  or
+  name.toLowerCase().regexpMatch("^p[-_]*a[-_]*g[-_]*e[-_]*n[-_]*u[-_]*m[-_]*b[-_]*e[-_]*r$")
+  or
+  name.toLowerCase().regexpMatch("^p[-_]*a[-_]*g[-_]*e[-_]*i[-_]*n[-_]*d[-_]*e[-_]*x$")
+  or
+  name.toLowerCase().regexpMatch("^p[-_]*a[-_]*g[-_]*e[-_]*s[-_]*i[-_]*z[-_]*e$")
+  or
+  name.toLowerCase().regexpMatch("^a[-_]*p[-_]*i[-_]*k[-_]*e[-_]*y$")
+  or
+  name.toLowerCase().regexpMatch("^a[-_]*c[-_]*c[-_]*e[-_]*s[-_]*s[-_]*k[-_]*e[-_]*y$")
 }
 
 /** Holds if the callable containing `sink` is a lambda that references the current user. */
@@ -77,9 +86,11 @@ class IdentifierSource extends DataFlow::Node {
   }
 }
 
-/** Holds if `t` is an ADO.NET style database type (in a `System.Data` or `Microsoft.Data` namespace). */
+/** Holds if `t` is a standard ADO.NET type or implements a shared ADO.NET command/parameter interface. */
 private predicate isDataType(ValueOrRefType t) {
   t.getNamespace().getFullName().regexpMatch("(System|Microsoft)\\.Data(\\..*)?")
+  or
+  t.getABaseType*().hasFullyQualifiedName("System.Data", ["IDbCommand", "IDataParameterCollection"])
 }
 
 /** Holds if `t` is a database command parameter type, such as `SqlParameter`. */
@@ -127,7 +138,7 @@ private predicate commandTextIsUnchanged(
 ) {
   declaration.getVariable() = command and
   declaration.getEnclosingCallable() = parameterCall.getEnclosingCallable() and
-  not exists(AssignExpr assignment, PropertyAccess commandText |
+  not exists(Assignment assignment, PropertyAccess commandText |
     assignment.getEnclosingCallable() = parameterCall.getEnclosingCallable() and
     commandText = assignment.getLeftOperand() and
     commandText.getTarget().hasName("CommandText") and
@@ -190,12 +201,12 @@ private predicate isKnownNonSelectionParameter(Call addWithValue) {
           index >= 0
         )
         or
+        isSimpleInsertSql(commandText) and
         commandText
             .getValue()
             .toLowerCase()
             .regexpMatch("^\\s*insert\\s+into\\s+[a-z0-9_.\\[\\]]+\\s*\\([^()'\"/;]*\\)\\s*values\\s*\\([^()'\"/;]*"
-                + parameter + "\\b[^()'\"/;]*\\)\\s*;?\\s*$") and
-        not commandText.getValue().regexpMatch("(?s).*(--|/\\*|\\*/).*")
+                + parameter + "\\b[^()'\"/;]*\\)\\s*;?\\s*$")
       )
     )
   )
@@ -211,8 +222,7 @@ private predicate isBooleanQueryableProjection(EqualityOperation eq) {
       lambda.getBody() = eq
       or
       exists(AnonymousObjectCreation projection, MemberInitializer initializer |
-        projection.getEnclosingCallable() = lambda and
-        projection.getParent*() = lambda and
+        projection = lambda.getBody() and
         forall(MemberInitializer member |
           member = projection.getInitializer().getAMemberInitializer()
         |
@@ -227,32 +237,27 @@ private predicate isBooleanQueryableProjection(EqualityOperation eq) {
 
 /** Holds if `parameter` is attached to an ADO.NET command's parameter collection. */
 private predicate isAttachedDbParameter(Expr parameter) {
-  exists(MethodCall add, PropertyAccess parameters |
+  exists(MethodCall add, PropertyAccess parameters, Expr attachedParameter, Expr origin |
     add.getTarget().hasName("Add") and
     parameters = add.getQualifier() and
     parameters.getTarget().hasName("Parameters") and
     isDataType(parameters.getQualifier().getType()) and
-    (
-      add.getArgument(0) = parameter
-      or
-      exists(LocalVariableAccess attachedParameter |
-        parameter instanceof LocalVariableAccess and
-        attachedParameter = add.getArgument(0) and
-        attachedParameter.getTarget() = parameter.(LocalVariableAccess).getTarget()
-      )
-    )
+    attachedParameter = add.getArgument(0) and
+    isDbParameterOrigin(parameter, origin) and
+    isDbParameterOrigin(attachedParameter, origin)
   )
   or
-  exists(MethodCall add, PropertyAccess parameters |
+  exists(MethodCall add, PropertyAccess parameters, Expr origin |
     add.getTarget().hasName(["Add", "AddWithValue"]) and
     parameters = add.getQualifier() and
     parameters.getTarget().hasName("Parameters") and
     isDataType(parameters.getQualifier().getType()) and
-    parameter = add
+    isDbParameterOrigin(parameter, origin) and
+    isDbParameterOrigin(add, origin)
   )
   or
   exists(
-    MethodCall addRange, PropertyAccess parameters, ArrayCreation array, ObjectCreation element
+    MethodCall addRange, PropertyAccess parameters, ArrayCreation array, Expr element, Expr origin
   |
     addRange.getTarget().hasName("AddRange") and
     parameters = addRange.getQualifier() and
@@ -260,19 +265,27 @@ private predicate isAttachedDbParameter(Expr parameter) {
     isDataType(parameters.getQualifier().getType()) and
     array = addRange.getArgument(0) and
     element.getParent*() = array and
-    parameter = element
+    isDbParameterOrigin(parameter, origin) and
+    isDbParameterOrigin(element, origin)
   )
+}
+
+/** Resolves a parameter local or alias to its creation or collection-add expression. */
+private predicate isDbParameterOrigin(Expr parameter, Expr origin) {
+  parameter = origin and
+  (origin instanceof ObjectCreation or origin instanceof MethodCall)
   or
   exists(LocalVariableAccess local, LocalVariableDeclAndInitExpr declaration |
     parameter = local and
     declaration.getVariable() = local.getTarget() and
-    isAttachedDbParameter(declaration.getInitializer())
+    isDbParameterOrigin(declaration.getInitializer(), origin)
   )
   or
-  exists(LocalVariableAccess local, AssignExpr assignment |
+  exists(LocalVariableAccess local, Assignment assignment, LocalVariableAccess target |
     parameter = local and
-    local.getTarget() = assignment.getLeftOperand().(LocalVariableAccess).getTarget() and
-    isAttachedDbParameter(assignment.getRightOperand())
+    target = assignment.getLeftOperand() and
+    target.getTarget() = local.getTarget() and
+    isDbParameterOrigin(assignment.getRightOperand(), origin)
   )
 }
 
@@ -290,20 +303,23 @@ private predicate isInMemoryQueryableSource(Expr source) {
       or
       call.getTarget().getDeclaringType().hasFullyQualifiedName("System.Linq", "Enumerable") and
       isInMemoryQueryableSource(call.getArgument(0))
+      or
+      call.getTarget().getDeclaringType().hasFullyQualifiedName("System.Linq", "Queryable") and
+      call.getTarget()
+          .getName()
+          .regexpMatch("^(Where|Select|OrderBy|OrderByDescending|ThenBy|ThenByDescending|Skip|Take|Distinct|Reverse|Cast|OfType)(<.*>)?$") and
+      isInMemoryQueryableSource(call.getArgument(0))
     )
   )
   or
   exists(LocalVariableAccess local, LocalVariableDeclAndInitExpr declaration |
     source = local and
     declaration.getVariable() = local.getTarget() and
+    not exists(Assignment assignment, LocalVariableAccess target |
+      target = assignment.getLeftOperand() and
+      target.getTarget() = local.getTarget()
+    ) and
     isInMemoryQueryableSource(declaration.getInitializer())
-  )
-  or
-  exists(LocalVariableAccess local, AssignExpr assignment, LocalVariableAccess target |
-    source = local and
-    target = assignment.getLeftOperand() and
-    target.getTarget() = local.getTarget() and
-    isInMemoryQueryableSource(assignment.getRightOperand())
   )
 }
 
@@ -322,11 +338,63 @@ private predicate isAttachedParameterMemberValue(Expr value) {
   )
 }
 
+/** Holds if `sql` is a simple, comment-free INSERT statement with no batch statements. */
+private predicate isSimpleInsertSql(StringLiteral sql) {
+  sql.getValue()
+      .toLowerCase()
+      .regexpMatch("^\\s*insert\\s+into\\s+[a-z0-9_.\\[\\]]+\\s*\\([^()'\"/;]*\\)\\s*values\\s*\\([^()'\"/;]*\\)\\s*;?\\s*$") and
+  not sql.getValue().regexpMatch("(?s).*(--|/\\*|\\*/).*")
+}
+
+/** Holds if `sql` is statically a simple INSERT, including one numeric value expression. */
+private predicate isSimpleInsertSqlExpression(Expr sql) {
+  exists(StringLiteral literal | sql = literal and isSimpleInsertSql(literal))
+  or
+  exists(AddExpr addition, StringLiteral prefix, StringLiteral suffix, Expr value |
+    (sql = addition or addition.getParent*() = sql) and
+    prefix.getParent*() = addition and
+    suffix.getParent*() = addition and
+    value.getParent*() = addition and
+    value.stripCasts().getType() instanceof IntegralType and
+    prefix
+        .getValue()
+        .toLowerCase()
+        .regexpMatch("^\\s*insert\\s+into\\s+[a-z0-9_.\\[\\]]+\\s*\\([^()'\"/;]*\\)\\s*values\\s*\\($") and
+    suffix.getValue().regexpMatch("^\\)\\s*;?\\s*$") and
+    not exists(StringLiteral other |
+      other.getParent*() = addition and other != prefix and other != suffix
+    ) and
+    not exists(Expr stringValue |
+      stringValue.getParent*() = addition and
+      stringValue.getType() instanceof StringType and
+      not stringValue instanceof AddExpr and
+      stringValue != prefix and
+      stringValue != suffix and
+      not exists(Call parse |
+        stringValue.getParent*() = parse and
+        parse.getTarget().hasName("Parse") and
+        parse.getType() instanceof IntegralType
+      )
+    )
+  )
+  or
+  exists(LocalVariableAccess local, LocalVariableDeclAndInitExpr declaration |
+    sql = local and
+    declaration.getVariable() = local.getTarget() and
+    not exists(Assignment assignment, LocalVariableAccess target |
+      target = assignment.getLeftOperand() and
+      target.getTarget() = local.getTarget()
+    ) and
+    isSimpleInsertSqlExpression(declaration.getInitializer())
+  )
+}
+
 /** A value that is used to select a database record. */
 class RecordLookupSink extends DataFlow::Node {
   RecordLookupSink() {
     // SQL text
     this instanceof SqlInjection::Sink and
+    not isSimpleInsertSqlExpression(this.asExpr()) and
     not exists(EqualityOperation eq |
       this.asExpr() = eq.getAnOperand() and isBooleanQueryableProjection(eq)
     )
@@ -336,6 +404,7 @@ class RecordLookupSink extends DataFlow::Node {
       isDataType(t) and
       t.getName().regexpMatch(".*(Command|DataAdapter)") and
       oc.getTarget().getParameter(0).getType() instanceof StringType and
+      not isSimpleInsertSqlExpression(oc.getArgument(0)) and
       this.asExpr() = oc.getArgument(0)
     )
     or
@@ -386,7 +455,14 @@ class RecordLookupSink extends DataFlow::Node {
     or
     // LINQ-to-database predicates: `dbSet.SingleOrDefault(x => x.Id == id)`
     exists(MethodCall mc, LambdaExpr lambda, EqualityOperation eq |
-      mc.getTarget().getDeclaringType().hasFullyQualifiedName("System.Linq", "Queryable") and
+      (
+        mc.getTarget().getDeclaringType().hasFullyQualifiedName("System.Linq", "Queryable")
+        or
+        mc.getTarget()
+            .getDeclaringType()
+            .hasFullyQualifiedName("Microsoft.EntityFrameworkCore",
+              "EntityFrameworkQueryableExtensions")
+      ) and
       not isInMemoryQueryable(mc) and
       lambda = mc.getAnArgument() and
       eq.getEnclosingCallable() = lambda and
@@ -415,7 +491,12 @@ predicate referencesCurrentUser(Callable c) {
     exists(Call call | call = e |
       call.getTarget().getDeclaringType().getUnboundDeclaration().getName() = "UserManager`1"
       or
-      call.getTarget().hasName("AuthorizeAsync")
+      call.getTarget().hasName("AuthorizeAsync") and
+      call.getTarget()
+          .getDeclaringType()
+          .getUnboundDeclaration()
+          .hasFullyQualifiedName("Microsoft.AspNetCore.Authorization",
+            ["IAuthorizationService", "AuthorizationService", "AuthorizationServiceExtensions"])
     )
     or
     exists(Call call | call = e |
@@ -521,10 +602,10 @@ import IdorAccessControlFlow::PathGraph
 from IdorAccessControlFlow::PathNode source, IdorAccessControlFlow::PathNode sink, Callable handler
 where
   IdorAccessControlFlow::flowPath(source, sink) and
-  handler = getOutermostEnclosingCallable(source.getNode().getEnclosingCallable()) and
+  handler = getOutermostEnclosingCallable(sink.getNode().getEnclosingCallable()) and
   not referencesCurrentUser(handler) and
+  not referencesCurrentUser(getOutermostEnclosingCallable(source.getNode().getEnclosingCallable())) and
   not referencesCurrentUserInSinkLambda(sink.getNode().asExpr()) and
-  not referencesCurrentUser(getOutermostEnclosingCallable(sink.getNode().getEnclosingCallable())) and
   not referencesCurrentUserInQueryChain(sink.getNode().asExpr()) and
   not isRoleRestricted(handler)
 select sink.getNode(), source, sink,

@@ -46,10 +46,10 @@ namespace Shop
             }
             du.GetOrders(id);
 
-            string orderNumber = Request["orderNumber"]; // $ Source
-            if (orderNumber != null)
+            string requestedOrderNumber = Request["orderNumber"]; // $ Source
+            if (requestedOrderNumber != null)
             {
-                du.GetOrderDetails(int.Parse(orderNumber));
+                du.GetOrderDetails(int.Parse(requestedOrderNumber));
             }
         }
     }
@@ -65,10 +65,10 @@ namespace Shop
             int customer = LookupCustomer(User.Identity.Name);
             du.GetOrders(customer);
 
-            string orderNumber = Request["orderNumber"];
-            if (orderNumber != null && OrderBelongsTo(int.Parse(orderNumber), customer))
+            string requestedOrderNumber = Request["orderNumber"];
+            if (requestedOrderNumber != null && OrderBelongsTo(int.Parse(requestedOrderNumber), customer))
             {
-                du.GetOrderDetails(int.Parse(orderNumber));
+                du.GetOrderDetails(int.Parse(requestedOrderNumber));
             }
         }
 
