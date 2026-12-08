@@ -532,4 +532,17 @@ public class Startup {
     b.AllowCredentials(); // GOOD: the helper appended an origin
     return b.Build();
   }
+
+  public CorsPolicy RejectingNullOriginPredicate() =>
+    new CorsPolicyBuilder().SetIsOriginAllowed(origin => {
+      if (origin == "null") throw new Exception();
+      return origin == "null";
+    }).AllowCredentials().Build(); // GOOD: the null origin throws
+
+  public CorsPolicy ThrowingRestrictiveOverride() =>
+    new CorsPolicyBuilder().SetIsOriginAllowed(_ => true)
+      .SetIsOriginAllowed(origin => {
+        if (origin != "https://app.example.com") throw new Exception();
+        return origin == "https://app.example.com";
+      }).AllowCredentials().Build(); // GOOD: the override is still restrictive
 }

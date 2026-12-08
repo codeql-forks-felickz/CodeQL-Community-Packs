@@ -208,6 +208,10 @@ private predicate setsOnlyLiteralOrigin(CorsPolicyBuilderCall c, string value) {
 /** Holds if `c` allows the literal null origin. */
 private predicate allowsNullOrigin(CorsPolicyBuilderCall c) {
   setsOnlyLiteralOrigin(c, "null") and
+  not exists(Callable allowed, ThrowElement thrown |
+    allowed = getCallableFromExpr(c.getArgument(0)) and
+    thrown.getEnclosingCallable() = allowed
+  ) and
   not exists(CorsPolicyBuilderCall override |
     override != c and
     override.getTarget().hasName("SetIsOriginAllowed") and
