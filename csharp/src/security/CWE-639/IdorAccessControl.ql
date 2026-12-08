@@ -221,9 +221,9 @@ private predicate isKnownNonSelectionParameter(Call addWithValue) {
       parameter = getParameterName(parameterName) and
       (
         not commandText
-                .getValue()
-                .toLowerCase()
-                .regexpMatch("(?s).*?(?<![a-z0-9_@])" + parameter + "(?![a-z0-9_]).*")
+            .getValue()
+            .toLowerCase()
+            .regexpMatch("(?s).*?(?<![a-z0-9_@])" + parameter + "(?![a-z0-9_]).*")
         or
         isSimpleInsertSql(commandText) and
         commandText
@@ -267,8 +267,8 @@ private predicate isAttachedDbParameter(Expr parameter) {
     parameters.getTarget().hasName("Parameters") and
     isDataType(parameters.getQualifier().getType()) and
     attachedParameter = add.getArgument(0) and
-    isDbParameterOriginAt(parameter, origin, parameter) and
-    isDbParameterOriginAt(attachedParameter, origin, attachedParameter)
+    isDbParameterOriginAt(parameter, origin) and
+    isDbParameterOriginAt(attachedParameter, origin)
   )
   or
   exists(MethodCall add, PropertyAccess parameters, Expr origin |
@@ -276,8 +276,8 @@ private predicate isAttachedDbParameter(Expr parameter) {
     parameters = add.getQualifier() and
     parameters.getTarget().hasName("Parameters") and
     isDataType(parameters.getQualifier().getType()) and
-    isDbParameterOriginAt(parameter, origin, parameter) and
-    isDbParameterOriginAt(add, origin, add)
+    isDbParameterOriginAt(parameter, origin) and
+    isDbParameterOriginAt(add, origin)
   )
   or
   exists(
@@ -289,51 +289,21 @@ private predicate isAttachedDbParameter(Expr parameter) {
     isDataType(parameters.getQualifier().getType()) and
     array = addRange.getArgument(0) and
     element.getParent*() = array and
-    isDbParameterOriginAt(parameter, origin, parameter) and
-    isDbParameterOriginAt(element, origin, element)
+    isDbParameterOriginAt(parameter, origin) and
+    isDbParameterOriginAt(element, origin)
   )
 }
 
-/** Holds if `first` occurs before `second` in source order. */
-private predicate sourcePrecedes(Expr first, Expr second) {
-  first.getLocation().getStartLine() < second.getLocation().getStartLine()
-  or
-  first.getLocation().getStartLine() = second.getLocation().getStartLine() and
-  first.getLocation().getStartColumn() < second.getLocation().getStartColumn()
-}
-
-/** Resolves a parameter local or alias to the object assigned before `point`. */
-private predicate isDbParameterOriginAt(Expr parameter, Expr origin, Expr point) {
+/** Resolves a parameter local or alias to a reaching object definition. */
+private predicate isDbParameterOriginAt(Expr parameter, Expr origin) {
   parameter = origin and
   (origin instanceof ObjectCreation or origin instanceof MethodCall)
   or
-  exists(LocalVariableAccess local, LocalVariableDeclAndInitExpr declaration |
+  exists(LocalVariableAccess local, SsaDefinition definition, SsaExplicitWrite write |
     parameter = local and
-    declaration.getVariable() = local.getTarget() and
-    sourcePrecedes(declaration, point) and
-    not exists(Assignment assignment, LocalVariableAccess target |
-      assignment != declaration and
-      target = assignment.getLeftOperand() and
-      target.getTarget() = local.getTarget() and
-      sourcePrecedes(declaration, assignment) and
-      sourcePrecedes(assignment, point)
-    ) and
-    isDbParameterOriginAt(declaration.getInitializer(), origin, declaration.getInitializer())
-  )
-  or
-  exists(LocalVariableAccess local, Assignment assignment, LocalVariableAccess target |
-    parameter = local and
-    target = assignment.getLeftOperand() and
-    target.getTarget() = local.getTarget() and
-    sourcePrecedes(assignment, point) and
-    not exists(Assignment laterAssignment, LocalVariableAccess laterTarget |
-      laterAssignment != assignment and
-      laterTarget = laterAssignment.getLeftOperand() and
-      laterTarget.getTarget() = local.getTarget() and
-      sourcePrecedes(assignment, laterAssignment) and
-      sourcePrecedes(laterAssignment, point)
-    ) and
-    isDbParameterOriginAt(assignment.getRightOperand(), origin, assignment.getRightOperand())
+    local = definition.getARead() and
+    write = definition.getAnUltimateDefinition() and
+    isDbParameterOriginAt(write.getValue(), origin)
   )
 }
 
@@ -481,7 +451,7 @@ class RecordLookupSink extends DataFlow::Node {
           exists(LocalVariableDeclAndInitExpr declaration, LocalVariableAccess parameterAccess |
             declaration.getInitializer() = c and
             parameterAccess.getTarget() = declaration.getVariable() and
-            isDbParameterOriginAt(parameterAccess, c, parameterAccess) and
+            isDbParameterOriginAt(parameterAccess, c) and
             isAttachedDbParameter(parameterAccess)
           )
           or

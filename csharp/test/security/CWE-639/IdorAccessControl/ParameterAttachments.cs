@@ -31,5 +31,16 @@ namespace Shop
             replacedCommand.Parameters.Add(replacedParameter);
             replacedCommand.ExecuteNonQuery();
         }
+
+        public void CheckConditionalAssignment(HttpRequest request, SqlConnection connection, bool reset)
+        {
+            string requestedId = request.Params["invoiceId"]; // $ Source
+            SqlCommand command = new SqlCommand("SELECT * FROM invoices WHERE id = @id", connection);
+            SqlParameter parameter = new SqlParameter("@id", int.Parse(requestedId)); // $ Alert
+            if (reset)
+                parameter = new SqlParameter("@id", 1);
+            command.Parameters.Add(parameter);
+            command.ExecuteNonQuery();
+        }
     }
 }
