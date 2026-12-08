@@ -46,7 +46,7 @@ namespace Shop
             }
             du.GetOrders(id);
 
-            string requestedOrderNumber = Request["orderNumber"]; // $ Source
+            string requestedOrderNumber = Request.QueryString["orderNumber"]; // $ Source
             if (requestedOrderNumber != null)
             {
                 du.GetOrderDetails(int.Parse(requestedOrderNumber));
@@ -65,7 +65,7 @@ namespace Shop
             int customer = LookupCustomer(User.Identity.Name);
             du.GetOrders(customer);
 
-            string requestedOrderNumber = Request["orderNumber"];
+            string requestedOrderNumber = Request.QueryString["orderNumber"];
             if (requestedOrderNumber != null && OrderBelongsTo(int.Parse(requestedOrderNumber), customer))
             {
                 du.GetOrderDetails(int.Parse(requestedOrderNumber));

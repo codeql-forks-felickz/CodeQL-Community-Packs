@@ -116,11 +116,11 @@ edges
 | ShopOrders.cs:43:132:43:133 | access to local variable id : Int32 | ShopOrders.cs:47:26:47:27 | access to local variable id : Int32 | provenance |  |
 | ShopOrders.cs:47:26:47:27 | access to local variable id : Int32 | ShopOrders.cs:15:38:15:51 | customerNumber : Int32 | provenance |  |
 | ShopOrders.cs:49:20:49:39 | access to local variable requestedOrderNumber : String | ShopOrders.cs:52:46:52:65 | access to local variable requestedOrderNumber : String | provenance |  |
-| ShopOrders.cs:49:43:49:64 | access to indexer : String | ShopOrders.cs:49:20:49:39 | access to local variable requestedOrderNumber : String | provenance |  |
+| ShopOrders.cs:49:43:49:76 | access to indexer : String | ShopOrders.cs:49:20:49:39 | access to local variable requestedOrderNumber : String | provenance |  |
 | ShopOrders.cs:52:36:52:66 | call to method Parse : Int32 | ShopOrders.cs:23:44:23:54 | orderNumber : Int32 | provenance |  |
 | ShopOrders.cs:52:46:52:65 | access to local variable requestedOrderNumber : String | ShopOrders.cs:52:36:52:66 | call to method Parse : Int32 | provenance | MaD:2808 |
 | ShopOrders.cs:68:20:68:39 | access to local variable requestedOrderNumber : String | ShopOrders.cs:71:46:71:65 | access to local variable requestedOrderNumber : String | provenance |  |
-| ShopOrders.cs:68:43:68:64 | access to indexer : String | ShopOrders.cs:68:20:68:39 | access to local variable requestedOrderNumber : String | provenance |  |
+| ShopOrders.cs:68:43:68:76 | access to indexer : String | ShopOrders.cs:68:20:68:39 | access to local variable requestedOrderNumber : String | provenance |  |
 | ShopOrders.cs:71:36:71:66 | call to method Parse : Int32 | ShopOrders.cs:23:44:23:54 | orderNumber : Int32 | provenance |  |
 | ShopOrders.cs:71:46:71:65 | access to local variable requestedOrderNumber : String | ShopOrders.cs:71:36:71:66 | call to method Parse : Int32 | provenance | MaD:2808 |
 | UsersController.cs:38:38:38:39 | id : Int32 | UsersController.cs:40:43:40:44 | (...) ... | provenance |  |
@@ -297,11 +297,11 @@ nodes
 | ShopOrders.cs:43:132:43:133 | access to local variable id : Int32 | semmle.label | access to local variable id : Int32 |
 | ShopOrders.cs:47:26:47:27 | access to local variable id : Int32 | semmle.label | access to local variable id : Int32 |
 | ShopOrders.cs:49:20:49:39 | access to local variable requestedOrderNumber : String | semmle.label | access to local variable requestedOrderNumber : String |
-| ShopOrders.cs:49:43:49:64 | access to indexer : String | semmle.label | access to indexer : String |
+| ShopOrders.cs:49:43:49:76 | access to indexer : String | semmle.label | access to indexer : String |
 | ShopOrders.cs:52:36:52:66 | call to method Parse : Int32 | semmle.label | call to method Parse : Int32 |
 | ShopOrders.cs:52:46:52:65 | access to local variable requestedOrderNumber : String | semmle.label | access to local variable requestedOrderNumber : String |
 | ShopOrders.cs:68:20:68:39 | access to local variable requestedOrderNumber : String | semmle.label | access to local variable requestedOrderNumber : String |
-| ShopOrders.cs:68:43:68:64 | access to indexer : String | semmle.label | access to indexer : String |
+| ShopOrders.cs:68:43:68:76 | access to indexer : String | semmle.label | access to indexer : String |
 | ShopOrders.cs:71:36:71:66 | call to method Parse : Int32 | semmle.label | call to method Parse : Int32 |
 | ShopOrders.cs:71:46:71:65 | access to local variable requestedOrderNumber : String | semmle.label | access to local variable requestedOrderNumber : String |
 | UsersController.cs:38:38:38:39 | id : Int32 | semmle.label | id : Int32 |
@@ -371,7 +371,7 @@ subpaths
 | IdentifierNames.cs:249:43:249:44 | (...) ... | IdentifierNames.cs:247:38:247:39 | id : Int32 | IdentifierNames.cs:249:43:249:44 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:247:38:247:39 | id | user-controlled identifier |
 | InvoiceHandler.cs:27:33:27:34 | (...) ... | InvoiceHandler.cs:13:27:13:46 | call to method Get : String | InvoiceHandler.cs:27:33:27:34 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | InvoiceHandler.cs:13:27:13:46 | call to method Get | user-controlled identifier |
 | ShopOrders.cs:18:61:18:74 | (...) ... | ShopOrders.cs:43:76:43:108 | access to indexer : HttpCookie | ShopOrders.cs:18:61:18:74 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | ShopOrders.cs:43:76:43:108 | access to indexer | user-controlled identifier |
-| ShopOrders.cs:27:23:27:33 | (...) ... | ShopOrders.cs:49:43:49:64 | access to indexer : String | ShopOrders.cs:27:23:27:33 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | ShopOrders.cs:49:43:49:64 | access to indexer | user-controlled identifier |
+| ShopOrders.cs:27:23:27:33 | (...) ... | ShopOrders.cs:49:43:49:76 | access to indexer : String | ShopOrders.cs:27:23:27:33 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | ShopOrders.cs:49:43:49:76 | access to indexer | user-controlled identifier |
 | UsersController.cs:40:43:40:44 | (...) ... | UsersController.cs:38:38:38:39 | id : Int32 | UsersController.cs:40:43:40:44 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | UsersController.cs:38:38:38:39 | id | user-controlled identifier |
 | UsersController.cs:47:76:47:77 | access to parameter id | UsersController.cs:45:38:45:39 | id : Int32 | UsersController.cs:47:76:47:77 | access to parameter id | This record lookup depends on a $@ without checking that the current user may access the record. | UsersController.cs:45:38:45:39 | id | user-controlled identifier |
 | UsersController.cs:62:69:62:70 | access to parameter id | UsersController.cs:60:41:60:42 | id : Int32 | UsersController.cs:62:69:62:70 | access to parameter id | This record lookup depends on a $@ without checking that the current user may access the record. | UsersController.cs:60:41:60:42 | id | user-controlled identifier |
