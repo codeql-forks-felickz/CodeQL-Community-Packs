@@ -167,6 +167,49 @@ namespace Bank
                 connection
             );
             batch.Parameters.AddWithValue("@invoiceId", batchInvoiceId); // $ Alert
+
+            string aliasInvoiceId = page.Request.Params["aliasInvoiceId"]; // $ Source
+            SqlCommand aliasedCommand = new SqlCommand("SELECT 1", connection);
+            SqlCommand commandAlias = aliasedCommand;
+            commandAlias.CommandText = "SELECT * FROM invoices WHERE id = @invoiceId";
+            aliasedCommand.Parameters.AddWithValue("@invoiceId", aliasInvoiceId); // $ Alert
+
+            string noSemicolonInvoiceId = page.Request.Params["noSemicolonInvoiceId"]; // $ Source
+            SqlCommand noSemicolonBatch = new SqlCommand(
+                "INSERT INTO audit (id) VALUES (0) DELETE FROM invoices WHERE id=@invoiceId INSERT INTO audit (id) VALUES (@invoiceId)",
+                connection
+            );
+            noSemicolonBatch.Parameters.AddWithValue("@invoiceId", noSemicolonInvoiceId); // $ Alert
+
+            string commentedInvoiceId = page.Request.Params["commentedInvoiceId"]; // $ Source
+            SqlCommand commentedInsert = new SqlCommand(
+                "INSERT INTO audit (id) /* VALUES (0) */ SELECT @invoiceId",
+                connection
+            );
+            commentedInsert.Parameters.AddWithValue("@invoiceId", commentedInvoiceId); // $ Alert
+
+            string rangeInvoiceId = page.Request.Params["rangeInvoiceId"]; // $ Source
+            SqlCommand rangeCommand = new SqlCommand("SELECT * FROM invoices WHERE id = @id", connection);
+            rangeCommand.Parameters.AddRange(new[] { new SqlParameter("@id", int.Parse(rangeInvoiceId)) }); // $ Alert
+
+            string returnedInvoiceId = page.Request.Params["returnedInvoiceId"]; // $ Source
+            SqlCommand returnedCommand = new SqlCommand("SELECT * FROM invoices WHERE id = @id", connection);
+            SqlParameter returnedParameter = returnedCommand.Parameters.Add("@id", SqlDbType.Int);
+            SqlParameter parameterAlias = returnedParameter;
+            parameterAlias.Value = int.Parse(returnedInvoiceId); // $ Alert
+
+            string returnedWithValueInvoiceId = page.Request.Params["returnedWithValueInvoiceId"]; // $ Source
+            SqlCommand returnedWithValueCommand = new SqlCommand("SELECT * FROM invoices WHERE id = @id", connection);
+            SqlParameter returnedWithValue =
+                returnedWithValueCommand.Parameters.AddWithValue("@id", "unused");
+            SqlParameter returnedWithValueAlias = returnedWithValue;
+            returnedWithValueAlias.Value = int.Parse(returnedWithValueInvoiceId); // $ Alert
+
+            string initializedInvoiceId = page.Request.Params["initializedInvoiceId"]; // $ Source
+            SqlCommand initializedCommand = new SqlCommand("SELECT * FROM invoices WHERE id = @id", connection);
+            initializedCommand.Parameters.Add(
+                new SqlParameter("@id", SqlDbType.Int, 0) { Value = int.Parse(initializedInvoiceId) }
+            ); // $ Alert
         }
     }
 }

@@ -25,11 +25,17 @@ predicate isIdentifierName(string name) {
   name.toLowerCase() != "sortkey" and
   name.toLowerCase() != "sort_key" and
   name.toLowerCase() != "sort-key" and
+  name.toLowerCase() != "pagenumber" and
+  name.toLowerCase() != "pageindex" and
+  name.toLowerCase() != "pagesize" and
+  name.toLowerCase() != "apikey" and
+  name.toLowerCase() != "accesskey" and
   (
     name.toLowerCase()
         .regexpMatch("^(id|ids|idx|key|slug|guid|uuid|number|num|account|accounts|acct)$")
     or
-    name.toLowerCase().regexpMatch("^(user|customer|account|order|invoice|record)(id|ids|number|num)$")
+    name.toLowerCase()
+        .regexpMatch("^(user|customer|account|order|invoice|record)(id|ids|number|num)$")
     or
     name.toLowerCase()
         .regexpMatch(".*[-_](id|ids|idx|key|slug|guid|uuid|number|num|account|accounts|acct)$")
@@ -40,9 +46,7 @@ predicate isIdentifierName(string name) {
 
 /** Holds if the callable containing `sink` is a lambda that references the current user. */
 private predicate referencesCurrentUserInSinkLambda(Expr sink) {
-  exists(LambdaExpr lambda |
-    lambda = sink.getEnclosingCallable() and referencesCurrentUser(lambda)
-  )
+  exists(LambdaExpr lambda | lambda = sink.getEnclosingCallable() and referencesCurrentUser(lambda))
 }
 
 /** Gets the qualifier of the keyed lookup `c`, such as `Request.Params` in `Request.Params["id"]`. */
@@ -127,12 +131,30 @@ private predicate commandTextIsUnchanged(
     assignment.getEnclosingCallable() = parameterCall.getEnclosingCallable() and
     commandText = assignment.getLeftOperand() and
     commandText.getTarget().hasName("CommandText") and
-    commandText.getQualifier().(LocalVariableAccess).getTarget() = command
+    isAliasOfCommand(commandText.getQualifier().(LocalVariableAccess).getTarget(), command)
   ) and
   not exists(AssignExpr assignment, LocalVariableAccess commandAccess |
     assignment.getEnclosingCallable() = parameterCall.getEnclosingCallable() and
     commandAccess = assignment.getLeftOperand() and
     commandAccess.getTarget() = command
+  )
+}
+
+/** Holds if `alias` is the command variable or a local alias of it. */
+private predicate isAliasOfCommand(LocalVariable alias, LocalVariable command) {
+  alias = command
+  or
+  exists(LocalVariableDeclAndInitExpr declaration, LocalVariableAccess source |
+    declaration.getVariable() = alias and
+    source = declaration.getInitializer() and
+    isAliasOfCommand(source.getTarget(), command)
+  )
+  or
+  exists(AssignExpr assignment, LocalVariableAccess target, LocalVariableAccess source |
+    target = assignment.getLeftOperand() and
+    target.getTarget() = alias and
+    source = assignment.getRightOperand() and
+    isAliasOfCommand(source.getTarget(), command)
   )
 }
 
@@ -142,8 +164,8 @@ private predicate commandTextIsUnchanged(
  */
 private predicate isKnownNonSelectionParameter(Call addWithValue) {
   exists(
-    PropertyAccess parameters, LocalVariableAccess commandAccess,
-    LocalVariable commandVariable, LocalVariableDeclAndInitExpr declaration, ObjectCreation command, StringLiteral commandText,
+    PropertyAccess parameters, LocalVariableAccess commandAccess, LocalVariable commandVariable,
+    LocalVariableDeclAndInitExpr declaration, ObjectCreation command, StringLiteral commandText,
     StringLiteral parameterName
   |
     addWithValue instanceof MethodCall and
@@ -171,8 +193,9 @@ private predicate isKnownNonSelectionParameter(Call addWithValue) {
         commandText
             .getValue()
             .toLowerCase()
-            .regexpMatch("(?is)^\\s*insert\\b[^;]*\\bvalues\\s*\\([^);]*" + parameter +
-                "\\b[^)]*\\)\\s*;?\\s*$")
+            .regexpMatch("^\\s*insert\\s+into\\s+[a-z0-9_.\\[\\]]+\\s*\\([^()'\"/;]*\\)\\s*values\\s*\\([^()'\"/;]*"
+                + parameter + "\\b[^()'\"/;]*\\)\\s*;?\\s*$") and
+        not commandText.getValue().regexpMatch("(?s).*(--|/\\*|\\*/).*")
       )
     )
   )
@@ -190,6 +213,11 @@ private predicate isBooleanQueryableProjection(EqualityOperation eq) {
       exists(AnonymousObjectCreation projection, MemberInitializer initializer |
         projection.getEnclosingCallable() = lambda and
         projection.getParent*() = lambda and
+        forall(MemberInitializer member |
+          member = projection.getInitializer().getAMemberInitializer()
+        |
+          member.getRightOperand().getType() instanceof BoolType
+        ) and
         initializer = projection.getInitializer().getAMemberInitializer() and
         initializer.getRightOperand() = eq
       )
@@ -214,14 +242,83 @@ private predicate isAttachedDbParameter(Expr parameter) {
       )
     )
   )
+  or
+  exists(MethodCall add, PropertyAccess parameters |
+    add.getTarget().hasName(["Add", "AddWithValue"]) and
+    parameters = add.getQualifier() and
+    parameters.getTarget().hasName("Parameters") and
+    isDataType(parameters.getQualifier().getType()) and
+    parameter = add
+  )
+  or
+  exists(
+    MethodCall addRange, PropertyAccess parameters, ArrayCreation array, ObjectCreation element
+  |
+    addRange.getTarget().hasName("AddRange") and
+    parameters = addRange.getQualifier() and
+    parameters.getTarget().hasName("Parameters") and
+    isDataType(parameters.getQualifier().getType()) and
+    array = addRange.getArgument(0) and
+    element.getParent*() = array and
+    parameter = element
+  )
+  or
+  exists(LocalVariableAccess local, LocalVariableDeclAndInitExpr declaration |
+    parameter = local and
+    declaration.getVariable() = local.getTarget() and
+    isAttachedDbParameter(declaration.getInitializer())
+  )
+  or
+  exists(LocalVariableAccess local, AssignExpr assignment |
+    parameter = local and
+    local.getTarget() = assignment.getLeftOperand().(LocalVariableAccess).getTarget() and
+    isAttachedDbParameter(assignment.getRightOperand())
+  )
 }
 
-/** Holds if `query` operates on an in-memory array converted with `AsQueryable`. */
+/** Holds if a query source originates from an in-memory collection. */
+private predicate isInMemoryQueryableSource(Expr source) {
+  source instanceof ArrayCreation
+  or
+  exists(MethodCall call |
+    source = call and
+    (
+      call.getTarget().hasFullyQualifiedName("System.Linq", "Enumerable", "Range")
+      or
+      call.getTarget().getName().regexpMatch("^AsQueryable(<.*>)?$") and
+      isInMemoryQueryableSource(call.getArgument(0))
+      or
+      call.getTarget().getDeclaringType().hasFullyQualifiedName("System.Linq", "Enumerable") and
+      isInMemoryQueryableSource(call.getArgument(0))
+    )
+  )
+  or
+  exists(LocalVariableAccess local, LocalVariableDeclAndInitExpr declaration |
+    source = local and
+    declaration.getVariable() = local.getTarget() and
+    isInMemoryQueryableSource(declaration.getInitializer())
+  )
+  or
+  exists(LocalVariableAccess local, AssignExpr assignment, LocalVariableAccess target |
+    source = local and
+    target = assignment.getLeftOperand() and
+    target.getTarget() = local.getTarget() and
+    isInMemoryQueryableSource(assignment.getRightOperand())
+  )
+}
+
+/** Holds if `query` operates on an in-memory collection, rather than a database queryable. */
 private predicate isInMemoryQueryable(MethodCall query) {
-  exists(MethodCall asQueryable, ArrayCreation array |
-    asQueryable.getTarget().getName().regexpMatch("^AsQueryable(<.*>)?$") and
-    array.getParent*() = query and
-    array.getParent*() = asQueryable
+  isInMemoryQueryableSource(query.getArgument(0))
+}
+
+/** Holds if a member initializer assigns `value` to an attached parameter object. */
+private predicate isAttachedParameterMemberValue(Expr value) {
+  exists(MemberInitializer initializer, ObjectCreation parameter |
+    initializer.getRightOperand() = value and
+    parameter.getInitializer() instanceof ObjectInitializer and
+    initializer = parameter.getInitializer().(ObjectInitializer).getAMemberInitializer() and
+    isAttachedDbParameter(parameter)
   )
 }
 
@@ -252,6 +349,12 @@ class RecordLookupSink extends DataFlow::Node {
       this.asExpr() = ae.getRightOperand()
     )
     or
+    exists(MemberInitializer initializer |
+      initializer.getInitializedMember().getName() = "Value" and
+      isAttachedParameterMemberValue(initializer.getRightOperand()) and
+      this.asExpr() = initializer.getRightOperand()
+    )
+    or
     exists(Call c |
       (
         isDbParameterType(c.(ObjectCreation).getObjectType()) and
@@ -261,7 +364,8 @@ class RecordLookupSink extends DataFlow::Node {
             parameterAccess.getTarget() = declaration.getVariable() and
             isAttachedDbParameter(parameterAccess)
           )
-          or isAttachedDbParameter(c)
+          or
+          isAttachedDbParameter(c)
         )
         or
         c.getTarget().hasName("AddWithValue") and
@@ -302,7 +406,10 @@ private predicate isPrincipalType(ValueOrRefType t) {
  * `UserManager`, `IAuthorizationService.AuthorizeAsync`, or a user-keyed session value.
  */
 predicate referencesCurrentUser(Callable c) {
-  exists(Expr e | e.getEnclosingCallable() = c |
+  exists(Expr e |
+    e.getEnclosingCallable() = c or
+    getOutermostEnclosingCallable(e.getEnclosingCallable()) = c
+  |
     isPrincipalType(e.getType())
     or
     exists(Call call | call = e |
@@ -321,9 +428,9 @@ predicate referencesCurrentUser(Callable c) {
     )
     or
     exists(Call call | call = e |
-      call.getTarget().getDeclaringType().hasFullyQualifiedName(
-        "Microsoft.AspNetCore.Http", "SessionExtensions"
-      ) and
+      call.getTarget()
+          .getDeclaringType()
+          .hasFullyQualifiedName("Microsoft.AspNetCore.Http", "SessionExtensions") and
       call.getTarget().hasName(["GetString", "GetInt32"]) and
       call.getArgument(1)
           .getValue()
@@ -357,7 +464,8 @@ private predicate referencesCurrentUserInQueryChain(Expr sink) {
 bindingset[roles]
 private predicate areAllRolesPrivileged(string roles) {
   roles.toLowerCase().regexpMatch(".*(admin|superuser).*") and
-  roles.toLowerCase()
+  roles
+      .toLowerCase()
       .regexpMatch("^\\s*(?:[^,]*(admin|superuser)[^,]*)?(?:,\\s*(?:[^,]*(admin|superuser)[^,]*)?)*\\s*$")
 }
 
@@ -383,7 +491,8 @@ predicate isRoleRestricted(Callable c) {
         )
         or
         exists(Expr policy |
-          policy = attr.getNamedArgument("Policy") or policy = attr.getConstructorArgument(0) |
+          policy = attr.getNamedArgument("Policy") or policy = attr.getConstructorArgument(0)
+        |
           policy.getValue().toLowerCase().regexpMatch(".*(admin|superuser).*")
         )
       )

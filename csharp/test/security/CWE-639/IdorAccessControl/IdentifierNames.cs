@@ -2,6 +2,8 @@ using System.Linq;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Data;
+using System.Data.SqlClient;
 
 namespace Api
 {
@@ -100,6 +102,55 @@ namespace Api
         public IActionResult GetForMixedRoles(int id) // $ Source
         {
             return Ok(_context.Users.Find(id)); // $ Alert
+        }
+
+        [HttpGet("entity-projection/{id}")]
+        public IActionResult ProjectEntity(int id) // $ Source
+        {
+            return Ok(_context.Users
+                .Select(user => new { User = user, Match = user.ID == id })
+                .Where(result => result.Match)
+                .Select(result => result.User)
+                .ToList()); // $ Alert
+        }
+
+        [HttpGet("array-in-query/{id}")]
+        public IActionResult ArrayInDatabasePredicate(int id) // $ Source
+        {
+            return Ok(_context.Users.SingleOrDefault(user =>
+                user.ID == id && new[] { 1, 2 }.AsQueryable().Contains(user.ID))); // $ Alert
+        }
+
+        [HttpGet("local-in-memory/{id}")]
+        public IActionResult FindInMemoryLocal(int id) // $ Source
+        {
+            var numbers = new[] { 1, 2, 3 }.AsQueryable();
+            return Ok(numbers.FirstOrDefault(number => number == id));
+        }
+
+        [HttpGet("range-in-memory/{id}")]
+        public IActionResult FindInMemoryRange(int id) // $ Source
+        {
+            return Ok(Enumerable.Range(1, 3).AsQueryable().FirstOrDefault(number => number == id));
+        }
+
+        [HttpGet("non-record/{pageNumber}/{apiKey}")]
+        public IActionResult UseNonRecordValues(int pageNumber, string apiKey) // $ Source
+        {
+            SqlCommand paging = new SqlCommand(
+                "SELECT * FROM users ORDER BY id OFFSET @pageNumber ROWS",
+                new SqlConnection()
+            );
+            paging.Parameters.AddWithValue("@pageNumber", pageNumber);
+            paging.ExecuteNonQuery();
+
+            SqlCommand credentialCheck = new SqlCommand(
+                "SELECT * FROM api_keys WHERE api_key = @apiKey",
+                new SqlConnection()
+            );
+            credentialCheck.Parameters.AddWithValue("@apiKey", apiKey);
+            credentialCheck.ExecuteNonQuery();
+            return Ok(null);
         }
     }
 

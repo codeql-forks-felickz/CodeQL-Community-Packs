@@ -64,7 +64,9 @@ namespace System.Data.SqlClient
     public class SqlParameterCollection
     {
         public SqlParameter Add(SqlParameter value) => value;
+        public SqlParameter Add(string parameterName, System.Data.SqlDbType dbType) => null;
         public SqlParameter AddWithValue(string parameterName, object value) => null;
+        public void AddRange(SqlParameter[] values) { }
     }
 
     public class SqlCommand : System.IDisposable

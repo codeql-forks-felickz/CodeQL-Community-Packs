@@ -131,6 +131,17 @@ namespace Api
             return Ok(_context.Users.SingleOrDefault(m => m.ID == id && m.email == User.Identity.Name));
         }
 
+        [Authorize]
+        [HttpGet("owned-in-guard/{id}")]
+        public IActionResult GetOwnedInGuardLambda(int id) // $ Source
+        {
+            if (!_context.Users.Any(user => user.ID == id && user.email == User.Identity.Name))
+            {
+                return Forbid();
+            }
+            return Ok(_context.Users.Find(id));
+        }
+
         // Safe: the service scopes the lookup to the current user.
         [Authorize]
         [HttpGet("{id}")]
