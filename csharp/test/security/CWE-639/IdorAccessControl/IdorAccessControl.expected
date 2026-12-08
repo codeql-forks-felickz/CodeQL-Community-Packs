@@ -32,7 +32,9 @@
 | IdentifierNames.cs:167:43:167:44 | (...) ... | IdentifierNames.cs:164:63:164:64 | id : Int32 | IdentifierNames.cs:167:43:167:44 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:164:63:164:64 | id | user-controlled identifier |
 | IdentifierNames.cs:193:85:193:86 | access to parameter id | IdentifierNames.cs:190:53:190:54 | id : Int32 | IdentifierNames.cs:193:85:193:86 | access to parameter id | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:190:53:190:54 | id | user-controlled identifier |
 | IdentifierNames.cs:213:64:213:65 | access to parameter id | IdentifierNames.cs:209:65:209:66 | id : Int32 | IdentifierNames.cs:213:64:213:65 | access to parameter id | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:209:65:209:66 | id | user-controlled identifier |
-| IdentifierNames.cs:249:43:249:44 | (...) ... | IdentifierNames.cs:247:38:247:39 | id : Int32 | IdentifierNames.cs:249:43:249:44 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:247:38:247:39 | id | user-controlled identifier |
+| IdentifierNames.cs:219:77:219:78 | access to parameter id | IdentifierNames.cs:217:49:217:50 | id : Int32 | IdentifierNames.cs:219:77:219:78 | access to parameter id | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:217:49:217:50 | id | user-controlled identifier |
+| IdentifierNames.cs:250:77:250:78 | access to local variable id | IdentifierNames.cs:249:32:249:51 | access to indexer : String | IdentifierNames.cs:250:77:250:78 | access to local variable id | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:249:32:249:51 | access to indexer | user-controlled identifier |
+| IdentifierNames.cs:268:43:268:44 | (...) ... | IdentifierNames.cs:266:38:266:39 | id : Int32 | IdentifierNames.cs:268:43:268:44 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:266:38:266:39 | id | user-controlled identifier |
 | InvoiceHandler.cs:27:33:27:34 | (...) ... | InvoiceHandler.cs:13:27:13:46 | call to method Get : String | InvoiceHandler.cs:27:33:27:34 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | InvoiceHandler.cs:13:27:13:46 | call to method Get | user-controlled identifier |
 | ShopOrders.cs:18:61:18:74 | (...) ... | ShopOrders.cs:43:76:43:108 | access to indexer : HttpCookie | ShopOrders.cs:18:61:18:74 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | ShopOrders.cs:43:76:43:108 | access to indexer | user-controlled identifier |
 | ShopOrders.cs:27:23:27:33 | (...) ... | ShopOrders.cs:49:43:49:76 | access to indexer : String | ShopOrders.cs:27:23:27:33 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | ShopOrders.cs:49:43:49:76 | access to indexer | user-controlled identifier |
@@ -142,12 +144,19 @@ edges
 | IdentifierNames.cs:193:25:193:90 | (...) => ... : (...) => ... [captured id] : Int32 | IdentifierNames.cs:193:85:193:86 | access to parameter id | provenance | MaD:4 |
 | IdentifierNames.cs:209:65:209:66 | id : Int32 | IdentifierNames.cs:213:45:213:65 | (...) => ... : (...) => ... [captured id] : Int32 | provenance |  |
 | IdentifierNames.cs:213:45:213:65 | (...) => ... : (...) => ... [captured id] : Int32 | IdentifierNames.cs:213:64:213:65 | access to parameter id | provenance | MaD:5 |
+| IdentifierNames.cs:217:49:217:50 | id : Int32 | IdentifierNames.cs:219:58:219:78 | (...) => ... : (...) => ... [captured id] : Int32 | provenance |  |
+| IdentifierNames.cs:219:58:219:78 | (...) => ... : (...) => ... [captured id] : Int32 | IdentifierNames.cs:219:77:219:78 | access to parameter id | provenance | EfAsyncPredicateSummary |
 | IdentifierNames.cs:226:43:226:62 | call to method ReadAdminId : Int32 | IdentifierNames.cs:226:43:226:62 | (...) ... | provenance |  |
 | IdentifierNames.cs:231:20:231:63 | call to method Parse : Int32 | IdentifierNames.cs:226:43:226:62 | call to method ReadAdminId : Int32 | provenance |  |
 | IdentifierNames.cs:231:30:231:62 | call to method Get : String | IdentifierNames.cs:231:20:231:63 | call to method Parse : Int32 | provenance | MaD:7 |
-| IdentifierNames.cs:247:38:247:39 | id : Int32 | IdentifierNames.cs:249:43:249:44 | (...) ... | provenance |  |
-| IdentifierNames.cs:263:43:263:44 | id : Int32 | IdentifierNames.cs:267:34:267:54 | (...) => ... : (...) => ... [captured id] : Int32 | provenance |  |
-| IdentifierNames.cs:267:34:267:54 | (...) => ... : (...) => ... [captured id] : Int32 | IdentifierNames.cs:267:53:267:54 | access to parameter id | provenance | MaD:5 |
+| IdentifierNames.cs:241:49:241:50 | id : Int32 | IdentifierNames.cs:243:58:243:114 | (...) => ... : (...) => ... [captured id] : Int32 | provenance |  |
+| IdentifierNames.cs:243:58:243:114 | (...) => ... : (...) => ... [captured id] : Int32 | IdentifierNames.cs:243:77:243:78 | access to parameter id | provenance | EfAsyncPredicateSummary |
+| IdentifierNames.cs:249:22:249:52 | call to method Parse : Int32 | IdentifierNames.cs:250:58:250:78 | (...) => ... : (...) => ... [captured id] : Int32 | provenance |  |
+| IdentifierNames.cs:249:32:249:51 | access to indexer : String | IdentifierNames.cs:249:22:249:52 | call to method Parse : Int32 | provenance | MaD:7 |
+| IdentifierNames.cs:250:58:250:78 | (...) => ... : (...) => ... [captured id] : Int32 | IdentifierNames.cs:250:77:250:78 | access to local variable id | provenance | EfAsyncPredicateSummary |
+| IdentifierNames.cs:266:38:266:39 | id : Int32 | IdentifierNames.cs:268:43:268:44 | (...) ... | provenance |  |
+| IdentifierNames.cs:282:43:282:44 | id : Int32 | IdentifierNames.cs:286:34:286:54 | (...) => ... : (...) => ... [captured id] : Int32 | provenance |  |
+| IdentifierNames.cs:286:34:286:54 | (...) => ... : (...) => ... [captured id] : Int32 | IdentifierNames.cs:286:53:286:54 | access to parameter id | provenance | MaD:5 |
 | InvoiceHandler.cs:13:20:13:23 | access to local variable data : String | InvoiceHandler.cs:17:32:17:35 | access to local variable data : String | provenance |  |
 | InvoiceHandler.cs:13:27:13:46 | call to method Get : String | InvoiceHandler.cs:13:20:13:23 | access to local variable data : String | provenance |  |
 | InvoiceHandler.cs:17:17:17:18 | access to local variable id : Int32 | InvoiceHandler.cs:27:33:27:34 | (...) ... | provenance |  |
@@ -331,15 +340,25 @@ nodes
 | IdentifierNames.cs:209:65:209:66 | id : Int32 | semmle.label | id : Int32 |
 | IdentifierNames.cs:213:45:213:65 | (...) => ... : (...) => ... [captured id] : Int32 | semmle.label | (...) => ... : (...) => ... [captured id] : Int32 |
 | IdentifierNames.cs:213:64:213:65 | access to parameter id | semmle.label | access to parameter id |
+| IdentifierNames.cs:217:49:217:50 | id : Int32 | semmle.label | id : Int32 |
+| IdentifierNames.cs:219:58:219:78 | (...) => ... : (...) => ... [captured id] : Int32 | semmle.label | (...) => ... : (...) => ... [captured id] : Int32 |
+| IdentifierNames.cs:219:77:219:78 | access to parameter id | semmle.label | access to parameter id |
 | IdentifierNames.cs:226:43:226:62 | (...) ... | semmle.label | (...) ... |
 | IdentifierNames.cs:226:43:226:62 | call to method ReadAdminId : Int32 | semmle.label | call to method ReadAdminId : Int32 |
 | IdentifierNames.cs:231:20:231:63 | call to method Parse : Int32 | semmle.label | call to method Parse : Int32 |
 | IdentifierNames.cs:231:30:231:62 | call to method Get : String | semmle.label | call to method Get : String |
-| IdentifierNames.cs:247:38:247:39 | id : Int32 | semmle.label | id : Int32 |
-| IdentifierNames.cs:249:43:249:44 | (...) ... | semmle.label | (...) ... |
-| IdentifierNames.cs:263:43:263:44 | id : Int32 | semmle.label | id : Int32 |
-| IdentifierNames.cs:267:34:267:54 | (...) => ... : (...) => ... [captured id] : Int32 | semmle.label | (...) => ... : (...) => ... [captured id] : Int32 |
-| IdentifierNames.cs:267:53:267:54 | access to parameter id | semmle.label | access to parameter id |
+| IdentifierNames.cs:241:49:241:50 | id : Int32 | semmle.label | id : Int32 |
+| IdentifierNames.cs:243:58:243:114 | (...) => ... : (...) => ... [captured id] : Int32 | semmle.label | (...) => ... : (...) => ... [captured id] : Int32 |
+| IdentifierNames.cs:243:77:243:78 | access to parameter id | semmle.label | access to parameter id |
+| IdentifierNames.cs:249:22:249:52 | call to method Parse : Int32 | semmle.label | call to method Parse : Int32 |
+| IdentifierNames.cs:249:32:249:51 | access to indexer : String | semmle.label | access to indexer : String |
+| IdentifierNames.cs:250:58:250:78 | (...) => ... : (...) => ... [captured id] : Int32 | semmle.label | (...) => ... : (...) => ... [captured id] : Int32 |
+| IdentifierNames.cs:250:77:250:78 | access to local variable id | semmle.label | access to local variable id |
+| IdentifierNames.cs:266:38:266:39 | id : Int32 | semmle.label | id : Int32 |
+| IdentifierNames.cs:268:43:268:44 | (...) ... | semmle.label | (...) ... |
+| IdentifierNames.cs:282:43:282:44 | id : Int32 | semmle.label | id : Int32 |
+| IdentifierNames.cs:286:34:286:54 | (...) => ... : (...) => ... [captured id] : Int32 | semmle.label | (...) => ... : (...) => ... [captured id] : Int32 |
+| IdentifierNames.cs:286:53:286:54 | access to parameter id | semmle.label | access to parameter id |
 | InvoiceHandler.cs:13:20:13:23 | access to local variable data : String | semmle.label | access to local variable data : String |
 | InvoiceHandler.cs:13:27:13:46 | call to method Get : String | semmle.label | call to method Get : String |
 | InvoiceHandler.cs:17:17:17:18 | access to local variable id : Int32 | semmle.label | access to local variable id : Int32 |

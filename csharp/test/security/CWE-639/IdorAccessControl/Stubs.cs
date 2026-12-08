@@ -199,9 +199,10 @@ namespace Microsoft.EntityFrameworkCore
 
     public static class EntityFrameworkQueryableExtensions
     {
-        public static System.Threading.Tasks.Task<TEntity> FirstOrDefaultAsync<TEntity>(
+        public static extern System.Threading.Tasks.Task<TEntity> FirstOrDefaultAsync<TEntity>(
             this System.Linq.IQueryable<TEntity> source,
-            System.Linq.Expressions.Expression<System.Func<TEntity, bool>> predicate
-        ) => null;
+            System.Linq.Expressions.Expression<System.Func<TEntity, bool>> predicate,
+            System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)
+        );
     }
 }

@@ -230,6 +230,25 @@ namespace Api
         {
             return int.Parse(request.Params.Get("adminUserId")); // $ Source
         }
+
+        [HttpGet("async-memory/{id}")]
+        public IActionResult FindAsyncInMemory(int id) // $ Source
+        {
+            return Ok(new[] { new User() }.AsQueryable().FirstOrDefaultAsync(user => user.ID == id));
+        }
+
+        [HttpGet("async-owned/{id}")]
+        public IActionResult FindAsyncOwned(int id) // $ Source
+        {
+            return Ok(_context.Users.FirstOrDefaultAsync(user => user.ID == id && user.email == User.Identity.Name));
+        }
+
+        [HttpGet("async-local")]
+        public IActionResult FindAsyncLocal(HttpRequest request)
+        {
+            int id = int.Parse(request.Params["id"]); // $ Source
+            return Ok(_context.Users.FirstOrDefaultAsync(user => user.ID == id)); // $ Alert
+        }
     }
 
     [Authorize(Roles = "Administrator")]

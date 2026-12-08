@@ -16,8 +16,32 @@
  */
 
 import csharp
+import semmle.code.csharp.dataflow.FlowSummary
+import semmle.code.csharp.frameworks.system.linq.Expressions
 import semmle.code.csharp.security.dataflow.flowsources.FlowSources
 import semmle.code.csharp.security.dataflow.SqlInjectionQuery as SqlInjection
+
+/** Models evaluation of EF Core async predicates, including captured variables. */
+private class EfAsyncPredicateSummary extends SummarizedCallable::Range {
+  EfAsyncPredicateSummary() {
+    this.getDeclaringType()
+        .hasFullyQualifiedName("Microsoft.EntityFrameworkCore", "EntityFrameworkQueryableExtensions") and
+    this.getName().regexpMatch(".*Async(`\\d+)?") and
+    this.getParameter(1).getType() instanceof SystemLinqExpressions::DelegateExtType
+  }
+
+  override predicate propagatesFlow(
+    string input, string output, boolean preservesValue, Provenance provenance, boolean isExact,
+    string model
+  ) {
+    input = "Argument[1]" and
+    output = "Argument[1].Parameter[delegate-self]" and
+    preservesValue = true and
+    provenance = "manual" and
+    isExact = true and
+    model = "EfAsyncPredicateSummary"
+  }
+}
 
 /** Holds if `name` looks like the name of a record identifier, such as `id`, `recordKey` or `orderNumber`. */
 bindingset[name]
