@@ -280,6 +280,15 @@ namespace Bank
             ); // $ Alert
             providerCommand.Parameters.Add(providerParameter);
             providerCommand.ExecuteNonQuery();
+
+            string localInsertId = page.Request.Params["localInsertId"]; // $ Source
+            string localInsertSql = "INSERT INTO audit (id) VALUES (" + int.Parse(localInsertId) + ")";
+            new SqlCommand(localInsertSql, connection).ExecuteNonQuery();
+
+            string reassignedSqlId = page.Request.Params["reassignedSqlId"]; // $ Source
+            string reassignedSql = "INSERT INTO audit (id) VALUES (" + int.Parse(reassignedSqlId) + ")";
+            reassignedSql = "SELECT * FROM invoices WHERE id = " + int.Parse(reassignedSqlId);
+            new SqlCommand(reassignedSql, connection).ExecuteNonQuery(); // $ Alert
         }
     }
 }

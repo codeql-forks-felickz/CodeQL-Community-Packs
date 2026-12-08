@@ -19,6 +19,7 @@
 | BankPages.cs:262:39:262:67 | (...) ... | BankPages.cs:254:41:254:81 | access to indexer : String | BankPages.cs:262:39:262:67 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | BankPages.cs:254:41:254:81 | access to indexer | user-controlled identifier |
 | BankPages.cs:265:67:265:91 | (...) ... | BankPages.cs:264:37:264:73 | access to indexer : String | BankPages.cs:265:67:265:91 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | BankPages.cs:264:37:264:73 | access to indexer | user-controlled identifier |
 | BankPages.cs:279:17:279:44 | (...) ... | BankPages.cs:273:40:273:79 | access to indexer : String | BankPages.cs:279:17:279:44 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | BankPages.cs:273:40:273:79 | access to indexer | user-controlled identifier |
+| BankPages.cs:291:28:291:40 | access to local variable reassignedSql | BankPages.cs:288:38:288:75 | access to indexer : String | BankPages.cs:291:28:291:40 | access to local variable reassignedSql | This record lookup depends on a $@ without checking that the current user may access the record. | BankPages.cs:288:38:288:75 | access to indexer | user-controlled identifier |
 | IdentifierNames.cs:35:43:35:50 | (...) ... | IdentifierNames.cs:33:48:33:55 | recordId : Int32 | IdentifierNames.cs:35:43:35:50 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:33:48:33:55 | recordId | user-controlled identifier |
 | IdentifierNames.cs:41:43:41:51 | access to parameter recordKey | IdentifierNames.cs:39:52:39:60 | recordKey : String | IdentifierNames.cs:41:43:41:51 | access to parameter recordKey | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:39:52:39:60 | recordKey | user-controlled identifier |
 | IdentifierNames.cs:47:43:47:48 | (...) ... | IdentifierNames.cs:45:55:45:60 | userid : Int32 | IdentifierNames.cs:47:43:47:48 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:45:55:45:60 | userid | user-controlled identifier |
@@ -28,7 +29,6 @@
 | IdentifierNames.cs:111:43:111:44 | (...) ... | IdentifierNames.cs:109:51:109:52 | id : Int32 | IdentifierNames.cs:111:43:111:44 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:109:51:109:52 | id | user-controlled identifier |
 | IdentifierNames.cs:118:71:118:72 | access to parameter id | IdentifierNames.cs:115:48:115:49 | id : Int32 | IdentifierNames.cs:118:71:118:72 | access to parameter id | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:115:48:115:49 | id | user-controlled identifier |
 | IdentifierNames.cs:128:28:128:29 | access to parameter id | IdentifierNames.cs:125:59:125:60 | id : Int32 | IdentifierNames.cs:128:28:128:29 | access to parameter id | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:125:59:125:60 | id | user-controlled identifier |
-| IdentifierNames.cs:135:66:135:67 | access to parameter id | IdentifierNames.cs:132:52:132:53 | id : Int32 | IdentifierNames.cs:135:66:135:67 | access to parameter id | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:132:52:132:53 | id | user-controlled identifier |
 | IdentifierNames.cs:167:43:167:44 | (...) ... | IdentifierNames.cs:164:63:164:64 | id : Int32 | IdentifierNames.cs:167:43:167:44 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:164:63:164:64 | id | user-controlled identifier |
 | IdentifierNames.cs:193:85:193:86 | access to parameter id | IdentifierNames.cs:190:53:190:54 | id : Int32 | IdentifierNames.cs:193:85:193:86 | access to parameter id | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:190:53:190:54 | id | user-controlled identifier |
 | IdentifierNames.cs:213:64:213:65 | access to parameter id | IdentifierNames.cs:209:65:209:66 | id : Int32 | IdentifierNames.cs:213:64:213:65 | access to parameter id | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:209:65:209:66 | id | user-controlled identifier |
@@ -114,6 +114,12 @@ edges
 | BankPages.cs:273:40:273:79 | access to indexer : String | BankPages.cs:273:20:273:36 | access to local variable providerInvoiceId : String | provenance |  |
 | BankPages.cs:279:17:279:44 | call to method Parse : Int32 | BankPages.cs:279:17:279:44 | (...) ... | provenance |  |
 | BankPages.cs:279:27:279:43 | access to local variable providerInvoiceId : String | BankPages.cs:279:17:279:44 | call to method Parse : Int32 | provenance | MaD:7 |
+| BankPages.cs:288:20:288:34 | access to local variable reassignedSqlId : String | BankPages.cs:290:78:290:92 | access to local variable reassignedSqlId : String | provenance |  |
+| BankPages.cs:288:38:288:75 | access to indexer : String | BankPages.cs:288:20:288:34 | access to local variable reassignedSqlId : String | provenance |  |
+| BankPages.cs:290:13:290:25 | access to local variable reassignedSql : String | BankPages.cs:291:28:291:40 | access to local variable reassignedSql | provenance | Sink:MaD:1 |
+| BankPages.cs:290:68:290:93 | (...) ... : Int32 | BankPages.cs:290:13:290:25 | access to local variable reassignedSql : String | provenance |  |
+| BankPages.cs:290:68:290:93 | call to method Parse : Int32 | BankPages.cs:290:68:290:93 | (...) ... : Int32 | provenance |  |
+| BankPages.cs:290:78:290:92 | access to local variable reassignedSqlId : String | BankPages.cs:290:68:290:93 | call to method Parse : Int32 | provenance | MaD:7 |
 | IdentifierNames.cs:33:48:33:55 | recordId : Int32 | IdentifierNames.cs:35:43:35:50 | (...) ... | provenance |  |
 | IdentifierNames.cs:39:52:39:60 | recordKey : String | IdentifierNames.cs:41:43:41:51 | access to parameter recordKey | provenance |  |
 | IdentifierNames.cs:45:55:45:60 | userid : Int32 | IdentifierNames.cs:47:43:47:48 | (...) ... | provenance |  |
@@ -130,8 +136,6 @@ edges
 | IdentifierNames.cs:118:25:118:74 | (...) => ... : (...) => ... [captured id] : Int32 | IdentifierNames.cs:118:71:118:72 | access to parameter id | provenance | MaD:4 |
 | IdentifierNames.cs:125:59:125:60 | id : Int32 | IdentifierNames.cs:127:54:128:79 | (...) => ... : (...) => ... [captured id] : Int32 | provenance |  |
 | IdentifierNames.cs:127:54:128:79 | (...) => ... : (...) => ... [captured id] : Int32 | IdentifierNames.cs:128:28:128:29 | access to parameter id | provenance | MaD:5 |
-| IdentifierNames.cs:132:52:132:53 | id : Int32 | IdentifierNames.cs:135:46:135:67 | (...) => ... : (...) => ... [captured id] : Int32 | provenance |  |
-| IdentifierNames.cs:135:46:135:67 | (...) => ... : (...) => ... [captured id] : Int32 | IdentifierNames.cs:135:66:135:67 | access to parameter id | provenance | MaD:2 |
 | IdentifierNames.cs:164:63:164:64 | id : Int32 | IdentifierNames.cs:167:43:167:44 | (...) ... | provenance |  |
 | IdentifierNames.cs:190:53:190:54 | id : Int32 | IdentifierNames.cs:193:25:193:90 | (...) => ... : (...) => ... [captured id] : Int32 | provenance |  |
 | IdentifierNames.cs:193:25:193:90 | (...) => ... : (...) => ... [captured id] : Int32 | IdentifierNames.cs:193:85:193:86 | access to parameter id | provenance | MaD:3 |
@@ -179,14 +183,14 @@ edges
 | UsersController.cs:131:54:131:101 | (...) => ... : (...) => ... [captured id] : Int32 | UsersController.cs:131:67:131:68 | access to parameter id | provenance | MaD:5 |
 | UsersController.cs:136:56:136:57 | id : Int32 | UsersController.cs:138:37:138:93 | (...) => ... : (...) => ... [captured id] : Int32 | provenance |  |
 | UsersController.cs:136:56:136:57 | id : Int32 | UsersController.cs:142:43:142:44 | (...) ... | provenance |  |
-| UsersController.cs:138:37:138:93 | (...) => ... : (...) => ... [captured id] : Int32 | UsersController.cs:138:56:138:57 | access to parameter id | provenance | MaD:1 |
+| UsersController.cs:138:37:138:93 | (...) => ... : (...) => ... [captured id] : Int32 | UsersController.cs:138:56:138:57 | access to parameter id | provenance | MaD:2 |
 | UsersController.cs:148:49:148:50 | id : Int32 | UsersController.cs:150:50:150:51 | access to parameter id : Int32 | provenance |  |
 | UsersController.cs:150:50:150:51 | access to parameter id : Int32 | UsersController.cs:159:29:159:30 | id : Int32 | provenance |  |
 | UsersController.cs:159:29:159:30 | id : Int32 | UsersController.cs:164:34:164:48 | (...) => ... : (...) => ... [captured id] : Int32 | provenance |  |
 | UsersController.cs:164:34:164:48 | (...) => ... : (...) => ... [captured id] : Int32 | UsersController.cs:164:47:164:48 | access to parameter id | provenance | MaD:5 |
 models
-| 1 | Summary: System.Linq; Queryable; false; Any<TSource>; (System.Linq.IQueryable<TSource>,System.Linq.Expressions.Expression<System.Func<TSource,System.Boolean>>); ; Argument[0].Element; Argument[1].Parameter[0]; value; manual |
-| 2 | Summary: System.Linq; Queryable; false; FirstOrDefault<TSource>; (System.Linq.IQueryable<TSource>,System.Linq.Expressions.Expression<System.Func<TSource,System.Boolean>>); ; Argument[0].Element; Argument[1].Parameter[0]; value; manual |
+| 1 | Sink: System.Data.SqlClient; SqlCommand; false; SqlCommand; (System.String,System.Data.SqlClient.SqlConnection); ; Argument[0]; sql-injection; manual |
+| 2 | Summary: System.Linq; Queryable; false; Any<TSource>; (System.Linq.IQueryable<TSource>,System.Linq.Expressions.Expression<System.Func<TSource,System.Boolean>>); ; Argument[0].Element; Argument[1].Parameter[0]; value; manual |
 | 3 | Summary: System.Linq; Queryable; false; Select<TSource,TResult>; (System.Linq.IQueryable<TSource>,System.Linq.Expressions.Expression<System.Func<TSource,TResult>>); ; Argument[0].Element; Argument[1].Parameter[0]; value; manual |
 | 4 | Summary: System.Linq; Queryable; false; Select<TSource,TResult>; (System.Linq.IQueryable<TSource>,System.Linq.Expressions.Expression<System.Func<TSource,TResult>>); ; Argument[1].ReturnValue; ReturnValue.Element; value; manual |
 | 5 | Summary: System.Linq; Queryable; false; SingleOrDefault<TSource>; (System.Linq.IQueryable<TSource>,System.Linq.Expressions.Expression<System.Func<TSource,System.Boolean>>); ; Argument[0].Element; Argument[1].Parameter[0]; value; manual |
@@ -287,6 +291,13 @@ nodes
 | BankPages.cs:279:17:279:44 | (...) ... | semmle.label | (...) ... |
 | BankPages.cs:279:17:279:44 | call to method Parse : Int32 | semmle.label | call to method Parse : Int32 |
 | BankPages.cs:279:27:279:43 | access to local variable providerInvoiceId : String | semmle.label | access to local variable providerInvoiceId : String |
+| BankPages.cs:288:20:288:34 | access to local variable reassignedSqlId : String | semmle.label | access to local variable reassignedSqlId : String |
+| BankPages.cs:288:38:288:75 | access to indexer : String | semmle.label | access to indexer : String |
+| BankPages.cs:290:13:290:25 | access to local variable reassignedSql : String | semmle.label | access to local variable reassignedSql : String |
+| BankPages.cs:290:68:290:93 | (...) ... : Int32 | semmle.label | (...) ... : Int32 |
+| BankPages.cs:290:68:290:93 | call to method Parse : Int32 | semmle.label | call to method Parse : Int32 |
+| BankPages.cs:290:78:290:92 | access to local variable reassignedSqlId : String | semmle.label | access to local variable reassignedSqlId : String |
+| BankPages.cs:291:28:291:40 | access to local variable reassignedSql | semmle.label | access to local variable reassignedSql |
 | IdentifierNames.cs:33:48:33:55 | recordId : Int32 | semmle.label | recordId : Int32 |
 | IdentifierNames.cs:35:43:35:50 | (...) ... | semmle.label | (...) ... |
 | IdentifierNames.cs:39:52:39:60 | recordKey : String | semmle.label | recordKey : String |
@@ -312,9 +323,6 @@ nodes
 | IdentifierNames.cs:125:59:125:60 | id : Int32 | semmle.label | id : Int32 |
 | IdentifierNames.cs:127:54:128:79 | (...) => ... : (...) => ... [captured id] : Int32 | semmle.label | (...) => ... : (...) => ... [captured id] : Int32 |
 | IdentifierNames.cs:128:28:128:29 | access to parameter id | semmle.label | access to parameter id |
-| IdentifierNames.cs:132:52:132:53 | id : Int32 | semmle.label | id : Int32 |
-| IdentifierNames.cs:135:46:135:67 | (...) => ... : (...) => ... [captured id] : Int32 | semmle.label | (...) => ... : (...) => ... [captured id] : Int32 |
-| IdentifierNames.cs:135:66:135:67 | access to parameter id | semmle.label | access to parameter id |
 | IdentifierNames.cs:164:63:164:64 | id : Int32 | semmle.label | id : Int32 |
 | IdentifierNames.cs:167:43:167:44 | (...) ... | semmle.label | (...) ... |
 | IdentifierNames.cs:190:53:190:54 | id : Int32 | semmle.label | id : Int32 |

@@ -316,6 +316,7 @@ private predicate isInMemoryQueryableSource(Expr source) {
     source = local and
     declaration.getVariable() = local.getTarget() and
     not exists(Assignment assignment, LocalVariableAccess target |
+      assignment != declaration and
       target = assignment.getLeftOperand() and
       target.getTarget() = local.getTarget()
     ) and
@@ -382,6 +383,7 @@ private predicate isSimpleInsertSqlExpression(Expr sql) {
     sql = local and
     declaration.getVariable() = local.getTarget() and
     not exists(Assignment assignment, LocalVariableAccess target |
+      assignment != declaration and
       target = assignment.getLeftOperand() and
       target.getTarget() = local.getTarget()
     ) and
