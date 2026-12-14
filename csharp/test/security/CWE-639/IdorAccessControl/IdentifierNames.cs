@@ -101,7 +101,7 @@ namespace Api
         [HttpGet("administrator-policy/{id}")]
         public IActionResult GetForAdministratorPolicy(int id) // $ Source
         {
-            return Ok(_context.Users.Find(id));
+            return Ok(_context.Users.Find(id)); // $ Alert
         }
 
         [Authorize(Roles = "Administrator,Customer")]

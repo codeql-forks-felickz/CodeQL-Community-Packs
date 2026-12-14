@@ -1,4 +1,9 @@
 #select
+| AdminNames.cs:12:43:12:44 | (...) ... | AdminNames.cs:10:46:10:47 | id : Int32 | AdminNames.cs:12:43:12:44 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | AdminNames.cs:10:46:10:47 | id | user-controlled identifier |
+| AdminNames.cs:18:43:18:44 | (...) ... | AdminNames.cs:16:51:16:52 | id : Int32 | AdminNames.cs:18:43:18:44 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | AdminNames.cs:16:51:16:52 | id | user-controlled identifier |
+| AdminNames.cs:30:43:30:44 | (...) ... | AdminNames.cs:28:51:28:52 | id : Int32 | AdminNames.cs:30:43:30:44 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | AdminNames.cs:28:51:28:52 | id | user-controlled identifier |
+| AdminNames.cs:53:43:53:44 | (...) ... | AdminNames.cs:51:38:51:39 | id : Int32 | AdminNames.cs:53:43:53:44 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | AdminNames.cs:51:38:51:39 | id | user-controlled identifier |
+| AdminNames.cs:75:43:75:44 | (...) ... | AdminNames.cs:73:38:73:39 | id : Int32 | AdminNames.cs:75:43:75:44 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | AdminNames.cs:73:38:73:39 | id | user-controlled identifier |
 | BankPages.cs:42:63:42:67 | access to local variable query | BankPages.cs:19:31:19:57 | access to indexer : HttpCookie | BankPages.cs:42:63:42:67 | access to local variable query | This record lookup depends on a $@ without checking that the current user may access the record. | BankPages.cs:19:31:19:57 | access to indexer | user-controlled identifier |
 | BankPages.cs:42:63:42:67 | access to local variable query | BankPages.cs:25:35:25:59 | access to indexer : String | BankPages.cs:42:63:42:67 | access to local variable query | This record lookup depends on a $@ without checking that the current user may access the record. | BankPages.cs:25:35:25:59 | access to indexer | user-controlled identifier |
 | BankPages.cs:50:63:50:67 | access to local variable query | BankPages.cs:22:34:22:63 | access to indexer : String | BankPages.cs:50:63:50:67 | access to local variable query | This record lookup depends on a $@ without checking that the current user may access the record. | BankPages.cs:22:34:22:63 | access to indexer | user-controlled identifier |
@@ -26,6 +31,7 @@
 | IdentifierNames.cs:53:43:53:55 | (...) ... | IdentifierNames.cs:51:53:51:65 | accountnumber : Int32 | IdentifierNames.cs:53:43:53:55 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:51:53:51:65 | accountnumber | user-controlled identifier |
 | IdentifierNames.cs:60:43:60:52 | (...) ... | IdentifierNames.cs:58:46:58:55 | customerId : Int32 | IdentifierNames.cs:60:43:60:52 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:58:46:58:55 | customerId | user-controlled identifier |
 | IdentifierNames.cs:84:64:84:65 | access to parameter id | IdentifierNames.cs:82:47:82:48 | id : Int32 | IdentifierNames.cs:84:64:84:65 | access to parameter id | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:82:47:82:48 | id | user-controlled identifier |
+| IdentifierNames.cs:104:43:104:44 | (...) ... | IdentifierNames.cs:102:60:102:61 | id : Int32 | IdentifierNames.cs:104:43:104:44 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:102:60:102:61 | id | user-controlled identifier |
 | IdentifierNames.cs:111:43:111:44 | (...) ... | IdentifierNames.cs:109:51:109:52 | id : Int32 | IdentifierNames.cs:111:43:111:44 | (...) ... | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:109:51:109:52 | id | user-controlled identifier |
 | IdentifierNames.cs:118:71:118:72 | access to parameter id | IdentifierNames.cs:115:48:115:49 | id : Int32 | IdentifierNames.cs:118:71:118:72 | access to parameter id | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:115:48:115:49 | id | user-controlled identifier |
 | IdentifierNames.cs:128:28:128:29 | access to parameter id | IdentifierNames.cs:125:59:125:60 | id : Int32 | IdentifierNames.cs:128:28:128:29 | access to parameter id | This record lookup depends on a $@ without checking that the current user may access the record. | IdentifierNames.cs:125:59:125:60 | id | user-controlled identifier |
@@ -46,6 +52,15 @@
 | UsersController.cs:47:76:47:77 | access to parameter id | UsersController.cs:45:38:45:39 | id : Int32 | UsersController.cs:47:76:47:77 | access to parameter id | This record lookup depends on a $@ without checking that the current user may access the record. | UsersController.cs:45:38:45:39 | id | user-controlled identifier |
 | UsersController.cs:62:69:62:70 | access to parameter id | UsersController.cs:60:41:60:42 | id : Int32 | UsersController.cs:62:69:62:70 | access to parameter id | This record lookup depends on a $@ without checking that the current user may access the record. | UsersController.cs:60:41:60:42 | id | user-controlled identifier |
 edges
+| AdminNames.cs:10:46:10:47 | id : Int32 | AdminNames.cs:12:43:12:44 | (...) ... | provenance |  |
+| AdminNames.cs:16:51:16:52 | id : Int32 | AdminNames.cs:18:43:18:44 | (...) ... | provenance |  |
+| AdminNames.cs:22:50:22:51 | id : Int32 | AdminNames.cs:24:43:24:44 | (...) ... | provenance |  |
+| AdminNames.cs:28:51:28:52 | id : Int32 | AdminNames.cs:30:43:30:44 | (...) ... | provenance |  |
+| AdminNames.cs:34:52:34:53 | id : Int32 | AdminNames.cs:36:43:36:44 | (...) ... | provenance |  |
+| AdminNames.cs:40:46:40:47 | id : Int32 | AdminNames.cs:42:43:42:44 | (...) ... | provenance |  |
+| AdminNames.cs:51:38:51:39 | id : Int32 | AdminNames.cs:53:43:53:44 | (...) ... | provenance |  |
+| AdminNames.cs:62:38:62:39 | id : Int32 | AdminNames.cs:64:43:64:44 | (...) ... | provenance |  |
+| AdminNames.cs:73:38:73:39 | id : Int32 | AdminNames.cs:75:43:75:44 | (...) ... | provenance |  |
 | BankPages.cs:19:20:19:27 | access to local variable thisUser : String | BankPages.cs:20:25:20:32 | access to local variable thisUser : String | provenance |  |
 | BankPages.cs:19:31:19:57 | access to indexer : HttpCookie | BankPages.cs:19:31:19:63 | access to property Value : String | provenance | MaD:6 |
 | BankPages.cs:19:31:19:63 | access to property Value : String | BankPages.cs:19:20:19:27 | access to local variable thisUser : String | provenance |  |
@@ -219,6 +234,24 @@ models
 | 8 | Summary: System; Int32; false; TryParse; (System.String,System.Int32); ; Argument[0]; Argument[1]; taint; manual |
 | 9 | Summary: System; String; false; ToString; (); ; Argument[this]; ReturnValue; value; manual |
 nodes
+| AdminNames.cs:10:46:10:47 | id : Int32 | semmle.label | id : Int32 |
+| AdminNames.cs:12:43:12:44 | (...) ... | semmle.label | (...) ... |
+| AdminNames.cs:16:51:16:52 | id : Int32 | semmle.label | id : Int32 |
+| AdminNames.cs:18:43:18:44 | (...) ... | semmle.label | (...) ... |
+| AdminNames.cs:22:50:22:51 | id : Int32 | semmle.label | id : Int32 |
+| AdminNames.cs:24:43:24:44 | (...) ... | semmle.label | (...) ... |
+| AdminNames.cs:28:51:28:52 | id : Int32 | semmle.label | id : Int32 |
+| AdminNames.cs:30:43:30:44 | (...) ... | semmle.label | (...) ... |
+| AdminNames.cs:34:52:34:53 | id : Int32 | semmle.label | id : Int32 |
+| AdminNames.cs:36:43:36:44 | (...) ... | semmle.label | (...) ... |
+| AdminNames.cs:40:46:40:47 | id : Int32 | semmle.label | id : Int32 |
+| AdminNames.cs:42:43:42:44 | (...) ... | semmle.label | (...) ... |
+| AdminNames.cs:51:38:51:39 | id : Int32 | semmle.label | id : Int32 |
+| AdminNames.cs:53:43:53:44 | (...) ... | semmle.label | (...) ... |
+| AdminNames.cs:62:38:62:39 | id : Int32 | semmle.label | id : Int32 |
+| AdminNames.cs:64:43:64:44 | (...) ... | semmle.label | (...) ... |
+| AdminNames.cs:73:38:73:39 | id : Int32 | semmle.label | id : Int32 |
+| AdminNames.cs:75:43:75:44 | (...) ... | semmle.label | (...) ... |
 | BankPages.cs:19:20:19:27 | access to local variable thisUser : String | semmle.label | access to local variable thisUser : String |
 | BankPages.cs:19:31:19:57 | access to indexer : HttpCookie | semmle.label | access to indexer : HttpCookie |
 | BankPages.cs:19:31:19:63 | access to property Value : String | semmle.label | access to property Value : String |

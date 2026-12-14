@@ -571,6 +571,14 @@ private predicate areAllRolesPrivileged(string roles) {
       .regexpMatch("^\\s*(admin|administrator|superuser)\\s*(,\\s*(admin|administrator|superuser)\\s*)*$")
 }
 
+/** Holds if `name` contains an admin identifier segment. */
+bindingset[name]
+private predicate hasAdminNameSegment(string name) {
+  name.regexpMatch(".*Admin([^a-z].*|$)") or
+  name.regexpMatch("(^|.*[^a-zA-Z0-9])admin([^a-z].*|$)") or
+  name.regexpMatch("(^|.*[^a-zA-Z0-9])ADMIN([^a-zA-Z0-9].*|$)")
+}
+
 /** Holds if `c`, or its declaring type, is restricted to an administrator role. */
 predicate isRoleRestricted(Callable c) {
   not exists(Attribute anonymous |
@@ -592,9 +600,9 @@ predicate isRoleRestricted(Callable c) {
       )
     )
     or
-    c.getName().toLowerCase().matches("%admin%")
+    hasAdminNameSegment(c.getName())
     or
-    c.getDeclaringType().getName().toLowerCase().matches("%admin%")
+    hasAdminNameSegment(c.getDeclaringType().getName())
   )
 }
 
