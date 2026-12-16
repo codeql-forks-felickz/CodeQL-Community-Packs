@@ -1,0 +1,47 @@
+<!DOCTYPE qhelp PUBLIC
+"-//Semmle//qhelp//EN"
+"qhelp.dtd">
+<qhelp>
+
+<overview>
+<p>ASP.NET Core, classic ASP.NET MVC and classic Web API actions are reachable by anonymous clients unless an authorization requirement applies to them. Requirements can come from an <code>[Authorize]</code> attribute on the action or controller, from a registered global authorization filter or enforcing fallback policy, or from a check of the current user in the action. An action that changes server state without any of these lets any remote client create, modify or delete data, or run privileged operations such as writing files or executing commands.</p>
+<p><code>[AllowAnonymous]</code> overrides <code>[Authorize]</code>, so marking an action that acts on an existing resource with <code>[AllowAnonymous]</code> removes the protection of its controller.</p>
+<p>This query reports actions that handle <code>POST</code>, <code>PUT</code>, <code>PATCH</code> or <code>DELETE</code> requests, or whose names indicate that they change state, when:</p>
+<ul><li>no authorization attribute, <code>Web.config</code> <code>&lt;deny&gt;</code> rule or global authorization policy applies, and the action does not check the current user, or</li><li><code>[AllowAnonymous]</code> on the action overrides an authorization attribute of its controller, and the action modifies a resource selected by ID.</li></ul>
+<p>Authentication flows such as <code>Login</code> or <code>Register</code> are not reported. ASP.NET Core actions already reported by <code>cs/web/missing-function-level-access-control</code> are also skipped.</p>
+<p>The query recognizes public actions on ASP.NET Core MVC, classic ASP.NET MVC and classic Web API controllers. Classic MVC authorization checks implemented only in a base controller's <code>OnActionExecuting</code> override are not modeled and may produce false positives.</p>
+</overview>
+
+<recommendation>
+<p>Require authentication for state-changing actions, for example with <code>[Authorize]</code> on the controller, a registered global authorization filter or a global fallback policy, and opt out only the actions that must be anonymous. Do not use <code>[AllowAnonymous]</code> on actions that modify existing resources.</p>
+</recommendation>
+
+<example>
+<p>In the following example, any client can create a comment or delete any account:</p>
+<sample language="csharp">public class CommentsController : Controller
+{
+    [HttpPost]
+    public IActionResult Create(Comment comment) { /* BAD */ }
+}
+
+[Authorize]
+public class AccountsController : Controller
+{
+    [AllowAnonymous]
+    [HttpDelete("{id}")]
+    public IActionResult DeleteAccount(int id) { /* BAD: overrides [Authorize] */ }
+}</sample>
+<p>Requiring authentication globally fixes the first problem:</p>
+<sample language="csharp">builder.Services.AddAuthorization(options =&gt;
+    options.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());</sample>
+</example>
+
+<references>
+<li>Microsoft Learn: <a href="https://learn.microsoft.com/en-us/aspnet/core/security/authorization/secure-data#require-authenticated-users">Require authenticated users</a>.</li>
+<li>Microsoft Learn: <a href="https://learn.microsoft.com/en-us/aspnet/core/security/authorization/simple">Simple authorization in ASP.NET Core</a>.</li>
+<li>Common Weakness Enumeration: <a href="https://cwe.mitre.org/data/definitions/284.html">CWE-284</a>.</li>
+<li>Common Weakness Enumeration: <a href="https://cwe.mitre.org/data/definitions/306.html">CWE-306</a>.</li>
+<li>Common Weakness Enumeration: <a href="https://cwe.mitre.org/data/definitions/862.html">CWE-862</a>.</li>
+</references>
+
+</qhelp>
