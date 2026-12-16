@@ -86,5 +86,61 @@ namespace Xss.Server.Controllers
         {
             return new ContentResult() { Content = query, ContentType = "text/plain; profile=html" };
         }
+
+        [HttpGet]
+        public IActionResult NamedHtml(string query)
+        {
+            return Content(contentType: "text/html", content: query); // BAD
+        }
+
+        [HttpGet]
+        public IActionResult NamedPlain(string query)
+        {
+            return Content(contentType: query, content: "text/html"); // GOOD
+        }
+
+        [HttpGet]
+        public IActionResult ReassignedResult(string query)
+        {
+            var result = new ContentResult { ContentType = "text/html" };
+            result = new ContentResult();
+            result.Content = query; // GOOD
+            return result;
+        }
+
+        [HttpGet]
+        public IActionResult ReassignedAfterProperty(string query)
+        {
+            var result = new ContentResult();
+            result.ContentType = "text/html";
+            result = new ContentResult();
+            result.Content = query; // GOOD
+            return result;
+        }
+
+        private ContentResult Content(string value, string contentType, int unused)
+        {
+            return new ContentResult { Content = value };
+        }
+
+        [HttpGet]
+        public IActionResult OtherOverload(string query)
+        {
+            return Content(query, "text/html", 0); // GOOD
+        }
+
+        [HttpGet]
+        public IActionResult DiscardedResult(string query)
+        {
+            var unused = new ContentResult { Content = query, ContentType = "text/html" }; // GOOD
+            return Content("safe", "text/plain");
+        }
+
+        [HttpGet]
+        public IActionResult DiscardedHelper(string query)
+        {
+            Content(query, "text/html"); // GOOD
+            return Content("safe", "text/plain");
+        }
     }
 }

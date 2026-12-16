@@ -22,8 +22,10 @@ predicate isHtmlContentType(Expr e) {
   exists(string value |
     value = e.getValue().toLowerCase() and
     (
-      value = "text/html" or value.matches("text/html;%") or
-      value = "application/xhtml+xml" or value.matches("application/xhtml+xml;%")
+      value = "text/html" or
+      value.matches("text/html;%") or
+      value = "application/xhtml+xml" or
+      value.matches("application/xhtml+xml;%")
     )
   )
 }
@@ -33,7 +35,7 @@ private class ContentResultPropertyAssignment extends AssignExpr {
   string name;
 
   ContentResultPropertyAssignment() {
-    exists(PropertyAccess pa | pa = this.getLValue() |
+    exists(PropertyAccess pa | pa = this.getLeftOperand() |
       pa.getTarget().hasName(name) and
       pa.getTarget().getDeclaringType().getABaseType*() instanceof ContentResultClass
     )
@@ -42,28 +44,25 @@ private class ContentResultPropertyAssignment extends AssignExpr {
   /** Gets the name of the assigned property. */
   string getPropertyName() { result = name }
 
-  /**
-   * Gets an expression identifying the `ContentResult` object this assignment
-   * writes to: the enclosing object initializer, or the qualifier variable.
-   */
-  Element getTargetObject() {
-    result = this.getParent().(ObjectInitializer)
-    or
-    not this.getParent() instanceof ObjectInitializer and
-    result = this.getLValue().(PropertyAccess).getQualifier().(VariableAccess).getTarget()
-  }
-
   /** Gets an expression identifying the value of the `ContentResult` object. */
   Expr getTargetValue() {
     result = this.getParent().(ObjectInitializer).getParent().(ObjectCreation)
     or
     not this.getParent() instanceof ObjectInitializer and
-    result = this.getLValue().(PropertyAccess).getQualifier()
+    result = this.getLeftOperand().(PropertyAccess).getQualifier()
   }
 }
 
 /** A data flow sink for `ContentResult` XSS vulnerabilities. */
 abstract class ContentResultXssSink extends DataFlow::ExprNode { }
+
+/** Holds if `e` flows to a return value in the same callable. */
+private predicate returnedLocally(Expr e) {
+  exists(Expr returned |
+    e.getEnclosingCallable().canReturn(returned) and
+    DataFlow::localExprFlow(e, returned)
+  )
+}
 
 /**
  * The value assigned to `ContentResult.Content` where the same object has
@@ -75,12 +74,16 @@ private class ContentPropertySink extends ContentResultXssSink {
       content.getPropertyName() = "Content" and
       contentType.getPropertyName() = "ContentType" and
       (
-        content.getTargetObject() = contentType.getTargetObject() or
-        DataFlow::localExprFlow(content.getTargetValue(), contentType.getTargetValue()) or
+        content.getParent() = contentType.getParent() and
+        content.getParent() instanceof ObjectInitializer
+        or
+        DataFlow::localExprFlow(content.getTargetValue(), contentType.getTargetValue())
+        or
         DataFlow::localExprFlow(contentType.getTargetValue(), content.getTargetValue())
       ) and
-      isHtmlContentType(contentType.getRValue()) and
-      this.getExpr() = content.getRValue()
+      isHtmlContentType(contentType.getRightOperand()) and
+      returnedLocally(content.getTargetValue()) and
+      this.getExpr() = content.getRightOperand()
     )
   }
 }
@@ -94,12 +97,13 @@ private class ControllerContentSink extends ContentResultXssSink {
     exists(MethodCall mc, Method m |
       mc.getTarget() = m and
       m.hasName("Content") and
-      m.getDeclaringType()
-          .getABaseType*()
+      m.getOverridee*()
+          .getDeclaringType()
           .hasFullyQualifiedName("Microsoft.AspNetCore.Mvc", "ControllerBase") and
       m.getNumberOfParameters() >= 2 and
-      isHtmlContentType(mc.getArgument(1)) and
-      this.getExpr() = mc.getArgument(0)
+      isHtmlContentType(mc.getArgumentForParameter(m.getParameter(1))) and
+      returnedLocally(mc) and
+      this.getExpr() = mc.getArgumentForParameter(m.getParameter(0))
     )
   }
 }

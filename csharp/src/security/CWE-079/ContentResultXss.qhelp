@@ -8,6 +8,7 @@
 <p>This query tracks remote user input (and any other enabled threat-model sources) into:</p>
 <ul><li>the <code>Content</code> property of a <code>ContentResult</code> whose <code>ContentType</code> is set to a constant HTML content type, either in the same object initializer or on the same local variable, and</li><li>the <code>content</code> argument of <code>ControllerBase.Content(content, contentType, ...)</code> when <code>contentType</code> is a constant HTML content type.</li></ul>
 <p>A <code>ContentResult</code> without an explicit content type is served as <code>text/plain; charset=utf-8</code>, which modern browsers do not render as HTML, so such results are not reported.</p>
+<p>The result must flow to a return value in the same method. Results passed between methods or executed in other ways may be missed. The query does not verify that a returned result is ultimately sent to a browser, or account for later changes to its properties. It also does not report content types that cannot be resolved to a constant.</p>
 </overview>
 
 <recommendation>
