@@ -47,15 +47,19 @@ predicate allowAnonymousOverridesAuthorize(ActionMethod m) {
 }
 
 private class ClassicMvcActionMethod extends ActionMethod {
-  ClassicMvcActionMethod() {
-    this = any(SystemWebMvc::Controller c).getAnActionMethod()
-  }
+  ClassicMvcActionMethod() { this = any(SystemWebMvc::Controller c).getAnActionMethod() }
 }
 
 private class ClassicWebApiActionMethod extends ActionMethod {
-  ClassicWebApiActionMethod() {
-    this = any(SystemWebHttp::ApiController c).getAnActionMethod()
-  }
+  ClassicWebApiActionMethod() { this = any(SystemWebHttp::ApiController c).getAnActionMethod() }
+}
+
+private predicate hasHttpGet(ActionMethod m) {
+  m.getOverridee*()
+      .getAnAttribute()
+      .getType()
+      .hasFullyQualifiedName(["Microsoft.AspNetCore.Mvc", "System.Web.Mvc", "System.Web.Http"],
+        "HttpGetAttribute")
 }
 
 from ActionMethod m, string msg
@@ -68,9 +72,11 @@ where
     m instanceof ClassicWebApiActionMethod
   ) and
   (hasMutatingHttpVerb(m) or isStateChanging(m)) and
+  not (hasHttpGet(m) and not hasMutatingHttpVerb(m)) and
   not isAuthenticationFlow(m) and
   not checksCurrentUser(m) and
-  exists(m.getBody().getAChildStmt()) and
+  m.hasNonEmptyBody() and
+  (hasMutatingHttpVerb(m) or exists(m.getStatementBody().getAChildStmt())) and
   (
     hasNoAuthorization(m) and
     // Already reported by `cs/web/missing-function-level-access-control`.

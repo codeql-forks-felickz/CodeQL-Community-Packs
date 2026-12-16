@@ -1,4 +1,4 @@
-// Sanitized reproduction: API controller exposing dangerous POST endpoints, with no authorization configured.
+// API controller exposing dangerous POST endpoints, with no authorization configured.
 using System.Diagnostics;
 using System.IO;
 using Microsoft.AspNetCore.Http;
@@ -28,6 +28,10 @@ namespace Xss.Server.Controllers
         {
             Process.Start("sh", "-c " + command);
         }
+
+        // BAD: an expression-bodied action can also change state.
+        [HttpPost]
+        public void StartProcess(string command) => Process.Start(command);
 
         // GOOD: checks the caller in code.
         [HttpPost(Name = "Purge")]

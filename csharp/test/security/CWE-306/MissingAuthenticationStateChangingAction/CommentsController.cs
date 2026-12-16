@@ -1,4 +1,4 @@
-// Sanitized reproduction: blog MVC controller with no authorization anywhere in the application.
+// Blog MVC controller with no authorization anywhere in the application.
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;

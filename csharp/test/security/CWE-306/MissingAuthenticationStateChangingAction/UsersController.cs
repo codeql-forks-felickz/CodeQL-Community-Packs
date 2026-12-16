@@ -1,4 +1,4 @@
-// Sanitized reproduction: user management MVC controller with no authorization anywhere in the application.
+// User management MVC controller with no authorization anywhere in the application.
 using Microsoft.AspNetCore.Mvc;
 
 namespace Blog.Controllers

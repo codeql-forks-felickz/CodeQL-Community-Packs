@@ -36,6 +36,28 @@ namespace Blog.Controllers
             _context.Remove(_context.FindUser(id));
             return Ok(null);
         }
+
+        // GOOD: the GET action displays a form rather than modifying the account.
+        [AllowAnonymous]
+        [HttpGet("edit/{id}")]
+        public IActionResult EditAccount(int id)
+        {
+            return View(_context.FindUser(id));
+        }
+
+        // BAD: this action also accepts a state-changing request.
+        [AllowAnonymous]
+        [HttpGet]
+        [HttpPost]
+        public IActionResult RemoveItem(int id)
+        {
+            _context.Remove(_context.FindUser(id));
+            return Ok(null);
+        }
+
+        // GOOD: an expression-bodied action remains protected by the controller.
+        [HttpPost]
+        public IActionResult AddAccount(BlogUser user) => Ok(user);
     }
 
     // GOOD: protected by a role-restricted `[Authorize]`.

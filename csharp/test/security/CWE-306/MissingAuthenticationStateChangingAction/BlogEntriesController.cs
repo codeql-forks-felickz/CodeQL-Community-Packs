@@ -1,4 +1,4 @@
-// Sanitized reproduction: async blog-entry MVC controller with no authorization anywhere in the
+// Async blog-entry MVC controller with no authorization anywhere in the
 // application. Anti-forgery validation is present but does not restrict who can call the actions.
 using System;
 using System.Threading.Tasks;

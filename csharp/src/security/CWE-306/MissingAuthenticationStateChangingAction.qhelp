@@ -10,6 +10,7 @@
 <ul><li>no authorization attribute, <code>Web.config</code> <code>&lt;deny&gt;</code> rule or global authorization policy applies, and the action does not check the current user, or</li><li><code>[AllowAnonymous]</code> on the action overrides an authorization attribute of its controller, and the action modifies a resource selected by ID.</li></ul>
 <p>Authentication flows such as <code>Login</code> or <code>Register</code> are not reported. ASP.NET Core actions already reported by <code>cs/web/missing-function-level-access-control</code> are also skipped.</p>
 <p>The query recognizes public actions on ASP.NET Core MVC, classic ASP.NET MVC and classic Web API controllers. Classic MVC authorization checks implemented only in a base controller's <code>OnActionExecuting</code> override are not modeled and may produce false positives.</p>
+<p>Explicit GET-only actions are excluded, even if they change state. Expression-bodied actions without a mutating HTTP verb attribute are also excluded. Authentication-flow names, any use of current-user information, and a detected global policy anywhere in the database can suppress a result without proving that the action is protected. Anonymous overrides are reported only when the action has an ID-like parameter, so other state-changing overrides can be missed.</p>
 </overview>
 
 <recommendation>
