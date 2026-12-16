@@ -1,0 +1,38 @@
+<!DOCTYPE qhelp PUBLIC
+"-//Semmle//qhelp//EN"
+"qhelp.dtd">
+<qhelp>
+
+<overview>
+<p>Data that an application reads back from its database was often originally supplied by users, for example comments, e-mail addresses, or product names entered through an administration page. Writing such data to a web page without HTML-encoding it allows an attacker who can store data to run script in the browser of every user who views the page.</p>
+<p>The standard <code>cs/web/xss</code> query only reports stored XSS when the <code>database</code> threat model is enabled. This query always treats database reads as sources, including Entity Framework mapped properties, <code>DbDataReader</code> results, and (through the <code>languages-csharp-custom-models</code> pack) values read from a <code>DataRow</code>. It reuses the sinks and sanitizers of <code>cs/web/xss</code>, so it follows values through helper methods (for example <code>ToSummaryHtml()</code>) into <code>Html.Raw</code>, <code>Label.Text</code>, <code>Literal.Text</code>, <code>InnerHtml</code>, and similar sinks.</p>
+<p><strong>Known limitations</strong></p>
+<p>This query tracks database reads, not arbitrary uploaded-file contents or values read from <code>Session</code> and <code>Application</code> collections. Treating every local file or state-collection value as attacker-controlled would broaden the source scope beyond this query.</p>
+</overview>
+
+<recommendation>
+<p>HTML-encode stored values when writing them to a page, for example with <code>HttpUtility.HtmlEncode</code>, or use controls and Razor expressions that encode automatically instead of <code>Html.Raw</code>, <code>Literal</code>, <code>Label</code>, or <code>InnerHtml</code>.</p>
+</recommendation>
+
+<example>
+<p>The following page loads comments from the database and writes them to a <code>Literal</code> control without encoding:</p>
+<sample language="csharp">foreach (DataRow row in ds.Tables[0].Rows)
+{
+    comments += "&lt;strong&gt;Comment:&lt;/strong&gt;" + row["comment"];
+}
+lblComments.Text = comments;</sample>
+<p>Encode each stored value before building the HTML:</p>
+<sample language="csharp">foreach (DataRow row in ds.Tables[0].Rows)
+{
+    comments += "&lt;strong&gt;Comment:&lt;/strong&gt;" + HttpUtility.HtmlEncode(row["comment"].ToString());
+}
+lblComments.Text = comments;</sample>
+</example>
+
+<references>
+<li>OWASP: <a href="https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html">Cross Site Scripting Prevention Cheat Sheet</a>.</li>
+<li>Common Weakness Enumeration: <a href="https://cwe.mitre.org/data/definitions/79.html">CWE-79</a>.</li>
+<li>Common Weakness Enumeration: <a href="https://cwe.mitre.org/data/definitions/116.html">CWE-116</a>.</li>
+</references>
+
+</qhelp>
