@@ -1,0 +1,36 @@
+<!DOCTYPE qhelp PUBLIC
+"-//Semmle//qhelp//EN"
+"qhelp.dtd">
+<qhelp>
+
+<overview>
+<p>Accessing files using paths constructed from user-controlled data can allow an attacker to access unexpected resources, for example by using <code>..</code> segments or absolute paths to read or overwrite files outside of the intended directory.</p>
+<p>This query extends the standard <code>cs/path-injection</code> query. It uses the same sources, sinks and sanitizers, with the following differences:</p>
+<ul><li>Null checks (<code>x != null</code>, <code>x == null</code>, <code>x is null</code>, <code>x is not null</code>), comparisons of a character with the NUL character, and checks that only inspect a single character or the <code>Length</code> of a path, or the <code>Count</code> of an object the path is read from (such as <code>Request.Form.Files.Count</code>), are not treated as path validation.</li><li><code>char</code> values are not treated as sanitized, so a path that is rebuilt character by character keeps its taint.</li><li>Sinks of kind <code>path-injection</code> from models-as-data (for example the <code>StreamReader(string)</code> constructors and <code>HttpResponse.TransmitFile</code>/<code>WriteFile</code> modeled in <code>languages-csharp-custom-models</code>) are included.</li></ul>
+</overview>
+
+<recommendation>
+<p>Validate user input before using it to construct a file path. Prefer an allow-list of known file names, or use <code>Path.GetFileName</code> and check that the fully-qualified path (<code>Path.GetFullPath</code>) stays inside the intended directory.</p>
+</recommendation>
+
+<example>
+<sample language="csharp">string filename = Request.QueryString["filename"];
+if (filename != null)
+{
+    // BAD: a null check does not prevent `../../Web.config`.
+    using var file = new FileStream(MapPath("~/Downloads/" + filename), FileMode.Open);
+}</sample>
+<sample language="csharp">string filename = Request.QueryString["filename"];
+// GOOD: only known file names are accepted.
+if (AllowedDownloads.Contains(filename))
+{
+    using var file = new FileStream(MapPath("~/Downloads/" + filename), FileMode.Open);
+}</sample>
+</example>
+
+<references>
+<li>OWASP: <a href="https://owasp.org/www-community/attacks/Path_Traversal">Path Traversal</a>.</li>
+<li>Common Weakness Enumeration: <a href="https://cwe.mitre.org/data/definitions/22.html">CWE-22</a>, <a href="https://cwe.mitre.org/data/definitions/23.html">CWE-23</a>.</li>
+</references>
+
+</qhelp>
