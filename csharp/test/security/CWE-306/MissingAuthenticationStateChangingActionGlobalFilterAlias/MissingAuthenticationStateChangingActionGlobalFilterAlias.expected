@@ -1,0 +1,1 @@
+| Filters.cs:39:30:39:43 | DeleteItemById | This state-changing action is marked [AllowAnonymous], which overrides the authorization that otherwise applies to it. |

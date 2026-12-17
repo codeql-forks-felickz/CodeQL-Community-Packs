@@ -24,26 +24,17 @@ import semmle.code.csharp.frameworks.system.web.Mvc as SystemWebMvc
 import AccessControl.AccessControlCoverage
 private import semmle.code.csharp.security.auth.MissingFunctionLevelAccessControlQuery as MissingAccessControl
 
-/**
- * Holds if `m` has no authorization requirement: no applicable authorization or
- * `[AllowAnonymous]` attribute, no `Web.config` `<deny>` rule and no global policy.
- */
-predicate hasNoAuthorization(ActionMethod m) {
-  not isAuthorizationAttribute(getAnApplicableAttribute(m)) and
-  not isAllowAnonymousAttribute(getAnApplicableAttribute(m)) and
-  not MissingAccessControl::hasAuthViaXml(m) and
-  not hasGlobalAuthorizationPolicy()
+/** Holds if `m` has an `[AllowAnonymous]` attribute, on itself, its controller or a base class. */
+predicate isAllowedAnonymously(ActionMethod m) {
+  isAllowAnonymousAttribute(getAnApplicableAttribute(m))
 }
 
 /**
- * Holds if `[AllowAnonymous]` on `m` overrides an authorization attribute that applies to its
- * controller, and `m` acts on an existing resource selected by ID.
+ * Holds if an authorization requirement applies to `m`: an authorization attribute, or a global
+ * policy. `[AllowAnonymous]` bypasses such a requirement.
  */
-predicate allowAnonymousOverridesAuthorize(ActionMethod m) {
-  isAllowAnonymousAttribute(m.getOverridee*().getAnAttribute()) and
-  isAuthorizationAttribute(getAnApplicableAttribute(m)) and
-  isStateChanging(m) and
-  hasIdParameter(m)
+predicate hasAuthorizationRequirement(ActionMethod m) {
+  isAuthorizationAttribute(getAnApplicableAttribute(m)) or hasGlobalAuthorizationPolicy()
 }
 
 private class ClassicMvcActionMethod extends ActionMethod {
@@ -52,14 +43,6 @@ private class ClassicMvcActionMethod extends ActionMethod {
 
 private class ClassicWebApiActionMethod extends ActionMethod {
   ClassicWebApiActionMethod() { this = any(SystemWebHttp::ApiController c).getAnActionMethod() }
-}
-
-private predicate hasHttpGet(ActionMethod m) {
-  m.getOverridee*()
-      .getAnAttribute()
-      .getType()
-      .hasFullyQualifiedName(["Microsoft.AspNetCore.Mvc", "System.Web.Mvc", "System.Web.Http"],
-        "HttpGetAttribute")
 }
 
 from ActionMethod m, string msg
@@ -71,23 +54,28 @@ where
     or
     m instanceof ClassicWebApiActionMethod
   ) and
-  (hasMutatingHttpVerb(m) or isStateChanging(m)) and
+  (
+    hasMutatingHttpVerb(m)
+    or
+    isStateChanging(m) and not isReadOnlyViewAction(m)
+  ) and
   not (hasHttpGet(m) and not hasMutatingHttpVerb(m)) and
   not isAuthenticationFlow(m) and
   not checksCurrentUser(m) and
   m.hasNonEmptyBody() and
   (hasMutatingHttpVerb(m) or exists(m.getStatementBody().getAChildStmt())) and
+  // A `Web.config` rule that denies anonymous users also applies to `[AllowAnonymous]` actions.
+  not MissingAccessControl::hasAuthViaXml(m) and
   (
-    hasNoAuthorization(m) and
-    // Already reported by `cs/web/missing-function-level-access-control`.
-    not (
-      m = any(MicrosoftAspNetCoreMvcController c).getAnActionMethod() and
-      MissingAccessControl::missingAuth(m)
-    ) and
+    not hasAuthorizationRequirement(m) and
     msg = "This state-changing action can be invoked without authentication."
     or
-    allowAnonymousOverridesAuthorize(m) and
+    // `[AllowAnonymous]` overrides the authorization of an action that acts on an existing
+    // resource selected by ID.
+    isAllowedAnonymously(m) and
+    hasAuthorizationRequirement(m) and
+    hasIdParameter(m) and
     msg =
-      "This state-changing action is marked [AllowAnonymous], which overrides the authorization required by its controller."
+      "This state-changing action is marked [AllowAnonymous], which overrides the authorization that otherwise applies to it."
   )
 select m, msg

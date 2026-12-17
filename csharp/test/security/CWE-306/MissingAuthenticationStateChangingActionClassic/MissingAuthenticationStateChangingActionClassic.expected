@@ -1,0 +1,4 @@
+| Classic.cs:46:29:46:34 | Remove | This state-changing action is marked [AllowAnonymous], which overrides the authorization that otherwise applies to it. |
+| Classic.cs:58:21:58:24 | Post | This state-changing action can be invoked without authentication. |
+| Classic.cs:64:21:64:27 | PutItem | This state-changing action can be invoked without authentication. |
+| Classic.cs:70:21:70:26 | Delete | This state-changing action can be invoked without authentication. |

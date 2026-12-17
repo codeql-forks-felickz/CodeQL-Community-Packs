@@ -1,8 +1,25 @@
-| AccountController.cs:17:30:17:42 | DeleteAccount | This state-changing action is marked [AllowAnonymous], which overrides the authorization required by its controller. |
-| AccountController.cs:52:30:52:39 | RemoveItem | This state-changing action is marked [AllowAnonymous], which overrides the authorization required by its controller. |
+| AccountController.cs:17:30:17:42 | DeleteAccount | This state-changing action is marked [AllowAnonymous], which overrides the authorization that otherwise applies to it. |
+| AccountController.cs:52:30:52:39 | RemoveItem | This state-changing action is marked [AllowAnonymous], which overrides the authorization that otherwise applies to it. |
+| AnonymousVariants.cs:20:30:20:43 | CreateDocument | This state-changing action can be invoked without authentication. |
+| AnonymousVariants.cs:35:30:35:44 | PublishDocument | This state-changing action is marked [AllowAnonymous], which overrides the authorization that otherwise applies to it. |
+| AnonymousVariants.cs:58:30:58:45 | PublishProtected | This state-changing action is marked [AllowAnonymous], which overrides the authorization that otherwise applies to it. |
+| AnonymousVariants.cs:66:30:66:40 | PublishOpen | This state-changing action can be invoked without authentication. |
+| AuthorLookalikes.cs:37:30:37:41 | UpdateAuthor | This state-changing action can be invoked without authentication. |
+| AuthorLookalikes.cs:47:30:47:38 | SaveNotes | This state-changing action can be invoked without authentication. |
+| AuthorLookalikes.cs:57:30:57:39 | SaveSecure | This state-changing action can be invoked without authentication. |
 | BlogEntriesController.cs:37:42:37:47 | Create | This state-changing action can be invoked without authentication. |
+| BlogEntriesController.cs:47:42:47:45 | Edit | This state-changing action can be invoked without authentication. |
+| BlogEntriesController.cs:68:42:68:56 | DeleteConfirmed | This state-changing action can be invoked without authentication. |
 | CommentsController.cs:34:30:34:35 | Create | This state-changing action can be invoked without authentication. |
+| CommentsController.cs:45:30:45:33 | Edit | This state-changing action can be invoked without authentication. |
+| CommentsController.cs:58:30:58:44 | DeleteConfirmed | This state-changing action can be invoked without authentication. |
+| NameExemptions.cs:17:30:17:42 | ResetDatabase | This state-changing action can be invoked without authentication. |
+| NameExemptions.cs:25:30:25:41 | ConfirmOrder | This state-changing action can be invoked without authentication. |
+| NameExemptions.cs:33:30:33:44 | DeleteUserToken | This state-changing action can be invoked without authentication. |
+| ReadOnlyForms.cs:37:30:37:35 | Delete | This state-changing action can be invoked without authentication. |
 | UsersController.cs:30:30:30:35 | Create | This state-changing action can be invoked without authentication. |
+| UsersController.cs:39:30:39:33 | Edit | This state-changing action can be invoked without authentication. |
+| UsersController.cs:50:30:50:44 | DeleteConfirmed | This state-changing action can be invoked without authentication. |
 | WeatherForecastController.cs:19:21:19:28 | SaveFile | This state-changing action can be invoked without authentication. |
 | WeatherForecastController.cs:27:21:27:34 | ExecuteCommand | This state-changing action can be invoked without authentication. |
 | WeatherForecastController.cs:34:21:34:32 | StartProcess | This state-changing action can be invoked without authentication. |
