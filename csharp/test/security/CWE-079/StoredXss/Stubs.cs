@@ -1,14 +1,6 @@
-// Minimal framework stubs (System.Web, System.Data, EF Core, ASP.NET Core MVC).
+// Minimal framework stubs (System.Web, EF Core, ASP.NET Core MVC). System.Data and the base class library come from the framework stubs.
 using System.Collections;
 using System.Collections.Generic;
-
-namespace System.Collections.Specialized
-{
-    public class NameValueCollection
-    {
-        public string this[string name] { get => null; set { } }
-    }
-}
 
 namespace System.Web
 {
@@ -18,15 +10,22 @@ namespace System.Web
         public System.Collections.Specialized.NameValueCollection Params => null;
     }
 
-    public sealed class HttpUtility
-    {
-        public static string HtmlEncode(string s) => null;
-    }
 }
 
 namespace System.Web.UI
 {
-    public class Control { }
+    public class Control
+    {
+        public virtual ControlCollection Controls => null;
+        public virtual void RenderControl(HtmlTextWriter writer) { }
+    }
+
+    public class ControlCollection
+    {
+        public virtual void Add(Control child) { }
+    }
+
+    public class HtmlTextWriter { }
 
     public class Page : Control
     {
@@ -68,73 +67,6 @@ namespace System.Web.UI.HtmlControls
     {
         public string InnerHtml { get; set; }
         public string InnerText { get; set; }
-    }
-}
-
-namespace System.Data
-{
-    public interface IDataRecord
-    {
-        object this[string name] { get; }
-        string GetString(int i);
-    }
-
-    public class DataColumn { }
-
-    public class DataRow
-    {
-        public DataRow[] GetChildRows(string relationName) => null;
-        public object this[string columnName] { get => null; set { } }
-        public object this[int columnIndex] { get => null; set { } }
-        public object[] ItemArray { get => null; set { } }
-    }
-
-    public static class DataRowExtensions
-    {
-        public static T Field<T>(this DataRow row, string columnName) => default(T);
-    }
-
-    public class DataRowCollection : IEnumerable
-    {
-        public IEnumerator GetEnumerator() => null;
-    }
-
-    public class DataTable
-    {
-        public DataRowCollection Rows => null;
-    }
-
-    public class DataTableCollection
-    {
-        public DataTable this[int index] => null;
-        public DataTable this[string name] => null;
-    }
-
-    public class DataSet
-    {
-        public DataTableCollection Tables => null;
-    }
-}
-
-namespace System.Data.Common
-{
-    public abstract class DbDataReader : System.Data.IDataRecord
-    {
-        public abstract object this[string name] { get; }
-        public abstract string GetString(int i);
-        public abstract bool Read();
-    }
-
-    public abstract class DbCommand
-    {
-        public string CommandText { get; set; }
-        public DbDataReader ExecuteReader() => null;
-        public int ExecuteNonQuery() => 0;
-    }
-
-    public abstract class DbDataAdapter
-    {
-        public int Fill(System.Data.DataSet dataSet) => 0;
     }
 }
 

@@ -70,6 +70,36 @@ namespace Test
         }
     }
 
+    public class InMemoryEntityView
+    {
+        public void RenderConstantEntities(IHtmlHelper Html)
+        {
+            var comment = new Comment { Body = "fixed text" };
+            Html.Raw(comment.Body); // GOOD: a locally created entity with a constant value is not database input.
+            Html.Raw(new Comment { Body = "fixed text" }.Body); // GOOD: the same for an entity that is never stored in a variable.
+
+            var assigned = new Comment();
+            assigned.Body = "fixed text";
+            Html.Raw(assigned.Body); // GOOD: the only value ever written to the property is a constant.
+        }
+
+        public void RenderPopulatedEntity(IHtmlHelper Html)
+        {
+            var loaded = new Comment();
+            Populate(loaded);
+            Html.Raw(loaded.Body); // BAD: the entity escapes to a helper that may fill it from the database. $ Alert[cs/web/stored-xss]
+        }
+
+        public void RenderEntityWithComputedValue(IHtmlHelper Html, string suffix)
+        {
+            var comment = new Comment { Body = "fixed text" };
+            comment.Body += suffix;
+            Html.Raw(comment.Body); // BAD: a non-constant value is appended, so it is not provably constant. $ Alert[cs/web/stored-xss]
+        }
+
+        private static void Populate(Comment comment) { }
+    }
+
     // ---------------------------------------------------------------------
     // Product pages rendering the helper output into Label / InnerHtml.
     // ---------------------------------------------------------------------
@@ -181,6 +211,39 @@ namespace Test
             literal.Mode = LiteralMode.PassThrough;
         }
 
+        public void RenderEncodedModeLiteralWithRenderControl(Comment comment, HtmlTextWriter writer)
+        {
+            var literal = new Literal();
+            literal.Mode = LiteralMode.Encode;
+            literal.Text = comment.Body; // GOOD: Encode mode is set before the control is rendered.
+            literal.RenderControl(writer);
+        }
+
+        public void RenderEncodedModeLiteralAddedToControls(Comment comment)
+        {
+            var literal = new Literal();
+            literal.Text = comment.Body; // GOOD: Encode mode is set before the control is attached.
+            literal.Mode = LiteralMode.Encode;
+            Controls.Add(literal);
+        }
+
+        public void RenderLiteralBeforeEncodeMode(Comment comment, HtmlTextWriter writer)
+        {
+            var literal = new Literal();
+            literal.Text = comment.Body; // BAD: the control is rendered before Encode mode is set. $ Alert[cs/web/stored-xss]
+            literal.RenderControl(writer);
+            literal.Mode = LiteralMode.Encode;
+        }
+
+        public void RenderEncodedLiteralThenPassThrough(Comment comment, HtmlTextWriter writer)
+        {
+            var literal = new Literal();
+            literal.Mode = LiteralMode.Encode;
+            literal.Text = comment.Body; // BAD: the mode is changed to PassThrough after Encode. $ Alert[cs/web/stored-xss]
+            Controls.Add(literal);
+            literal.Mode = LiteralMode.PassThrough;
+        }
+
         public void RenderEncodedValueToLiteral(Comment comment)
         {
             var literal = new Literal();
@@ -195,7 +258,8 @@ namespace Test
 
         public void CheckInMemoryDataRow(IHtmlHelper Html)
         {
-            var row = new DataRow();
+            var table = new DataTable();
+            var row = table.NewRow();
             row["value"] = "in-memory value";
             Html.Raw(row["value"]); // GOOD: an in-memory row is not evidence of database input.
         }
@@ -238,6 +302,14 @@ namespace Test
         {
             DataSet ds = new DataSet();
             adapter.Fill(ds);
+            return ds;
+        }
+
+        public DataSet GetReplacedCommentsForProduct(string productCode)
+        {
+            DataSet ds = new DataSet();
+            adapter.Fill(ds);
+            ds = new DataSet();
             return ds;
         }
 
@@ -305,6 +377,29 @@ namespace Test
                 comments += row["comment"].ToString();
             }
             lblComments.Text = comments; // GOOD: rows come from ds, not the filled DataSet.
+        }
+
+        protected void LoadCommentsFromReplacedCallerDataSet()
+        {
+            DataSet ds = du.GetCommentsForProduct("1");
+            ds = new DataSet();
+            string comments = string.Empty;
+            foreach (DataRow row in ds.Tables[0].Rows)
+            {
+                comments += row["comment"].ToString();
+            }
+            lblComments.Text = comments; // GOOD: the filled DataSet was replaced before the rows are read.
+        }
+
+        protected void LoadCommentsFromReplacedHelperDataSet()
+        {
+            DataSet ds = du.GetReplacedCommentsForProduct("1");
+            string comments = string.Empty;
+            foreach (DataRow row in ds.Tables[0].Rows)
+            {
+                comments += row["comment"].ToString();
+            }
+            lblComments.Text = comments; // GOOD: the helper returns a DataSet other than the one it filled.
         }
 
         protected void LoadCommentsFromReader()

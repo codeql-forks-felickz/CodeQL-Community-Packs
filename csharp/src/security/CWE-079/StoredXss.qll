@@ -19,13 +19,58 @@ private import semmle.code.csharp.security.dataflow.flowsources.Stored
  * `Literal.Text`.
  */
 module StoredXssConfig implements DataFlow::ConfigSig {
-  predicate isSource(DataFlow::Node source) { source instanceof DatabaseInputSource }
+  predicate isSource(DataFlow::Node source) {
+    source instanceof DatabaseInputSource and not isConstantInMemoryEntityRead(source)
+  }
 
   predicate isSink(DataFlow::Node sink) { sink instanceof XssSinks::Sink }
 
   predicate isBarrier(DataFlow::Node node) { node instanceof Xss::Sanitizer }
 
   predicate observeDiffInformedIncrementalMode() { any() }
+}
+
+/**
+ * Holds when `source` reads a property of an entity that is created in the same
+ * callable by an object creation, never escapes, and whose property is only ever
+ * given compile-time constant values. Such a read cannot return stored data.
+ */
+private predicate isConstantInMemoryEntityRead(DataFlow::Node source) {
+  exists(PropertyRead read, Property property, Expr entity, ObjectCreation creation |
+    source.asExpr() = read and
+    read.getTarget() = property and
+    entity = read.getQualifier() and
+    (
+      entity = creation
+      or
+      exists(LocalVariable local, LocalVariableDeclExpr declaration |
+        entity.(LocalVariableAccess).getTarget() = local and
+        declaration = local.getVariableDeclExpr() and
+        declaration.getInitializer() = creation and
+        forall(LocalVariableAccess access | access.getTarget() = local |
+          access = declaration.getAccess() or
+          access.getParent().(PropertyAccess).getQualifier() = access
+        ) and
+        forall(Assignment assignment |
+          assignment.getLeftOperand().(PropertyAccess).getTarget() = property and
+          assignment
+              .getLeftOperand()
+              .(PropertyAccess)
+              .getQualifier()
+              .(LocalVariableAccess)
+              .getTarget() = local
+        |
+          assignment.getRightOperand().hasValue() and not assignment instanceof AssignOperation
+        )
+      )
+    ) and
+    forall(MemberInitializer initializer |
+      initializer = creation.getInitializer().(ObjectInitializer).getAMemberInitializer() and
+      initializer.getInitializedMember() = property
+    |
+      initializer.getRightOperand().hasValue()
+    )
+  )
 }
 
 /**
@@ -192,8 +237,38 @@ private predicate hasDefinitelyEncodedMode(PropertyAccess textAccess, Callable c
     forall(LocalVariableAccess access | access.getTarget() = literal |
       access = declaration.getAccess() or
       access = modeAccess.getQualifier() or
-      access = textAccess.getQualifier()
+      access = textAccess.getQualifier() or
+      isRenderOrAttachAfter(access, modeAssignment, textAccess)
     )
+  )
+}
+
+/**
+ * Holds when `access` renders the Literal (`Control.RenderControl`) or attaches it
+ * to a parent (`ControlCollection.Add`), and neither the Mode assignment nor the
+ * Text write can run after it.
+ */
+private predicate isRenderOrAttachAfter(
+  LocalVariableAccess access, Assignment modeAssignment, PropertyAccess textAccess
+) {
+  (
+    exists(MethodCall render |
+      render.getQualifier() = access and
+      render.getTarget().hasName("RenderControl") and
+      render.getTarget().getDeclaringType().hasFullyQualifiedName("System.Web.UI", "Control")
+    )
+    or
+    exists(MethodCall add |
+      add.getArgument(0) = access and
+      add.getTarget().hasName("Add") and
+      add.getTarget().getDeclaringType().hasFullyQualifiedName("System.Web.UI", "ControlCollection")
+    )
+  ) and
+  forex(ControlFlowNode earlier |
+    earlier = modeAssignment.getControlFlowNode() or earlier = textAccess.getControlFlowNode()
+  |
+    earlier.getASuccessor+() = access.getControlFlowNode() and
+    not access.getControlFlowNode().getASuccessor+() = earlier
   )
 }
 
