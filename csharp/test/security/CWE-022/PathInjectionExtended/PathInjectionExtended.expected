@@ -1,0 +1,32 @@
+edges
+| PathInjectionExtended.cs:11:16:11:19 | access to local variable path : String | PathInjectionExtended.cs:16:30:16:33 | access to local variable path | provenance |  |
+| PathInjectionExtended.cs:11:16:11:19 | access to local variable path : String | PathInjectionExtended.cs:23:24:23:27 | access to local variable path : String | provenance |  |
+| PathInjectionExtended.cs:11:16:11:19 | access to local variable path : String | PathInjectionExtended.cs:23:24:23:30 | (...) ... : Char | provenance |  |
+| PathInjectionExtended.cs:11:16:11:19 | access to local variable path : String | PathInjectionExtended.cs:37:46:37:49 | access to local variable path | provenance | Sink:MaD:62102 |
+| PathInjectionExtended.cs:11:16:11:19 | access to local variable path : String | PathInjectionExtended.cs:49:36:49:39 | access to local variable path | provenance | Sink:MaD:2256 |
+| PathInjectionExtended.cs:11:16:11:19 | access to local variable path : String | PathInjectionExtended.cs:49:36:49:39 | access to local variable path | provenance | Sink:MaD:62115 |
+| PathInjectionExtended.cs:11:23:11:49 | access to property QueryString : NameValueCollection | PathInjectionExtended.cs:11:16:11:19 | access to local variable path : String | provenance |  |
+| PathInjectionExtended.cs:11:23:11:49 | access to property QueryString : NameValueCollection | PathInjectionExtended.cs:11:23:11:57 | access to indexer : String | provenance | MaD:12744 |
+| PathInjectionExtended.cs:11:23:11:57 | access to indexer : String | PathInjectionExtended.cs:11:16:11:19 | access to local variable path : String | provenance |  |
+| PathInjectionExtended.cs:23:13:23:19 | access to local variable rebuilt : String | PathInjectionExtended.cs:25:26:25:32 | access to local variable rebuilt | provenance |  |
+| PathInjectionExtended.cs:23:24:23:27 | access to local variable path : String | PathInjectionExtended.cs:23:24:23:30 | access to indexer : Char | provenance | MaD:62123 |
+| PathInjectionExtended.cs:23:24:23:30 | (...) ... : Char | PathInjectionExtended.cs:23:13:23:19 | access to local variable rebuilt : String | provenance |  |
+| PathInjectionExtended.cs:23:24:23:30 | access to indexer : Char | PathInjectionExtended.cs:23:24:23:30 | (...) ... : Char | provenance |  |
+nodes
+| PathInjectionExtended.cs:11:16:11:19 | access to local variable path : String | semmle.label | access to local variable path : String |
+| PathInjectionExtended.cs:11:23:11:49 | access to property QueryString : NameValueCollection | semmle.label | access to property QueryString : NameValueCollection |
+| PathInjectionExtended.cs:11:23:11:57 | access to indexer : String | semmle.label | access to indexer : String |
+| PathInjectionExtended.cs:16:30:16:33 | access to local variable path | semmle.label | access to local variable path |
+| PathInjectionExtended.cs:23:13:23:19 | access to local variable rebuilt : String | semmle.label | access to local variable rebuilt : String |
+| PathInjectionExtended.cs:23:24:23:27 | access to local variable path : String | semmle.label | access to local variable path : String |
+| PathInjectionExtended.cs:23:24:23:30 | (...) ... : Char | semmle.label | (...) ... : Char |
+| PathInjectionExtended.cs:23:24:23:30 | access to indexer : Char | semmle.label | access to indexer : Char |
+| PathInjectionExtended.cs:25:26:25:32 | access to local variable rebuilt | semmle.label | access to local variable rebuilt |
+| PathInjectionExtended.cs:37:46:37:49 | access to local variable path | semmle.label | access to local variable path |
+| PathInjectionExtended.cs:49:36:49:39 | access to local variable path | semmle.label | access to local variable path |
+subpaths
+#select
+| PathInjectionExtended.cs:16:30:16:33 | access to local variable path | PathInjectionExtended.cs:11:23:11:49 | access to property QueryString : NameValueCollection | PathInjectionExtended.cs:16:30:16:33 | access to local variable path | This path depends on a $@. | PathInjectionExtended.cs:11:23:11:49 | access to property QueryString | user-provided value |
+| PathInjectionExtended.cs:25:26:25:32 | access to local variable rebuilt | PathInjectionExtended.cs:11:23:11:49 | access to property QueryString : NameValueCollection | PathInjectionExtended.cs:25:26:25:32 | access to local variable rebuilt | This path depends on a $@. | PathInjectionExtended.cs:11:23:11:49 | access to property QueryString | user-provided value |
+| PathInjectionExtended.cs:37:46:37:49 | access to local variable path | PathInjectionExtended.cs:11:23:11:49 | access to property QueryString : NameValueCollection | PathInjectionExtended.cs:37:46:37:49 | access to local variable path | This path depends on a $@. | PathInjectionExtended.cs:11:23:11:49 | access to property QueryString | user-provided value |
+| PathInjectionExtended.cs:49:36:49:39 | access to local variable path | PathInjectionExtended.cs:11:23:11:49 | access to property QueryString : NameValueCollection | PathInjectionExtended.cs:49:36:49:39 | access to local variable path | This path depends on a $@. | PathInjectionExtended.cs:11:23:11:49 | access to property QueryString | user-provided value |

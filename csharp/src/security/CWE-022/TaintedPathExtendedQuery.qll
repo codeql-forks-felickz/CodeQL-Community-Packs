@@ -2,14 +2,14 @@
  * Provides a taint-tracking configuration for reasoning about uncontrolled data in path
  * expressions. It reuses the sources, sinks and sanitizers of `cs/path-injection`, but does
  * not treat null checks, NUL-character checks or checks on a single character or the length
- * of a path as path validation, does not treat `char` values as sanitized, and also includes
- * `path-injection` sinks from models-as-data.
+ * of a path as path validation, does not treat `char` values as sanitized, and recognizes
+ * the currently modeled `StreamReader` and `System.Web.HttpResponse` path sinks.
  */
 
 import csharp
 private import semmle.code.csharp.controlflow.Guards
-private import semmle.code.csharp.dataflow.internal.ExternalFlow
 private import semmle.code.csharp.frameworks.system.IO
+private import semmle.code.csharp.security.dataflow.flowsinks.FlowSinks as FlowSinks
 private import semmle.code.csharp.security.Sanitizers
 private import semmle.code.csharp.security.dataflow.TaintedPathQuery as TP
 
@@ -110,19 +110,115 @@ class StrongPathCheck extends DataFlow::ExprNode {
   }
 }
 
+/**
+ * Holds if `constructor` is one of the `StreamReader` overloads modeled as a path sink.
+ */
+private predicate isModeledStreamReaderConstructor(Constructor constructor) {
+  constructor.getDeclaringType().hasFullyQualifiedName("System.IO", "StreamReader") and
+  (
+    constructor.getNumberOfParameters() = 1 and
+    constructor.getParameter(0).getType() instanceof StringType
+    or
+    constructor.getNumberOfParameters() = 2 and
+    constructor.getParameter(0).getType() instanceof StringType and
+    constructor.getParameter(1).getType().hasFullyQualifiedName("System", "Boolean")
+    or
+    constructor.getNumberOfParameters() = 2 and
+    constructor.getParameter(0).getType() instanceof StringType and
+    constructor.getParameter(1).getType().hasFullyQualifiedName("System.IO", "FileStreamOptions")
+    or
+    constructor.getNumberOfParameters() = 2 and
+    constructor.getParameter(0).getType() instanceof StringType and
+    constructor.getParameter(1).getType().hasFullyQualifiedName("System.Text", "Encoding")
+    or
+    constructor.getNumberOfParameters() = 3 and
+    constructor.getParameter(0).getType() instanceof StringType and
+    constructor.getParameter(1).getType().hasFullyQualifiedName("System.Text", "Encoding") and
+    constructor.getParameter(2).getType().hasFullyQualifiedName("System", "Boolean")
+    or
+    constructor.getNumberOfParameters() = 4 and
+    constructor.getParameter(0).getType() instanceof StringType and
+    constructor.getParameter(1).getType().hasFullyQualifiedName("System.Text", "Encoding") and
+    constructor.getParameter(2).getType().hasFullyQualifiedName("System", "Boolean") and
+    constructor.getParameter(3).getType().hasFullyQualifiedName("System", "Int32")
+    or
+    constructor.getNumberOfParameters() = 4 and
+    constructor.getParameter(0).getType() instanceof StringType and
+    constructor.getParameter(1).getType().hasFullyQualifiedName("System.Text", "Encoding") and
+    constructor.getParameter(2).getType().hasFullyQualifiedName("System", "Boolean") and
+    constructor.getParameter(3).getType().hasFullyQualifiedName("System.IO", "FileStreamOptions")
+  )
+}
+
+/**
+ * Holds if `target` is a `System.Web` response file-writing method from the manual models.
+ */
+private predicate isModeledResponseFileMethod(Method target) {
+  target.getName() = "TransmitFile" and
+  (
+    target.getNumberOfParameters() = 1 and
+    target.getParameter(0).getType() instanceof StringType
+    or
+    target.getNumberOfParameters() = 3 and
+    target.getParameter(0).getType() instanceof StringType and
+    target.getParameter(1).getType().hasFullyQualifiedName("System", "Int64") and
+    target.getParameter(2).getType().hasFullyQualifiedName("System", "Int64")
+  )
+  or
+  target.getName() = "WriteFile" and
+  (
+    target.getNumberOfParameters() = 1 and
+    target.getParameter(0).getType() instanceof StringType
+    or
+    target.getNumberOfParameters() = 2 and
+    target.getParameter(0).getType() instanceof StringType and
+    target.getParameter(1).getType().hasFullyQualifiedName("System", "Boolean")
+    or
+    target.getNumberOfParameters() = 3 and
+    target.getParameter(0).getType() instanceof StringType and
+    target.getParameter(1).getType().hasFullyQualifiedName("System", "Int64") and
+    target.getParameter(2).getType().hasFullyQualifiedName("System", "Int64")
+  )
+}
+
+/**
+ * A path sink from the current manual models. The public C# API does not expose the kind
+ * associated with an arbitrary models-as-data sink, so keep this list aligned with the
+ * path-injection rows in the extension pack instead of treating every modeled sink as a path.
+ */
+private class ModeledPathSink extends FlowSinks::ApiSinkExprNode {
+  ModeledPathSink() {
+    exists(ObjectCreation creation |
+      this.asExpr() = creation.getArgument(0) and
+      isModeledStreamReaderConstructor(creation.getTarget())
+    )
+    or
+    exists(MethodCall call, Method target |
+      target = call.getTarget() and
+      isModeledResponseFileMethod(target) and
+      (
+        target.getDeclaringType().hasFullyQualifiedName("System.Web", "HttpResponse") or
+        target
+            .getDeclaringType()
+            .getABaseType*()
+            .hasFullyQualifiedName("System.Web", "HttpResponseBase")
+      ) and
+      this.asExpr() = call.getArgument(0)
+    )
+  }
+}
+
 /** A data flow sink for uncontrolled data in path expressions. */
 class Sink extends DataFlow::Node {
-  Sink() {
-    this instanceof TP::Sink
-    or
-    sinkNode(this, "path-injection")
-  }
+  Sink() { this instanceof TP::Sink or this instanceof ModeledPathSink }
 }
 
 /** A sanitizer for uncontrolled data in path expressions. */
 class Sanitizer extends DataFlow::Node {
   Sanitizer() {
-    this instanceof TP::Sanitizer and not this instanceof TP::PathCheck
+    this instanceof TP::Sanitizer and
+    not this instanceof TP::PathCheck and
+    not this.getType() instanceof CharType
     or
     this instanceof TP::RequestMapPathSanitizer
     or
