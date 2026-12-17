@@ -1,30 +1,44 @@
-edges
-| Test.cs:20:48:20:52 | query : String | Test.cs:22:20:22:25 | access to local variable result : String | provenance |  |
-| Test.cs:22:20:22:25 | access to local variable result : String | Test.cs:23:52:23:57 | access to local variable result | provenance | Sink:MaD:62070 |
-| Test.cs:27:49:27:53 | query : String | Test.cs:31:27:31:48 | ... + ... | provenance | Sink:MaD:62070 |
-| Test.cs:37:56:37:60 | query : String | Test.cs:41:25:41:46 | ... + ... | provenance | Sink:MaD:62070 |
-| Test.cs:46:59:46:63 | query : String | Test.cs:49:25:49:46 | ... + ... | provenance | Sink:MaD:62070 |
-| Test.cs:63:50:63:54 | query : String | Test.cs:65:28:65:49 | ... + ... | provenance |  |
-| Test.cs:91:47:91:51 | query : String | Test.cs:93:63:93:67 | access to parameter query | provenance |  |
-nodes
-| Test.cs:20:48:20:52 | query : String | semmle.label | query : String |
-| Test.cs:22:20:22:25 | access to local variable result : String | semmle.label | access to local variable result : String |
-| Test.cs:23:52:23:57 | access to local variable result | semmle.label | access to local variable result |
-| Test.cs:27:49:27:53 | query : String | semmle.label | query : String |
-| Test.cs:31:27:31:48 | ... + ... | semmle.label | ... + ... |
-| Test.cs:37:56:37:60 | query : String | semmle.label | query : String |
-| Test.cs:41:25:41:46 | ... + ... | semmle.label | ... + ... |
-| Test.cs:46:59:46:63 | query : String | semmle.label | query : String |
-| Test.cs:49:25:49:46 | ... + ... | semmle.label | ... + ... |
-| Test.cs:63:50:63:54 | query : String | semmle.label | query : String |
-| Test.cs:65:28:65:49 | ... + ... | semmle.label | ... + ... |
-| Test.cs:91:47:91:51 | query : String | semmle.label | query : String |
-| Test.cs:93:63:93:67 | access to parameter query | semmle.label | access to parameter query |
-subpaths
 #select
-| Test.cs:23:52:23:57 | access to local variable result | Test.cs:20:48:20:52 | query : String | Test.cs:23:52:23:57 | access to local variable result | This HTML response body depends on a $@ and is not HTML encoded. | Test.cs:20:48:20:52 | query | user-provided value |
-| Test.cs:31:27:31:48 | ... + ... | Test.cs:27:49:27:53 | query : String | Test.cs:31:27:31:48 | ... + ... | This HTML response body depends on a $@ and is not HTML encoded. | Test.cs:27:49:27:53 | query | user-provided value |
-| Test.cs:41:25:41:46 | ... + ... | Test.cs:37:56:37:60 | query : String | Test.cs:41:25:41:46 | ... + ... | This HTML response body depends on a $@ and is not HTML encoded. | Test.cs:37:56:37:60 | query | user-provided value |
-| Test.cs:49:25:49:46 | ... + ... | Test.cs:46:59:46:63 | query : String | Test.cs:49:25:49:46 | ... + ... | This HTML response body depends on a $@ and is not HTML encoded. | Test.cs:46:59:46:63 | query | user-provided value |
-| Test.cs:65:28:65:49 | ... + ... | Test.cs:63:50:63:54 | query : String | Test.cs:65:28:65:49 | ... + ... | This HTML response body depends on a $@ and is not HTML encoded. | Test.cs:63:50:63:54 | query | user-provided value |
-| Test.cs:93:63:93:67 | access to parameter query | Test.cs:91:47:91:51 | query : String | Test.cs:93:63:93:67 | access to parameter query | This HTML response body depends on a $@ and is not HTML encoded. | Test.cs:91:47:91:51 | query | user-provided value |
+| Test.cs:24:52:24:57 | access to local variable result | Test.cs:21:48:21:52 | query : String | Test.cs:24:52:24:57 | access to local variable result | This HTML response body depends on a $@ and is not HTML encoded. | Test.cs:21:48:21:52 | query | user-provided value |
+| Test.cs:32:27:32:48 | ... + ... | Test.cs:28:49:28:53 | query : String | Test.cs:32:27:32:48 | ... + ... | This HTML response body depends on a $@ and is not HTML encoded. | Test.cs:28:49:28:53 | query | user-provided value |
+| Test.cs:42:25:42:46 | ... + ... | Test.cs:38:56:38:60 | query : String | Test.cs:42:25:42:46 | ... + ... | This HTML response body depends on a $@ and is not HTML encoded. | Test.cs:38:56:38:60 | query | user-provided value |
+| Test.cs:50:25:50:46 | ... + ... | Test.cs:47:59:47:63 | query : String | Test.cs:50:25:50:46 | ... + ... | This HTML response body depends on a $@ and is not HTML encoded. | Test.cs:47:59:47:63 | query | user-provided value |
+| Test.cs:66:28:66:49 | ... + ... | Test.cs:64:50:64:54 | query : String | Test.cs:66:28:66:49 | ... + ... | This HTML response body depends on a $@ and is not HTML encoded. | Test.cs:64:50:64:54 | query | user-provided value |
+| Test.cs:94:63:94:67 | access to parameter query | Test.cs:92:47:92:51 | query : String | Test.cs:94:63:94:67 | access to parameter query | This HTML response body depends on a $@ and is not HTML encoded. | Test.cs:92:47:92:51 | query | user-provided value |
+| Test.cs:150:28:150:32 | access to parameter query | Test.cs:148:52:148:56 | query : String | Test.cs:150:28:150:32 | access to parameter query | This HTML response body depends on a $@ and is not HTML encoded. | Test.cs:148:52:148:56 | query | user-provided value |
+| Test.cs:156:50:156:54 | access to parameter query | Test.cs:154:53:154:57 | query : String | Test.cs:156:50:156:54 | access to parameter query | This HTML response body depends on a $@ and is not HTML encoded. | Test.cs:154:53:154:57 | query | user-provided value |
+| Test.cs:180:59:180:63 | access to parameter query | Test.cs:178:54:178:58 | query : String | Test.cs:180:59:180:63 | access to parameter query | This HTML response body depends on a $@ and is not HTML encoded. | Test.cs:178:54:178:58 | query | user-provided value |
+edges
+| Test.cs:21:48:21:52 | query : String | Test.cs:23:20:23:25 | access to local variable result : String | provenance |  |
+| Test.cs:23:20:23:25 | access to local variable result : String | Test.cs:24:52:24:57 | access to local variable result | provenance | Sink:MaD:1 |
+| Test.cs:28:49:28:53 | query : String | Test.cs:32:27:32:48 | ... + ... | provenance | Sink:MaD:1 |
+| Test.cs:38:56:38:60 | query : String | Test.cs:42:25:42:46 | ... + ... | provenance | Sink:MaD:1 |
+| Test.cs:47:59:47:63 | query : String | Test.cs:50:25:50:46 | ... + ... | provenance | Sink:MaD:1 |
+| Test.cs:64:50:64:54 | query : String | Test.cs:66:28:66:49 | ... + ... | provenance |  |
+| Test.cs:92:47:92:51 | query : String | Test.cs:94:63:94:67 | access to parameter query | provenance |  |
+| Test.cs:148:52:148:56 | query : String | Test.cs:150:28:150:32 | access to parameter query | provenance |  |
+| Test.cs:154:53:154:57 | query : String | Test.cs:156:50:156:54 | access to parameter query | provenance | Sink:MaD:1 |
+| Test.cs:178:54:178:58 | query : String | Test.cs:180:59:180:63 | access to parameter query | provenance | Sink:MaD:1 |
+models
+| 1 | Sink: Microsoft.AspNetCore.Mvc; ContentResult; false; Content; ; ; ; xss; manual |
+nodes
+| Test.cs:21:48:21:52 | query : String | semmle.label | query : String |
+| Test.cs:23:20:23:25 | access to local variable result : String | semmle.label | access to local variable result : String |
+| Test.cs:24:52:24:57 | access to local variable result | semmle.label | access to local variable result |
+| Test.cs:28:49:28:53 | query : String | semmle.label | query : String |
+| Test.cs:32:27:32:48 | ... + ... | semmle.label | ... + ... |
+| Test.cs:38:56:38:60 | query : String | semmle.label | query : String |
+| Test.cs:42:25:42:46 | ... + ... | semmle.label | ... + ... |
+| Test.cs:47:59:47:63 | query : String | semmle.label | query : String |
+| Test.cs:50:25:50:46 | ... + ... | semmle.label | ... + ... |
+| Test.cs:64:50:64:54 | query : String | semmle.label | query : String |
+| Test.cs:66:28:66:49 | ... + ... | semmle.label | ... + ... |
+| Test.cs:92:47:92:51 | query : String | semmle.label | query : String |
+| Test.cs:94:63:94:67 | access to parameter query | semmle.label | access to parameter query |
+| Test.cs:148:52:148:56 | query : String | semmle.label | query : String |
+| Test.cs:150:28:150:32 | access to parameter query | semmle.label | access to parameter query |
+| Test.cs:154:53:154:57 | query : String | semmle.label | query : String |
+| Test.cs:156:50:156:54 | access to parameter query | semmle.label | access to parameter query |
+| Test.cs:178:54:178:58 | query : String | semmle.label | query : String |
+| Test.cs:180:59:180:63 | access to parameter query | semmle.label | access to parameter query |
+subpaths

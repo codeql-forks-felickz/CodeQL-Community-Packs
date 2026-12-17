@@ -1,4 +1,5 @@
 using System.Net;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Xss.Server.Controllers
@@ -141,6 +142,107 @@ namespace Xss.Server.Controllers
         {
             Content(query, "text/html"); // GOOD
             return Content("safe", "text/plain");
+        }
+
+        [HttpGet]
+        public IActionResult HtmlWhitespace(string query)
+        {
+            return Content(query, "text/html \t; charset=utf-8"); // BAD
+        }
+
+        [HttpGet]
+        public IActionResult XhtmlWhitespace(string query)
+        {
+            return new ContentResult { Content = query, ContentType = "application/xhtml+xml ; charset=utf-8" }; // BAD
+        }
+
+        [HttpGet]
+        public IActionResult InvalidHtmlPrefix(string query)
+        {
+            return Content(query, "text/html-extra; charset=utf-8"); // GOOD
+        }
+
+        [HttpGet]
+        public IActionResult HiddenContent(string query)
+        {
+            return new HiddenContentResult { Content = query, ContentType = "text/html" }; // GOOD
+        }
+
+        [HttpGet]
+        public IActionResult HiddenContentType(string query)
+        {
+            return new HiddenContentTypeResult { Content = query, ContentType = "text/html" }; // GOOD
+        }
+
+        [HttpGet]
+        public IActionResult InheritedContent(string query)
+        {
+            return new InheritedContentResult { Content = query, ContentType = "text/html" }; // BAD
+        }
+    }
+
+    public class HiddenContentResult : ContentResult
+    {
+        public new string Content { get; set; }
+    }
+
+    public class HiddenContentTypeResult : ContentResult
+    {
+        public new string ContentType { get; set; }
+    }
+
+    public class InheritedContentResult : ContentResult { }
+
+    [ApiController]
+    public class EncodingController : ControllerBase
+    {
+        public override ContentResult Content(string content, string contentType)
+        {
+            return base.Content(WebUtility.HtmlEncode(content), contentType);
+        }
+
+        [HttpGet]
+        public IActionResult EncodedOverride(string query)
+        {
+            return Content(query, "text/html"); // GOOD
+        }
+    }
+
+    [ApiController]
+    public class OtherResponseController : ControllerBase
+    {
+        [HttpGet]
+        public void Writes(string query)
+        {
+            var html = new HttpResponse { ContentType = "text/html" };
+            var plain = new HttpResponse { ContentType = "text/plain", XContentTypeOptions = "nosniff" };
+            html.WriteAsync(query);
+            plain.WriteAsync(query);
+            html.WriteAsync(query, System.Text.Encoding.UTF8);
+            plain.WriteAsync(query, System.Text.Encoding.UTF8);
+        }
+
+        [HttpGet]
+        public void Status(string query)
+        {
+            var response = new System.Web.HttpResponse();
+            response.StatusDescription = query;
+            response.Write(query); // BAD: independent positive control for the standard XSS query
+        }
+
+        [HttpGet]
+        public void StatusBase(string query, System.Web.HttpResponseBase response)
+        {
+            response.StatusDescription = query;
+        }
+
+        [HttpGet]
+        public void Literals(string query)
+        {
+            var encoded = new System.Web.UI.WebControls.Literal { Mode = System.Web.UI.WebControls.LiteralMode.Encode };
+            var unencoded = new System.Web.UI.WebControls.Literal { Mode = System.Web.UI.WebControls.LiteralMode.PassThrough };
+            encoded.Text = query;
+            unencoded.Text = query;
         }
     }
 }

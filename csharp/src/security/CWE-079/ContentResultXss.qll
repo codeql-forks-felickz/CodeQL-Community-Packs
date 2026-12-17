@@ -21,12 +21,7 @@ bindingset[e]
 predicate isHtmlContentType(Expr e) {
   exists(string value |
     value = e.getValue().toLowerCase() and
-    (
-      value = "text/html" or
-      value.matches("text/html;%") or
-      value = "application/xhtml+xml" or
-      value.matches("application/xhtml+xml;%")
-    )
+    value.regexpMatch("(text/html|application/xhtml\\+xml)[ \\t]*(;.*)?")
   )
 }
 
@@ -37,7 +32,7 @@ private class ContentResultPropertyAssignment extends AssignExpr {
   ContentResultPropertyAssignment() {
     exists(PropertyAccess pa | pa = this.getLeftOperand() |
       pa.getTarget().hasName(name) and
-      pa.getTarget().getDeclaringType().getABaseType*() instanceof ContentResultClass
+      pa.getTarget().getDeclaringType() instanceof ContentResultClass
     )
   }
 
@@ -97,9 +92,7 @@ private class ControllerContentSink extends ContentResultXssSink {
     exists(MethodCall mc, Method m |
       mc.getTarget() = m and
       m.hasName("Content") and
-      m.getOverridee*()
-          .getDeclaringType()
-          .hasFullyQualifiedName("Microsoft.AspNetCore.Mvc", "ControllerBase") and
+      m.getDeclaringType().hasFullyQualifiedName("Microsoft.AspNetCore.Mvc", "ControllerBase") and
       m.getNumberOfParameters() >= 2 and
       isHtmlContentType(mc.getArgumentForParameter(m.getParameter(1))) and
       returnedLocally(mc) and

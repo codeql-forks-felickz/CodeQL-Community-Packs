@@ -7,8 +7,8 @@
 <p>An ASP.NET Core action that returns user-controlled data in a <code>ContentResult</code> with an HTML content type (for example <code>text/html</code>) makes the browser render that data as HTML. Without HTML encoding, an attacker can inject script that runs in the victim's browser.</p>
 <p>This query tracks remote user input (and any other enabled threat-model sources) into:</p>
 <ul><li>the <code>Content</code> property of a <code>ContentResult</code> whose <code>ContentType</code> is set to a constant HTML content type, either in the same object initializer or on the same local variable, and</li><li>the <code>content</code> argument of <code>ControllerBase.Content(content, contentType, ...)</code> when <code>contentType</code> is a constant HTML content type.</li></ul>
-<p>A <code>ContentResult</code> without an explicit content type is served as <code>text/plain; charset=utf-8</code>, which modern browsers do not render as HTML, so such results are not reported.</p>
-<p>The result must flow to a return value in the same method. Results passed between methods or executed in other ways may be missed. The query does not verify that a returned result is ultimately sent to a browser, or account for later changes to its properties. It also does not report content types that cannot be resolved to a constant.</p>
+<p>When neither the result nor the response specifies a content type, ASP.NET Core defaults to <code>text/plain; charset=utf-8</code>. This query does not account for a content type set on the response, so it can miss HTML responses when the result does not specify a content type.</p>
+<p>The result must flow to a return value in the same method. Results passed between methods or executed in other ways may be missed. Calls to overridden <code>Content</code> methods are not modeled as sinks, so unsafe overrides may be missed. The query does not verify that a returned result is ultimately sent to a browser, or account for later changes to its properties. It also does not report content types that cannot be resolved to a constant.</p>
 </overview>
 
 <recommendation>
