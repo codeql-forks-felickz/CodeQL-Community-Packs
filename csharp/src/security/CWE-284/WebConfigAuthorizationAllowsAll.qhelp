@@ -4,8 +4,9 @@
 <qhelp>
 
 <overview>
-<p>In ASP.NET, <code>&lt;authorization&gt;</code> rules in <code>Web.config</code> decide which users can request a resource. The first rule that matches the user applies, and a rule's <code>verbs</code> attribute limits the HTTP methods it matches. An application that configures Forms or Windows authentication but has an application-wide rule <code>&lt;allow users="*" /&gt;</code>, with no earlier <code>&lt;deny users="?" /&gt;</code> that covers its verbs, lets anonymous users reach every page that is not denied by a more specific <code>&lt;location&gt;</code> rule. Authentication is then never enforced.</p>
-<p>This query reports application-wide <code>&lt;allow users="*" /&gt;</code> and <code>&lt;allow users="?" /&gt;</code> rules in <code>Web.config</code> files that configure Forms or Windows authentication and do not deny anonymous users first.</p>
+<p>In ASP.NET, <code>&lt;authorization&gt;</code> rules in <code>Web.config</code> decide which users can request a resource. The first rule that matches the user applies, and a rule's <code>verbs</code> attribute limits the HTTP methods it matches. A broad allow rule can permit anonymous access even when Forms or Windows authentication is configured.</p>
+<p>This query reports root <code>&lt;allow users="*" /&gt;</code> and <code>&lt;allow users="?" /&gt;</code> rules in <code>Web.config</code> files that configure Forms or Windows authentication at the root and do not have earlier deny rules covering all the allowed verbs.</p>
+<p>The query examines each file independently. It does not determine whether a file is at the application root, model inherited configuration or evaluate location-specific rules, application code, or other authorization mechanisms. Consequently, an alert does not establish that a particular resource is accessible anonymously. It does not detect authentication inherited from another file.</p>
 </overview>
 
 <recommendation>
@@ -37,7 +38,7 @@
 </example>
 
 <references>
-<li>Microsoft Learn: <a href="&lt;https://learn.microsoft.com/en-us/previous-versions/dotnet/netframework-4.0/8d82143t(v=vs.100)&gt;">authorization element (ASP.NET Settings Schema)</a>.</li>
+<li>Microsoft Learn: <a href="https://learn.microsoft.com/en-us/previous-versions/dotnet/netframework-4.0/8d82143t(v=vs.100)">authorization element (ASP.NET Settings Schema)</a>.</li>
 <li>Common Weakness Enumeration: <a href="https://cwe.mitre.org/data/definitions/284.html">CWE-284</a>.</li>
 <li>Common Weakness Enumeration: <a href="https://cwe.mitre.org/data/definitions/862.html">CWE-862</a>.</li>
 </references>

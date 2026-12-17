@@ -1,9 +1,8 @@
 /**
  * @name Web.config authorization allows all users
  * @description An application that configures Forms or Windows authentication, but whose
- *              application-wide `<authorization>` rules allow every user (including anonymous
- *              users) without denying anonymous access, leaves its pages reachable without
- *              authentication.
+ *              root `<authorization>` rules allow anonymous users without denying them first,
+ *              may leave resources reachable without authentication.
  * @kind problem
  * @problem.severity warning
  * @security-severity 7.5
@@ -29,18 +28,35 @@ private predicate isAllOrAnonymousRule(XmlElement rule, string kind) {
   getAUser(rule) = ["*", "?"]
 }
 
-/** Holds if a preceding deny rule covers every HTTP verb matched by `allow`. */
-private predicate denyCoversAllowVerbs(XmlElement deny, XmlElement allow) {
+/** Holds if a deny rule applies to every HTTP verb. */
+private predicate deniesAllVerbs(XmlElement deny) {
   not deny.hasAttribute("verbs")
   or
   getAVerb(deny) = ""
   or
   getAVerb(deny) = "*"
+}
+
+/** Holds if the preceding deny rules cover every HTTP verb matched by `allow`. */
+private predicate precedingDeniesCoverAllow(XmlElement allow) {
+  exists(XmlElement deny |
+    deny = allow.getParent().getAChild() and
+    deny.getIndex() < allow.getIndex() and
+    isAllOrAnonymousRule(deny, "deny") and
+    deniesAllVerbs(deny)
+  )
   or
   allow.hasAttribute("verbs") and
   getAVerb(allow) != "" and
   getAVerb(allow) != "*" and
-  forall(string verb | getAVerb(allow) = verb | getAVerb(deny) = verb)
+  forall(string verb | getAVerb(allow) = verb |
+    exists(XmlElement deny |
+      deny = allow.getParent().getAChild() and
+      deny.getIndex() < allow.getIndex() and
+      isAllOrAnonymousRule(deny, "deny") and
+      getAVerb(deny) = verb
+    )
+  )
 }
 
 /** Gets the lower-case HTTP verb values of an authorization rule, split by comma. */
@@ -62,7 +78,7 @@ predicate configuresAuthentication(WebConfigXml f) {
   exists(XmlElement auth |
     auth.getFile() = f and
     auth.getName().toLowerCase() = "authentication" and
-    auth.getParent() instanceof SystemWebXmlElement and
+    auth.getParent().(SystemWebXmlElement).getParent() instanceof ConfigurationXmlElement and
     auth.getAttributeValue("mode").toLowerCase() = ["forms", "windows"]
   )
 }
@@ -71,13 +87,7 @@ from RootAuthorizationXmlElement authz, XmlElement allow
 where
   allow = authz.getAChild() and
   isAllOrAnonymousRule(allow, "allow") and
-  // In ASP.NET, the first matching rule wins, so a deny rule before the allow takes precedence.
-  not exists(XmlElement deny |
-    deny = authz.getAChild() and
-    isAllOrAnonymousRule(deny, "deny") and
-    denyCoversAllowVerbs(deny, allow) and
-    deny.getIndex() < allow.getIndex()
-  ) and
+  not precedingDeniesCoverAllow(allow) and
   configuresAuthentication(authz.getFile())
 select allow,
-  "This authorization rule allows all users, including anonymous users, to access the application, although it configures authentication."
+  "This authorization rule allows anonymous users, although the configuration enables authentication."
