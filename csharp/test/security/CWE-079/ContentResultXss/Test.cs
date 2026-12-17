@@ -265,6 +265,81 @@ namespace Xss.Server.Controllers
         }
 
         [HttpGet]
+        public IActionResult HelperReplacedWithUnsafeContent(string query)
+        {
+            var result = Content("safe", "text/html");
+            result.Content = query; // BAD
+            return result;
+        }
+
+        [HttpGet]
+        public IActionResult HelperEncodedThenUnsafeContent(string query)
+        {
+            var result = Content(WebUtility.HtmlEncode(query), "text/html");
+            result.Content = query; // BAD
+            return result;
+        }
+
+        [HttpGet]
+        public IActionResult HelperPlainReplacedWithUnsafeContent(string query)
+        {
+            var result = Content("safe", "text/plain");
+            result.Content = query; // GOOD
+            return result;
+        }
+
+        [HttpGet]
+        public IActionResult HelperContentTypeResetBeforeContent(string query)
+        {
+            var result = Content("safe", "text/html");
+            result.ContentType = "text/plain";
+            result.Content = query; // GOOD
+            return result;
+        }
+
+        [HttpGet]
+        public IActionResult OtherHelperReplacedWithUnsafeContent(string query)
+        {
+            var result = Content("safe", "text/html");
+            var other = Content("safe", "text/html");
+            other.Content = query; // GOOD
+            return result;
+        }
+
+        [HttpGet]
+        public IActionResult HelperUnsafeContentThenSafe(string query)
+        {
+            var result = Content("safe", "text/html");
+            result.Content = query;
+            result.Content = "safe"; // GOOD
+            return result;
+        }
+
+        [HttpGet]
+        public IActionResult HelperUnsafeContentTwice(string query)
+        {
+            var result = Content("safe", "text/html");
+            result.Content = query;
+            result.Content = query; // BAD
+            return result;
+        }
+
+        [HttpGet]
+        public IActionResult HelperUnsafeContentThenFinallySafe(string query)
+        {
+            var result = Content("safe", "text/html");
+            try
+            {
+                result.Content = query;
+                return result;
+            }
+            finally
+            {
+                result.Content = "safe";
+            }
+        }
+
+        [HttpGet]
         public IActionResult FinallyReplacesSafeContent(string query)
         {
             var result = Content(query, "text/html"); // BAD

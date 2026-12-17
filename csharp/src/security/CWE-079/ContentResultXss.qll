@@ -51,6 +51,19 @@ private class ContentResultPropertyAssignment extends AssignExpr {
 /** A data flow sink for `ContentResult` XSS vulnerabilities. */
 abstract class ContentResultXssSink extends DataFlow::ExprNode { }
 
+/** A framework `Content` call with a constant HTML content type. */
+private class HtmlContentCall extends MethodCall {
+  HtmlContentCall() {
+    exists(Method m |
+      this.getTarget() = m and
+      m.hasName("Content") and
+      m.getDeclaringType().hasFullyQualifiedName("Microsoft.AspNetCore.Mvc", "ControllerBase") and
+      m.getNumberOfParameters() >= 2 and
+      isHtmlContentType(this.getArgumentForParameter(m.getParameter(1)))
+    )
+  }
+}
+
 /**
  * Holds when a value is replaced with a known safe value immediately before
  * returning the same local result.
@@ -124,17 +137,50 @@ private class ContentPropertySink extends ContentResultXssSink {
  */
 private class ControllerContentSink extends ContentResultXssSink {
   ControllerContentSink() {
-    exists(MethodCall mc, Method m, Expr returned |
-      mc.getTarget() = m and
-      m.hasName("Content") and
-      m.getDeclaringType().hasFullyQualifiedName("Microsoft.AspNetCore.Mvc", "ControllerBase") and
-      m.getNumberOfParameters() >= 2 and
-      isHtmlContentType(mc.getArgumentForParameter(m.getParameter(1))) and
+    exists(HtmlContentCall mc, Expr returned |
       mc.getEnclosingCallable().canReturn(returned) and
       DataFlow::localExprFlow(mc, returned) and
       not safelyOverwritten(mc, mc, returned, "Content") and
       not safelyOverwritten(mc, mc, returned, "ContentType") and
-      this.getExpr() = mc.getArgumentForParameter(m.getParameter(0))
+      this.getExpr() = mc.getArgumentForParameter(mc.getTarget().getParameter(0))
+    )
+  }
+}
+
+/** A later `Content` assignment to a result created by `ControllerBase.Content`. */
+private class ControllerContentPropertySink extends ContentResultXssSink {
+  ControllerContentPropertySink() {
+    exists(
+      HtmlContentCall mc, ContentResultPropertyAssignment content, Expr returned, BlockStmt b, int i
+    |
+      (
+        exists(mc.getArgumentForParameter(mc.getTarget().getParameter(0)).getValue())
+        or
+        DataFlow::exprNode(mc.getArgumentForParameter(mc.getTarget().getParameter(0))) instanceof
+          Xss::Sanitizer
+      ) and
+      content.getPropertyName() = "Content" and
+      b.getStmt(i).(ExprStmt).getExpr() = content and
+      b.getStmt(i + 1).(ReturnStmt).getExpr() = returned and
+      content.getTargetValue().(LocalVariableRead).getTarget() =
+        returned.(LocalVariableRead).getTarget() and
+      not returned.(LocalVariableRead).getTarget().isCaptured() and
+      not exists(TryStmt t |
+        t.getEnclosingCallable() = mc.getEnclosingCallable() and t.hasFinally()
+      ) and
+      not exists(UsingStmt u | u.getEnclosingCallable() = mc.getEnclosingCallable()) and
+      DataFlow::localExprFlow(mc, content.getTargetValue()) and
+      DataFlow::localExprFlow(content.getTargetValue(), returned) and
+      mc.getEnclosingCallable().canReturn(returned) and
+      mc.getControlFlowNode().strictlyDominates(content.getControlFlowNode()) and
+      content.getControlFlowNode().strictlyDominates(returned.getControlFlowNode()) and
+      not exists(ContentResultPropertyAssignment contentType |
+        contentType.getPropertyName() = "ContentType" and
+        DataFlow::localExprFlow(mc, contentType.getTargetValue()) and
+        DataFlow::localExprFlow(contentType.getTargetValue(), returned) and
+        contentType.reachableFrom(mc)
+      ) and
+      this.getExpr() = content.getRightOperand()
     )
   }
 }
