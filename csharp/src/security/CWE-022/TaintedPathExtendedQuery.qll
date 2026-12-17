@@ -9,7 +9,6 @@
 import csharp
 private import semmle.code.csharp.controlflow.Guards
 private import semmle.code.csharp.frameworks.system.IO
-private import semmle.code.csharp.security.dataflow.flowsinks.FlowSinks as FlowSinks
 private import semmle.code.csharp.security.Sanitizers
 private import semmle.code.csharp.security.dataflow.TaintedPathQuery as TP
 
@@ -105,6 +104,7 @@ class StrongPathCheck extends DataFlow::ExprNode {
     exists(Guard g, Expr sub, GuardValue v |
       g = this.(GuardedDataFlowNode).getAGuard(sub, v) and
       exists(v.asBooleanValue()) and
+      not this.getType() instanceof CharType and
       not isWeakGuardFor(g, sub)
     )
   }
@@ -186,11 +186,12 @@ private predicate isModeledResponseFileMethod(Method target) {
  * associated with an arbitrary models-as-data sink, so keep this list aligned with the
  * path-injection rows in the extension pack instead of treating every modeled sink as a path.
  */
-private class ModeledPathSink extends FlowSinks::ApiSinkExprNode {
+private class ModeledPathSink extends DataFlow::ExprNode {
   ModeledPathSink() {
-    exists(ObjectCreation creation |
-      this.asExpr() = creation.getArgument(0) and
-      isModeledStreamReaderConstructor(creation.getTarget())
+    exists(Call call, Constructor target |
+      call.getTarget() = target and
+      isModeledStreamReaderConstructor(target) and
+      this.asExpr() = call.getArgumentForParameter(target.getParameter(0))
     )
     or
     exists(MethodCall call, Method target |
@@ -203,7 +204,7 @@ private class ModeledPathSink extends FlowSinks::ApiSinkExprNode {
             .getABaseType*()
             .hasFullyQualifiedName("System.Web", "HttpResponseBase")
       ) and
-      this.asExpr() = call.getArgument(0)
+      this.asExpr() = call.getArgumentForParameter(target.getParameter(0))
     )
   }
 }
