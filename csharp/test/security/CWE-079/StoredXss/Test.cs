@@ -61,7 +61,7 @@ namespace Test
         {
             foreach (var item in Model)
             {
-                Html.Raw(item.Body); // $ Alert[cs/web/stored-xss]
+                Html.Raw(item.Body); // BAD: stored data is written as raw HTML. $ Alert[cs/web/stored-xss]
                 // Safe: encoded before being written raw.
                 Html.Raw(Html.Encode(item.Body));
                 // Safe: integer field.
@@ -79,13 +79,14 @@ namespace Test
         protected HtmlGenericControl divDetail;
         protected TextBox txtName;
         protected Label lblSafe;
+        protected Literal lblStoredLiteral;
 
         public void Show(StoreContext db)
         {
             foreach (var product in db.Products)
             {
-                lblSummary.Text = product.ToSummaryHtml(); // $ Alert[cs/web/stored-xss]
-                divDetail.InnerHtml = product.ToDetailHtml(); // $ Alert[cs/web/stored-xss]
+                lblSummary.Text = product.ToSummaryHtml(); // BAD: stored data is written to a Label. $ Alert[cs/web/stored-xss]
+                divDetail.InnerHtml = product.ToDetailHtml(); // BAD: stored data is written to InnerHtml. $ Alert[cs/web/stored-xss]
                 // Safe: encoded in the helper.
                 lblSafe.Text = product.ToSafeSummaryHtml();
                 // Safe: TextBox.Text is HTML encoded when rendered.
@@ -93,6 +94,128 @@ namespace Test
                 // Safe: InnerText is HTML encoded when rendered.
                 divDetail.InnerText = product.ProductName;
             }
+        }
+
+        public void RenderStoredLiteral(Comment comment)
+        {
+            lblStoredLiteral.Text = comment.Body; // BAD: stored data is written to a Literal without encoding. $ Alert[cs/web/stored-xss]
+        }
+
+        public void RenderPassThroughLiteral(Comment comment)
+        {
+            var literal = new Literal();
+            literal.Mode = LiteralMode.PassThrough;
+            literal.Text = comment.Body; // BAD: PassThrough renders stored markup as HTML. $ Alert[cs/web/stored-xss]
+        }
+
+        public void RenderEncodedModeLiteral(Comment comment)
+        {
+            var literal = new Literal();
+            literal.Mode = LiteralMode.Encode;
+            literal.Text = comment.Body; // GOOD: Encode mode HTML-encodes Text.
+        }
+
+        public void RenderEncodedModeLiteralSetAfterText(Comment comment)
+        {
+            var literal = new Literal();
+            literal.Text = comment.Body;
+            literal.Mode = LiteralMode.Encode; // GOOD: the final rendering mode encodes Text.
+        }
+
+        public void RenderConditionallyEncodedLiteral(Comment comment, bool encode)
+        {
+            var literal = new Literal();
+            if (encode)
+            {
+                literal.Mode = LiteralMode.Encode;
+            }
+            literal.Text = comment.Body; // BAD: this is not encoded when encode is false. $ Alert[cs/web/stored-xss]
+        }
+
+        public void RenderEncodeThenPassThroughLiteral(Comment comment)
+        {
+            var literal = new Literal();
+            literal.Mode = LiteralMode.Encode;
+            literal.Mode = LiteralMode.PassThrough;
+            literal.Text = comment.Body; // BAD: the final mode renders stored markup. $ Alert[cs/web/stored-xss]
+        }
+
+        public void RenderAfterReassigningEncodedLiteral(Comment comment)
+        {
+            var literal = new Literal();
+            literal.Mode = LiteralMode.Encode;
+            literal = new Literal();
+            literal.Text = comment.Body; // BAD: the new Literal is not in Encode mode. $ Alert[cs/web/stored-xss]
+        }
+
+        public void RenderAfterConditionallyOverridingMode(Comment comment, bool passThrough)
+        {
+            var literal = new Literal();
+            literal.Mode = LiteralMode.Encode;
+            if (passThrough)
+            {
+                literal.Mode = LiteralMode.PassThrough;
+            }
+            literal.Text = comment.Body; // BAD: the final mode may be PassThrough. $ Alert[cs/web/stored-xss]
+        }
+
+        public void RenderAliasedLiteralAfterOverride(Comment comment)
+        {
+            var literal = new Literal();
+            literal.Mode = LiteralMode.Encode;
+            var alias = literal;
+            alias.Mode = LiteralMode.PassThrough;
+            literal.Text = comment.Body; // BAD: the alias changes the same Literal to PassThrough. $ Alert[cs/web/stored-xss]
+        }
+
+        public void RenderEscapedLiteralAfterOverride(Comment comment)
+        {
+            var literal = new Literal();
+            literal.Mode = LiteralMode.Encode;
+            SetLiteralPassThrough(literal);
+            literal.Text = comment.Body; // BAD: the escaped control may be changed to PassThrough. $ Alert[cs/web/stored-xss]
+        }
+
+        private static void SetLiteralPassThrough(Literal literal)
+        {
+            literal.Mode = LiteralMode.PassThrough;
+        }
+
+        public void RenderEncodedValueToLiteral(Comment comment)
+        {
+            var literal = new Literal();
+            literal.Text = HttpUtility.HtmlEncode(comment.Body); // GOOD: the stored value is encoded before assignment.
+        }
+
+        public void RenderToUnrelatedLiteral(Comment comment)
+        {
+            var literal = new UnrelatedData.Literal();
+            literal.Text = comment.Body; // GOOD: an unrelated Literal.Text property is not an HTML sink.
+        }
+
+        public void CheckInMemoryDataRow(IHtmlHelper Html)
+        {
+            var row = new DataRow();
+            row["value"] = "in-memory value";
+            Html.Raw(row["value"]); // GOOD: an in-memory row is not evidence of database input.
+        }
+
+        public void CheckSameNamedUnrelatedDataRow(IHtmlHelper Html)
+        {
+            var row = new UnrelatedData.DataRow();
+            row["value"] = "unrelated in-memory value";
+            Html.Raw(row["value"]); // GOOD: a same-named unrelated type is not a database source.
+        }
+
+        public void CheckEncodedStoredValue(IHtmlHelper Html, Comment comment)
+        {
+            Html.Raw(HttpUtility.HtmlEncode(comment.Body)); // GOOD: stored data is encoded before the raw HTML write.
+        }
+
+        public void CheckSafeStoredRendering(Comment comment)
+        {
+            txtName.Text = comment.Body; // GOOD: TextBox.Text is HTML encoded when rendered.
+            divDetail.InnerText = comment.Body; // GOOD: InnerText is HTML encoded when rendered.
         }
     }
 
@@ -127,6 +250,7 @@ namespace Test
         protected TextBox txtComment;
         protected Literal lblComments;
         protected Literal lblSafeComments;
+        protected Label lblReflected;
         protected Label lblReaderComments;
         private readonly DbProvider du = new DbProvider();
 
@@ -142,10 +266,10 @@ namespace Test
             string comments = string.Empty;
             foreach (DataRow row in ds.Tables[0].Rows)
             {
-                comments += "<strong>Email:</strong>" + row["email"] + "<br/>"; // $ Source[cs/web/stored-xss]
-                comments += "<strong>Comment:</strong><br/>" + row["comment"] + "<br/><hr/>"; // $ Source[cs/web/stored-xss]
+                comments += "<strong>Email:</strong>" + row["email"] + "<br/>";
+                comments += "<strong>Comment:</strong><br/>" + row["comment"] + "<br/><hr/>";
             }
-            lblComments.Text = comments; // $ Alert[cs/web/stored-xss]
+            lblComments.Text = comments; // BAD: filled DataRow values reach a Literal. $ Alert[cs/web/stored-xss]
         }
 
         protected void LoadCommentsSafe()
@@ -160,6 +284,29 @@ namespace Test
             lblSafeComments.Text = comments;
         }
 
+        protected void LoadCommentsFromUnfilledDataSet()
+        {
+            DataSet ds = new DataSet();
+            string comments = string.Empty;
+            foreach (DataRow row in ds.Tables[0].Rows)
+            {
+                comments += row["comment"].ToString();
+            }
+            lblComments.Text = comments; // GOOD: this DataSet was not filled from a database.
+        }
+
+        protected void LoadCommentsFromDifferentDataSet()
+        {
+            DataSet filled = du.GetCommentsForProduct("1");
+            DataSet ds = new DataSet();
+            string comments = string.Empty;
+            foreach (DataRow row in ds.Tables[0].Rows)
+            {
+                comments += row["comment"].ToString();
+            }
+            lblComments.Text = comments; // GOOD: rows come from ds, not the filled DataSet.
+        }
+
         protected void LoadCommentsFromReader()
         {
             DbDataReader reader = du.GetCommentsReader(); // $ Source[cs/web/stored-xss]
@@ -168,15 +315,33 @@ namespace Test
             {
                 comments += "<p>" + reader["comment"] + "</p>";
             }
-            lblReaderComments.Text = comments; // $ Alert[cs/web/stored-xss]
+            lblReaderComments.Text = comments; // BAD: stored reader data is written to a Label. $ Alert[cs/web/stored-xss]
         }
 
-        // Reflected XSS into a Literal: reported by the standard `cs/web/xss` query
-        // once `Literal.Text` is modeled as an HTML sink.
+        // Reflected XSS into a Label, which the standard `cs/web/xss` query models.
         protected void Search()
         {
             string q = Request.QueryString["q"]; // $ Source[cs/web/xss]
-            lblComments.Text = "Results for " + q; // $ Alert[cs/web/xss]
+            lblReflected.Text = "Results for " + q; // BAD: reflected request data reaches a Label. $ Alert[cs/web/xss]
         }
+
+        protected void SearchIntoLiteral()
+        {
+            string q = Request.QueryString["literal"]; // $ Source[cs/web/xss]
+            lblComments.Text = q; // BAD: demonstrates the standard query's Literal.Text reflected-source gap.
+        }
+    }
+}
+
+namespace UnrelatedData
+{
+    public class DataRow
+    {
+        public object this[string columnName] { get => null; set { } }
+    }
+
+    public class Literal
+    {
+        public string Text { get; set; }
     }
 }

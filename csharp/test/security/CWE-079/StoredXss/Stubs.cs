@@ -36,6 +36,13 @@ namespace System.Web.UI
 
 namespace System.Web.UI.WebControls
 {
+    public enum LiteralMode
+    {
+        Transform,
+        PassThrough,
+        Encode
+    }
+
     public class WebControl : System.Web.UI.Control { }
 
     public class Label : WebControl
@@ -51,6 +58,7 @@ namespace System.Web.UI.WebControls
     public class Literal : System.Web.UI.Control
     {
         public string Text { get; set; }
+        public LiteralMode Mode { get; set; }
     }
 }
 

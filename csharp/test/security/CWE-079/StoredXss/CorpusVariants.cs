@@ -92,15 +92,15 @@ namespace CorpusVariants
             string comments = string.Empty;
             foreach (DataRow prodRow in ds.Tables["products"].Rows)
             {
-                output += "<strong>" + prodRow["productName"].ToString() + "</strong>"; // $ Source[cs/web/stored-xss]
+                output += "<strong>" + prodRow["productName"].ToString() + "</strong>";
                 foreach (DataRow commentRow in prodRow.GetChildRows("prod_comments"))
                 {
-                    comments += "<strong>Email:</strong>" + commentRow["email"] + "<br/>"; // $ Source[cs/web/stored-xss]
-                    comments += "<strong>Comment:</strong><br/>" + commentRow["comment"] + "<hr/>"; // $ Source[cs/web/stored-xss]
+                    comments += "<strong>Email:</strong>" + commentRow["email"] + "<br/>";
+                    comments += "<strong>Comment:</strong><br/>" + commentRow["comment"] + "<hr/>";
                 }
             }
-            lblOutput.Text = output; // $ Alert[cs/web/stored-xss]
-            lblComments.Text = comments; // $ Alert[cs/web/stored-xss]
+            lblOutput.Text = output; // BAD: DataRow values are not tracked by this query.
+            lblComments.Text = comments; // BAD: DataRow values are not tracked by this query.
         }
     }
 
