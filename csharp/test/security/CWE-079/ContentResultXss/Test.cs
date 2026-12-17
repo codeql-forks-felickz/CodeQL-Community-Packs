@@ -179,6 +179,105 @@ namespace Xss.Server.Controllers
         {
             return new InheritedContentResult { Content = query, ContentType = "text/html" }; // BAD
         }
+
+        [HttpGet]
+        public IActionResult InitializerContentOverwritten(string query)
+        {
+            var result = new ContentResult { Content = query, ContentType = "text/html" };
+            result.Content = "safe";
+            return result;
+        }
+
+        [HttpGet]
+        public IActionResult InitializerContentEncoded(string query)
+        {
+            var result = new ContentResult { Content = query, ContentType = "text/html" };
+            result.Content = WebUtility.HtmlEncode(query);
+            return result;
+        }
+
+        [HttpGet]
+        public IActionResult InitializerTypeOverwritten(string query)
+        {
+            var result = new ContentResult { Content = query, ContentType = "text/html" };
+            result.ContentType = "text/plain";
+            return result;
+        }
+
+        [HttpGet]
+        public IActionResult HelperContentOverwritten(string query)
+        {
+            var result = Content(query, "text/html");
+            result.Content = "safe";
+            return result;
+        }
+
+        [HttpGet]
+        public IActionResult HelperContentEncoded(string query)
+        {
+            var result = Content(query, "text/html");
+            result.Content = WebUtility.HtmlEncode(query);
+            return result;
+        }
+
+        [HttpGet]
+        public IActionResult HelperTypeOverwritten(string query)
+        {
+            var result = Content(query, "text/html");
+            result.ContentType = "text/plain";
+            return result;
+        }
+
+        [HttpGet]
+        public IActionResult ConditionalOverwrite(string query, bool safe)
+        {
+            var result = Content(query, "text/html"); // BAD
+            if (safe)
+                result.Content = "safe";
+            return result;
+        }
+
+        [HttpGet]
+        public IActionResult EarlyReturn(string query, bool early)
+        {
+            var result = Content(query, "text/html"); // BAD
+            if (early)
+                return result;
+            result.Content = "safe";
+            return result;
+        }
+
+        [HttpGet]
+        public IActionResult DifferentObjectOverwrite(string query)
+        {
+            var result = Content(query, "text/html"); // BAD
+            var other = Content("safe", "text/html");
+            other.Content = "safe";
+            return result;
+        }
+
+        [HttpGet]
+        public IActionResult UnsafeReplacement(string query)
+        {
+            var result = Content(query, "text/html"); // BAD
+            result.Content = query;
+            return result;
+        }
+
+        [HttpGet]
+        public IActionResult FinallyReplacesSafeContent(string query)
+        {
+            var result = Content(query, "text/html"); // BAD
+            try
+            {
+                result.Content = "safe";
+                return result;
+            }
+            finally
+            {
+                result.Content = query;
+            }
+        }
     }
 
     public class HiddenContentResult : ContentResult

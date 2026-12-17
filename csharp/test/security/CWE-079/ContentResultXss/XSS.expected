@@ -1,10 +1,10 @@
 #select
-| Test.cs:230:28:230:32 | access to parameter query | Test.cs:226:35:226:39 | query : String | Test.cs:230:28:230:32 | access to parameter query | $@ flows to here and is written to HTML or JavaScript. | Test.cs:226:35:226:39 | query : String | User-provided value |
+| Test.cs:329:28:329:32 | access to parameter query | Test.cs:325:35:325:39 | query : String | Test.cs:329:28:329:32 | access to parameter query | $@ flows to here and is written to HTML or JavaScript. | Test.cs:325:35:325:39 | query : String | User-provided value |
 edges
-| Test.cs:226:35:226:39 | query : String | Test.cs:230:28:230:32 | access to parameter query | provenance | Sink:MaD:1 |
+| Test.cs:325:35:325:39 | query : String | Test.cs:329:28:329:32 | access to parameter query | provenance | Sink:MaD:1 |
 models
 | 1 | Sink: System.Web; HttpResponse; false; Write; ; ; Argument[0]; html-injection; manual |
 nodes
-| Test.cs:226:35:226:39 | query : String | semmle.label | query : String |
-| Test.cs:230:28:230:32 | access to parameter query | semmle.label | access to parameter query |
+| Test.cs:325:35:325:39 | query : String | semmle.label | query : String |
+| Test.cs:329:28:329:32 | access to parameter query | semmle.label | access to parameter query |
 subpaths

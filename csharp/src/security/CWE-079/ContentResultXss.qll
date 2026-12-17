@@ -51,11 +51,40 @@ private class ContentResultPropertyAssignment extends AssignExpr {
 /** A data flow sink for `ContentResult` XSS vulnerabilities. */
 abstract class ContentResultXssSink extends DataFlow::ExprNode { }
 
-/** Holds if `e` flows to a return value in the same callable. */
-private predicate returnedLocally(Expr e) {
-  exists(Expr returned |
-    e.getEnclosingCallable().canReturn(returned) and
-    DataFlow::localExprFlow(e, returned)
+/**
+ * Holds when a value is replaced with a known safe value immediately before
+ * returning the same local result.
+ */
+private predicate safelyOverwritten(Expr origin, Expr target, Expr returned, string name) {
+  exists(ContentResultPropertyAssignment replacement, BlockStmt block, int i |
+    replacement.getPropertyName() = name and
+    block.getStmt(i).(ExprStmt).getExpr() = replacement and
+    block.getStmt(i + 1).(ReturnStmt).getExpr() = returned and
+    replacement.getTargetValue().(LocalVariableRead).getTarget() =
+      returned.(LocalVariableRead).getTarget() and
+    not returned.(LocalVariableRead).getTarget().isCaptured() and
+    not exists(TryStmt t |
+      t.getEnclosingCallable() = origin.getEnclosingCallable() and t.hasFinally()
+    ) and
+    not exists(UsingStmt u | u.getEnclosingCallable() = origin.getEnclosingCallable()) and
+    DataFlow::localExprFlow(target, replacement.getTargetValue()) and
+    origin.getControlFlowNode().strictlyDominates(replacement.getControlFlowNode()) and
+    (
+      name = "Content" and
+      (
+        exists(replacement.getRightOperand().getValue())
+        or
+        exists(MethodCall encoder |
+          encoder = replacement.getRightOperand() and
+          encoder.getNumberOfArguments() = 1 and
+          encoder.getArgument(0) instanceof LocalScopeVariableRead and
+          DataFlow::exprNode(encoder) instanceof Xss::Sanitizer
+        )
+      )
+      or
+      name = "ContentType" and
+      replacement.getRightOperand().getValue().toLowerCase().regexpMatch("text/plain[ \\t]*(;.*)?")
+    )
   )
 }
 
@@ -65,7 +94,10 @@ private predicate returnedLocally(Expr e) {
  */
 private class ContentPropertySink extends ContentResultXssSink {
   ContentPropertySink() {
-    exists(ContentResultPropertyAssignment content, ContentResultPropertyAssignment contentType |
+    exists(
+      ContentResultPropertyAssignment content, ContentResultPropertyAssignment contentType,
+      Expr returned
+    |
       content.getPropertyName() = "Content" and
       contentType.getPropertyName() = "ContentType" and
       (
@@ -77,7 +109,10 @@ private class ContentPropertySink extends ContentResultXssSink {
         DataFlow::localExprFlow(contentType.getTargetValue(), content.getTargetValue())
       ) and
       isHtmlContentType(contentType.getRightOperand()) and
-      returnedLocally(content.getTargetValue()) and
+      content.getEnclosingCallable().canReturn(returned) and
+      DataFlow::localExprFlow(content.getTargetValue(), returned) and
+      not safelyOverwritten(content, content.getTargetValue(), returned, "Content") and
+      not safelyOverwritten(contentType, contentType.getTargetValue(), returned, "ContentType") and
       this.getExpr() = content.getRightOperand()
     )
   }
@@ -89,13 +124,16 @@ private class ContentPropertySink extends ContentResultXssSink {
  */
 private class ControllerContentSink extends ContentResultXssSink {
   ControllerContentSink() {
-    exists(MethodCall mc, Method m |
+    exists(MethodCall mc, Method m, Expr returned |
       mc.getTarget() = m and
       m.hasName("Content") and
       m.getDeclaringType().hasFullyQualifiedName("Microsoft.AspNetCore.Mvc", "ControllerBase") and
       m.getNumberOfParameters() >= 2 and
       isHtmlContentType(mc.getArgumentForParameter(m.getParameter(1))) and
-      returnedLocally(mc) and
+      mc.getEnclosingCallable().canReturn(returned) and
+      DataFlow::localExprFlow(mc, returned) and
+      not safelyOverwritten(mc, mc, returned, "Content") and
+      not safelyOverwritten(mc, mc, returned, "ContentType") and
       this.getExpr() = mc.getArgumentForParameter(m.getParameter(0))
     )
   }

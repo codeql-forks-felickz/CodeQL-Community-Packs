@@ -8,6 +8,11 @@
 | Test.cs:150:28:150:32 | access to parameter query | Test.cs:148:52:148:56 | query : String | Test.cs:150:28:150:32 | access to parameter query | This HTML response body depends on a $@ and is not HTML encoded. | Test.cs:148:52:148:56 | query | user-provided value |
 | Test.cs:156:50:156:54 | access to parameter query | Test.cs:154:53:154:57 | query : String | Test.cs:156:50:156:54 | access to parameter query | This HTML response body depends on a $@ and is not HTML encoded. | Test.cs:154:53:154:57 | query | user-provided value |
 | Test.cs:180:59:180:63 | access to parameter query | Test.cs:178:54:178:58 | query : String | Test.cs:180:59:180:63 | access to parameter query | This HTML response body depends on a $@ and is not HTML encoded. | Test.cs:178:54:178:58 | query | user-provided value |
+| Test.cs:234:34:234:38 | access to parameter query | Test.cs:232:58:232:62 | query : String | Test.cs:234:34:234:38 | access to parameter query | This HTML response body depends on a $@ and is not HTML encoded. | Test.cs:232:58:232:62 | query | user-provided value |
+| Test.cs:243:34:243:38 | access to parameter query | Test.cs:241:49:241:53 | query : String | Test.cs:243:34:243:38 | access to parameter query | This HTML response body depends on a $@ and is not HTML encoded. | Test.cs:241:49:241:53 | query | user-provided value |
+| Test.cs:253:34:253:38 | access to parameter query | Test.cs:251:62:251:66 | query : String | Test.cs:253:34:253:38 | access to parameter query | This HTML response body depends on a $@ and is not HTML encoded. | Test.cs:251:62:251:66 | query | user-provided value |
+| Test.cs:262:34:262:38 | access to parameter query | Test.cs:260:55:260:59 | query : String | Test.cs:262:34:262:38 | access to parameter query | This HTML response body depends on a $@ and is not HTML encoded. | Test.cs:260:55:260:59 | query | user-provided value |
+| Test.cs:270:34:270:38 | access to parameter query | Test.cs:268:64:268:68 | query : String | Test.cs:270:34:270:38 | access to parameter query | This HTML response body depends on a $@ and is not HTML encoded. | Test.cs:268:64:268:68 | query | user-provided value |
 edges
 | Test.cs:21:48:21:52 | query : String | Test.cs:23:20:23:25 | access to local variable result : String | provenance |  |
 | Test.cs:23:20:23:25 | access to local variable result : String | Test.cs:24:52:24:57 | access to local variable result | provenance | Sink:MaD:1 |
@@ -19,6 +24,11 @@ edges
 | Test.cs:148:52:148:56 | query : String | Test.cs:150:28:150:32 | access to parameter query | provenance |  |
 | Test.cs:154:53:154:57 | query : String | Test.cs:156:50:156:54 | access to parameter query | provenance | Sink:MaD:1 |
 | Test.cs:178:54:178:58 | query : String | Test.cs:180:59:180:63 | access to parameter query | provenance | Sink:MaD:1 |
+| Test.cs:232:58:232:62 | query : String | Test.cs:234:34:234:38 | access to parameter query | provenance |  |
+| Test.cs:241:49:241:53 | query : String | Test.cs:243:34:243:38 | access to parameter query | provenance |  |
+| Test.cs:251:62:251:66 | query : String | Test.cs:253:34:253:38 | access to parameter query | provenance |  |
+| Test.cs:260:55:260:59 | query : String | Test.cs:262:34:262:38 | access to parameter query | provenance |  |
+| Test.cs:268:64:268:68 | query : String | Test.cs:270:34:270:38 | access to parameter query | provenance |  |
 models
 | 1 | Sink: Microsoft.AspNetCore.Mvc; ContentResult; false; Content; ; ; ; xss; manual |
 nodes
@@ -41,4 +51,14 @@ nodes
 | Test.cs:156:50:156:54 | access to parameter query | semmle.label | access to parameter query |
 | Test.cs:178:54:178:58 | query : String | semmle.label | query : String |
 | Test.cs:180:59:180:63 | access to parameter query | semmle.label | access to parameter query |
+| Test.cs:232:58:232:62 | query : String | semmle.label | query : String |
+| Test.cs:234:34:234:38 | access to parameter query | semmle.label | access to parameter query |
+| Test.cs:241:49:241:53 | query : String | semmle.label | query : String |
+| Test.cs:243:34:243:38 | access to parameter query | semmle.label | access to parameter query |
+| Test.cs:251:62:251:66 | query : String | semmle.label | query : String |
+| Test.cs:253:34:253:38 | access to parameter query | semmle.label | access to parameter query |
+| Test.cs:260:55:260:59 | query : String | semmle.label | query : String |
+| Test.cs:262:34:262:38 | access to parameter query | semmle.label | access to parameter query |
+| Test.cs:268:64:268:68 | query : String | semmle.label | query : String |
+| Test.cs:270:34:270:38 | access to parameter query | semmle.label | access to parameter query |
 subpaths
