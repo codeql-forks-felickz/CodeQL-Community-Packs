@@ -28,14 +28,17 @@ private predicate isAllOrAnonymousRule(XmlElement rule, string kind) {
   getAUser(rule) = ["*", "?"]
 }
 
-/** Holds if a deny rule applies to every HTTP verb. */
-private predicate deniesAllVerbs(XmlElement deny) {
-  not deny.hasAttribute("verbs")
-  or
-  getAVerb(deny) = ""
-  or
-  getAVerb(deny) = "*"
+/**
+ * Gets a lower-case HTTP verb value of an authorization rule, split by comma.
+ * Empty entries are ignored and `*` is treated as a literal verb, as ASP.NET does.
+ */
+private string getAVerb(XmlElement rule) {
+  result = rule.getAttributeValue("verbs").splitAt(",").trim().toLowerCase() and
+  result != ""
 }
+
+/** Holds if `rule` is restricted to a specific set of HTTP verbs. */
+private predicate restrictsVerbs(XmlElement rule) { exists(getAVerb(rule)) }
 
 /** Holds if the preceding deny rules cover every HTTP verb matched by `allow`. */
 private predicate precedingDeniesCoverAllow(XmlElement allow) {
@@ -43,13 +46,11 @@ private predicate precedingDeniesCoverAllow(XmlElement allow) {
     deny = allow.getParent().getAChild() and
     deny.getIndex() < allow.getIndex() and
     isAllOrAnonymousRule(deny, "deny") and
-    deniesAllVerbs(deny)
+    not restrictsVerbs(deny)
   )
   or
-  allow.hasAttribute("verbs") and
-  getAVerb(allow) != "" and
-  getAVerb(allow) != "*" and
-  forall(string verb | getAVerb(allow) = verb |
+  restrictsVerbs(allow) and
+  forall(string verb | verb = getAVerb(allow) |
     exists(XmlElement deny |
       deny = allow.getParent().getAChild() and
       deny.getIndex() < allow.getIndex() and
@@ -58,12 +59,6 @@ private predicate precedingDeniesCoverAllow(XmlElement allow) {
     )
   )
 }
-
-/** Gets the lower-case HTTP verb values of an authorization rule, split by comma. */
-private string getAVerb(XmlElement rule) {
-  result = rule.getAttributeValue("verbs").splitAt(",").trim().toLowerCase()
-}
-
 /** An application-wide `<authorization>` element, that is, one that is not inside a `<location>`. */
 class RootAuthorizationXmlElement extends XmlElement {
   RootAuthorizationXmlElement() {
