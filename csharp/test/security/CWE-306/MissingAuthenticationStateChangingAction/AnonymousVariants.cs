@@ -45,7 +45,19 @@ namespace AnonymousVariants
             _store.Publish(id);
             return Ok(null);
         }
+
+        [OptionalLogin]
+        [HttpPost]
+        public IActionResult PublishWithMarker(int id) => Ok(id); // $ Alert[cs/web/missing-authentication-state-changing-action]
+
+        [DerivedAnonymous]
+        [HttpPost]
+        public IActionResult PublishWithDerivedAttribute(int id) => Ok(id); // $ Alert[cs/web/missing-authentication-state-changing-action]
     }
+
+    public class OptionalLoginAttribute : System.Attribute, IAllowAnonymous { }
+
+    public class DerivedAnonymousAttribute : AllowAnonymousAttribute { }
 
     [AllowAnonymous]
     public class AnonymousByDefaultController : Controller

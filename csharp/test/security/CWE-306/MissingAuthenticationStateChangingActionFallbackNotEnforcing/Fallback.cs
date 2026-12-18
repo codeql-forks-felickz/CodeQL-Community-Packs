@@ -1,14 +1,25 @@
-// A fallback policy that does not require an authenticated user does not protect actions.
+// Registering a fallback policy does not install the authorization middleware.
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace FallbackNotEnforcing
 {
     public class Setup
     {
-        public void Configure(AuthorizationOptions options)
+        public void ConfigureServices(IServiceCollection services)
         {
-            options.FallbackPolicy = new AuthorizationPolicyBuilder().Build();
+            services.AddAuthorization(options =>
+            {
+                options.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build();
+            });
+        }
+
+        public void Configure(IApplicationBuilder app)
+        {
+            app.UseRouting();
+            app.UseEndpoints(endpoints => endpoints.MapControllers());
         }
     }
 
@@ -21,7 +32,7 @@ namespace FallbackNotEnforcing
     {
         private readonly Store _store = new Store();
 
-        // BAD: the fallback policy does not require an authenticated user.
+        // The fallback policy is registered but not installed in the pipeline.
         [HttpPost]
         public IActionResult DeleteItem(int id) // $ Alert[cs/web/missing-authentication-state-changing-action]
         {

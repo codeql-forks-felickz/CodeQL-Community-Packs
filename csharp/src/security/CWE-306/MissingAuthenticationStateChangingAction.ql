@@ -26,7 +26,7 @@ private import semmle.code.csharp.security.auth.MissingFunctionLevelAccessContro
 
 /** Holds if `m` has an `[AllowAnonymous]` attribute, on itself, its controller or a base class. */
 predicate isAllowedAnonymously(ActionMethod m) {
-  isAllowAnonymousAttribute(getAnApplicableAttribute(m))
+  isAllowAnonymousAttribute(m, getAnApplicableAttribute(m))
 }
 
 /**
@@ -34,7 +34,7 @@ predicate isAllowedAnonymously(ActionMethod m) {
  * policy. `[AllowAnonymous]` bypasses such a requirement.
  */
 predicate hasAuthorizationRequirement(ActionMethod m) {
-  isAuthorizationAttribute(getAnApplicableAttribute(m)) or hasGlobalAuthorizationPolicy()
+  isAuthorizationAttribute(m, getAnApplicableAttribute(m)) or hasGlobalAuthorizationPolicy(m)
 }
 
 private class ClassicMvcActionMethod extends ActionMethod {
@@ -63,17 +63,17 @@ where
   not isAuthenticationFlow(m) and
   not checksCurrentUser(m) and
   m.hasNonEmptyBody() and
-  (hasMutatingHttpVerb(m) or exists(m.getStatementBody().getAChildStmt())) and
   // A `Web.config` rule that denies anonymous users also applies to `[AllowAnonymous]` actions.
   not MissingAccessControl::hasAuthViaXml(m) and
   (
-    not hasAuthorizationRequirement(m) and
+    (not hasAuthorizationRequirement(m) or hasAnonymousControllerMapping(m)) and
     msg = "This state-changing action can be invoked without authentication."
     or
     // `[AllowAnonymous]` overrides the authorization of an action that acts on an existing
     // resource selected by ID.
     isAllowedAnonymously(m) and
     hasAuthorizationRequirement(m) and
+    not hasAnonymousControllerMapping(m) and
     hasIdParameter(m) and
     msg =
       "This state-changing action is marked [AllowAnonymous], which overrides the authorization that otherwise applies to it."

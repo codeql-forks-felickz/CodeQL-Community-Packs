@@ -1,26 +1,29 @@
-// An enforcing fallback policy: direct, chained and aliased builders.
+// An enforcing fallback policy built through an alias and applied by Startup middleware.
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Fallback
 {
     public class Setup
     {
-        public void Configure(AuthorizationOptions options)
+        public void ConfigureServices(IServiceCollection services)
         {
-            options.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build();
+            services.AddAuthorization(options =>
+            {
+                var builder = new AuthorizationPolicyBuilder();
+                var alias = builder;
+                alias.RequireAuthenticatedUser();
+                options.FallbackPolicy = builder.RequireRole("Admin").Build();
+            });
+        }
 
-            var builder = new AuthorizationPolicyBuilder();
-            builder.RequireAuthenticatedUser();
-            options.FallbackPolicy = builder.Build();
-
-            options.FallbackPolicy = new AuthorizationPolicyBuilder()
-                .RequireAuthenticatedUser()
-                .RequireRole("Admin")
-                .Build();
-
-            var policy = options.DefaultPolicy;
-            options.FallbackPolicy = policy;
+        public void Configure(IApplicationBuilder app)
+        {
+            app.UseRouting();
+            app.UseAuthorization();
+            app.UseEndpoints(endpoints => endpoints.MapControllers());
         }
     }
 

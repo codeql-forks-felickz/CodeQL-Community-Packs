@@ -13,6 +13,10 @@ namespace RouteAlias
             var mapping = endpoints.MapControllers();
             var secured = mapping;
             secured.RequireAuthorization();
+            var policy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build();
+            endpoints.MapControllerRoute("items", "items/{action}").RequireAuthorization(policy);
+            endpoints.MapDefaultControllerRoute()
+                .RequireAuthorization(builder => builder.RequireAuthenticatedUser());
         }
     }
 

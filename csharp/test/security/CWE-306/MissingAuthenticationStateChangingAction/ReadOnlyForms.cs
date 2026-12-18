@@ -8,6 +8,7 @@ namespace ReadOnlyForms
     public class CardStore
     {
         public Card Find(int id) => null;
+        public Card Delete(int id) => new Card();
         public void Remove(Card c) { }
     }
 
@@ -39,5 +40,21 @@ namespace ReadOnlyForms
             _store.Remove(_store.Find(id));
             return RedirectToAction("Index");
         }
+
+        public IActionResult DeleteAndDisplay(int id) // $ Alert[cs/web/missing-authentication-state-changing-action]
+        {
+            var card = _store.Delete(id);
+            return View(card);
+        }
+
+        public IActionResult RemoveAndDisplay(int id) => View(_store.Delete(id)); // $ Alert[cs/web/missing-authentication-state-changing-action]
+
+        public void RemoveCard(int id) => _store.Remove(_store.Find(id)); // $ Alert[cs/web/missing-authentication-state-changing-action]
+
+        [AcceptVerbs("HEAD", "POST")]
+        public IActionResult Publish() => View(); // $ Alert[cs/web/missing-authentication-state-changing-action]
+
+        [AcceptVerbs("GET")]
+        public IActionResult SaveItem(int id) => Ok(id);
     }
 }

@@ -3,16 +3,20 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace GlobalFilterAlias
 {
     public class Setup
     {
-        public void Configure(MvcOptions options)
+        public void Configure(IServiceCollection services)
         {
-            var filters = options.Filters;
-            var filter = new AuthorizeFilter();
-            filters.Add(filter);
+            services.AddControllers(options =>
+            {
+                var filters = options.Filters;
+                var filter = new AuthorizeFilter();
+                filters.Add(filter);
+            });
         }
     }
 

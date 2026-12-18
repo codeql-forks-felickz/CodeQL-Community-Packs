@@ -3,6 +3,14 @@ using System.Web.Mvc;
 
 namespace Classic
 {
+    public class Setup
+    {
+        public void RegisterFilters()
+        {
+            GlobalFilters.Filters.Add(new System.Web.Mvc.AuthorizeAttribute());
+        }
+    }
+
     public class Store
     {
         public void Remove(int id) { }
@@ -33,6 +41,10 @@ namespace Classic
         {
             return View();
         }
+
+        // The global MVC filter protects this action but does not protect ItemsController.
+        [System.Web.Mvc.HttpPost]
+        public ActionResult SaveItem() => View();
     }
 
     [System.Web.Mvc.Authorize]
@@ -87,9 +99,14 @@ namespace Classic
 
         // GOOD: requires authorization.
         [System.Web.Http.Authorize]
+        [System.Web.Mvc.AllowAnonymous]
         public void PutProtected(int id, string value)
         {
             _store.Save(value);
         }
+
+        [System.Web.Mvc.Authorize]
+        [System.Web.Mvc.HttpGet]
+        public void PostWithForeignAttributes() => _store.Save("fixed item"); // $ Alert[cs/web/missing-authentication-state-changing-action]
     }
 }

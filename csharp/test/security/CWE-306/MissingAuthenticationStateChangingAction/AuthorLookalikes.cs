@@ -3,6 +3,7 @@ using System;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Lookalikes
 {
@@ -77,5 +78,56 @@ namespace Lookalikes
             _store.Save(notes);
             return Ok(null);
         }
+
+        private readonly AuthDbContext db = new AuthDbContext();
+
+        [HttpPost]
+        public IActionResult SaveCatalog() // $ Alert[cs/web/missing-authentication-state-changing-action]
+        {
+            db.Items.Save("fixed item");
+            return Ok(null);
+        }
+    }
+
+    public class AuthDbContext
+    {
+        public AuthorStore Items { get; } = new AuthorStore();
+    }
+
+    public class DetachedFilters
+    {
+        public void AddFilters()
+        {
+            var filters = new FilterCollection();
+            filters.Add(new Microsoft.AspNetCore.Mvc.Authorization.AuthorizeFilter());
+            filters.Add<Microsoft.AspNetCore.Mvc.Authorization.AuthorizeFilter>();
+        }
+    }
+
+    public class PolicySetup
+    {
+        public void ConfigureServices(IServiceCollection services)
+        {
+            var display = new AuthorizationPolicyBuilder().RequireAssertion(_ => true).Build();
+            var authenticated = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build();
+            services.AddAuthorization(options =>
+            {
+                options.AddPolicy("Display", display);
+                options.AddPolicy("Member", authenticated);
+            });
+            services.AddControllers(options =>
+                options.Filters.Add(new Microsoft.AspNetCore.Mvc.Authorization.AuthorizeFilter(display)));
+        }
+    }
+
+    public class PolicyController : Controller
+    {
+        [Authorize(Policy = "Display")]
+        [HttpPost]
+        public IActionResult SaveDisplay() => Ok(null); // $ Alert[cs/web/missing-authentication-state-changing-action]
+
+        [Authorize(Policy = "Member")]
+        [HttpPost]
+        public IActionResult SaveMember() => Ok(null);
     }
 }

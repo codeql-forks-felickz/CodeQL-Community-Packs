@@ -1,13 +1,14 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Authorization;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace GlobalFilterGeneric
 {
     public class Setup
     {
-        public void Configure(MvcOptions options)
+        public void Configure(IServiceCollection services)
         {
-            options.Filters.Add<AuthorizeFilter>();
+            services.AddControllers(options => options.Filters.Add<AuthorizeFilter>());
         }
     }
 
