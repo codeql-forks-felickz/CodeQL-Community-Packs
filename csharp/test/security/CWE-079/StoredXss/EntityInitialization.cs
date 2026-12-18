@@ -33,11 +33,24 @@ namespace Test
         }
     }
 
+    public record CopiedComment
+    {
+        public int Id { get; set; }
+        public string Body { get; set; }
+
+        public void RenderCopy(IHtmlHelper html)
+        {
+            html.Raw(new CopiedComment(this).Body); // $ Alert[cs/web/stored-xss]
+            html.Raw(new CopiedComment { Body = "fixed text" }.Body); // GOOD: the parameterless constructor copies no state.
+        }
+    }
+
     public class InitializationContext : DbContext
     {
         public DbSet<InitializedComment> InitializedComments { get; set; }
         public DbSet<ConstructedComment> ConstructedComments { get; set; }
         public DbSet<AccessorComment> AccessorComments { get; set; }
+        public DbSet<CopiedComment> CopiedComments { get; set; }
     }
 
     public class InitializationView

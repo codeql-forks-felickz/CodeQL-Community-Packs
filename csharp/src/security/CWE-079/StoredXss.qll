@@ -32,9 +32,9 @@ module StoredXssConfig implements DataFlow::ConfigSig {
 
 /**
  * Holds when `source` reads a property of an entity that is created in the same
- * callable by an object creation, never escapes, and whose property is only ever
- * given compile-time constant values, including during initialization. Other
- * accesses to the entity must not invoke custom accessors.
+ * callable by a compiler-generated parameterless constructor, never escapes,
+ * and whose property is only ever given compile-time constant values, including
+ * during initialization. Other accesses must not invoke custom accessors.
  */
 private predicate isConstantInMemoryEntityRead(DataFlow::Node source) {
   exists(PropertyRead read, Property property, Expr entity, ObjectCreation creation |
@@ -70,6 +70,7 @@ private predicate isConstantInMemoryEntityRead(DataFlow::Node source) {
       )
     ) and
     creation.getTarget().isCompilerGenerated() and
+    creation.getTarget().isParameterless() and
     creation.getObjectType().(Class).getBaseClass() instanceof ObjectType and
     property.getDeclaringType() = creation.getObjectType() and
     property.isAutoImplemented() and
