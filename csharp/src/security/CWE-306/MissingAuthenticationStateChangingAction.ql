@@ -19,16 +19,9 @@
 
 import csharp
 import AccessControl.AccessControlCoverage
-import semmle.code.csharp.frameworks.system.web.Http as SystemWebHttp
-import semmle.code.csharp.frameworks.system.web.Mvc as SystemWebMvc
-private import semmle.code.csharp.security.auth.MissingFunctionLevelAccessControlQuery as MissingAccessControl
 
-private class ClassicMvcActionMethod extends ActionMethod {
-  ClassicMvcActionMethod() { this = any(SystemWebMvc::Controller c).getAnActionMethod() }
-}
-
-private class ClassicWebApiActionMethod extends ActionMethod {
-  ClassicWebApiActionMethod() { this = any(SystemWebHttp::ApiController c).getAnActionMethod() }
+private class ClassicActionMethod extends ActionMethod {
+  ClassicActionMethod() { exists(getAnExposingClassicController(this, _)) }
 }
 
 /** Holds if `m` has an `[AllowAnonymous]` attribute, on itself, its controller or a base class. */
@@ -58,8 +51,6 @@ where
   not isAuthenticationFlow(m) and
   not checksCurrentUser(m) and
   m.hasNonEmptyBody() and
-  // A `Web.config` rule that denies anonymous users also applies to `[AllowAnonymous]` actions.
-  not MissingAccessControl::hasAuthViaXml(m) and
   (
     (not hasAuthorizationRequirement(m, controller) or hasAnonymousControllerMapping(m)) and
     msg = "This state-changing action can be invoked without authentication."

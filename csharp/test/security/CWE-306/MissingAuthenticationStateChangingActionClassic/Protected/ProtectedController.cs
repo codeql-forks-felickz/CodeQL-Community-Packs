@@ -1,4 +1,4 @@
-// The `Web.config` in this directory denies anonymous users for the controllers below it.
+// The `Web.config` in this source directory is not proof of an authorization rule for the route.
 using System.Web.Mvc;
 
 namespace Classic.Protected
@@ -13,10 +13,9 @@ namespace Classic.Protected
     {
         private readonly Store _store = new Store();
 
-        // GOOD: `Web.config` denies anonymous users, so `[AllowAnonymous]` has no effect here.
         [System.Web.Mvc.AllowAnonymous]
         [System.Web.Mvc.HttpPost]
-        public ActionResult Remove(int id)
+        public ActionResult Remove(int id) // $ Alert[cs/web/missing-authentication-state-changing-action]
         {
             _store.Remove(id);
             return View();

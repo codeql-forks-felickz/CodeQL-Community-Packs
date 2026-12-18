@@ -1,1 +1,4 @@
 | ClassicForms.cs:17:25:17:28 | Save | This state-changing action can be invoked without authentication. |
+| ClassicForms.cs:21:25:21:30 | Create | This state-changing action can be invoked without authentication. |
+| ClassicForms.cs:42:25:42:33 | SaveLabel | This state-changing action can be invoked without authentication. |
+| ClassicForms.cs:57:25:57:34 | SavePublic | This state-changing action can be invoked without authentication. |

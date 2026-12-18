@@ -20,7 +20,14 @@ namespace Lookalikes
     }
 
     // Derives from the framework authorization attribute: a real requirement.
-    public class CustomAuthorizeAttribute : AuthorizeAttribute { }
+    public class CustomAuthorizeAttribute : AuthorizeAttribute
+    {
+        public CustomAuthorizeAttribute() { }
+        public CustomAuthorizeAttribute(string policy) : base(policy) { }
+    }
+
+    [AttributeUsage(AttributeTargets.Class, Inherited = false)]
+    public class LocalAuthorizeAttribute : AuthorizeAttribute { }
 
     public class AuditAuthorizeAttribute : AuthorizeAttribute
     {
@@ -120,8 +127,12 @@ namespace Lookalikes
             services.AddAuthorization(options =>
             {
                 options.AddPolicy("Display", display);
+                options.AddPolicy(MemberPolicy, display);
                 options.AddPolicy(MemberPolicy, authenticated);
+                options.AddPolicy("Updated", authenticated);
             });
+            services.Configure<AuthorizationOptions>(o => o.AddPolicy("Extra", authenticated));
+            services.PostConfigure<AuthorizationOptions>(o => o.AddPolicy("Updated", display));
             services.AddControllers(options =>
                 options.Filters.Add(new Microsoft.AspNetCore.Mvc.Authorization.AuthorizeFilter(display)));
         }
@@ -148,6 +159,14 @@ namespace Lookalikes
         [AuditAuthorize("audit label")]
         [HttpPost]
         public IActionResult SaveWithAudit() => Ok(null);
+
+        [Authorize(Policy = "Extra")]
+        [HttpPost]
+        public IActionResult SaveExtra() => Ok(null);
+
+        [Authorize(Policy = "Updated")]
+        [HttpPost]
+        public IActionResult SaveUpdated() => Ok(null); // $ Alert[cs/web/missing-authentication-state-changing-action]
     }
 
     public abstract class CatalogActions : Controller
@@ -169,6 +188,15 @@ namespace Lookalikes
     public class PrivateItemsController : SharedActions { }
 
     public class PublicItemsController : SharedActions { }
+
+    [LocalAuthorize]
+    public abstract class LocalActions : Controller
+    {
+        [HttpPost]
+        public IActionResult SaveLocal() => Ok(null); // $ Alert[cs/web/missing-authentication-state-changing-action]
+    }
+
+    public class DerivedLocalController : LocalActions { }
 
     public class DetachedPolicyOptions
     {

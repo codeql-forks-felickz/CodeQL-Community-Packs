@@ -4,3 +4,4 @@
 | Classic.cs:70:21:70:26 | Delete | This state-changing action can be invoked without authentication. |
 | Classic.cs:98:21:98:45 | PostWithForeignAttributes | This state-changing action can be invoked without authentication. |
 | Classic.cs:101:21:101:27 | Approve | This state-changing action can be invoked without authentication. |
+| Protected/ProtectedController.cs:18:29:18:34 | Remove | This state-changing action is marked [AllowAnonymous], which overrides the authorization that otherwise applies to it. |

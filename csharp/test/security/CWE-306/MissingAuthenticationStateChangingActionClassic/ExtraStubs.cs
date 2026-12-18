@@ -4,7 +4,10 @@ using System;
 namespace System.Web.Mvc
 {
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true)]
-    public class AuthorizeAttribute : FilterAttribute, IAuthorizationFilter { }
+    public class AuthorizeAttribute : FilterAttribute, IAuthorizationFilter
+    {
+        protected virtual bool AuthorizeCore(System.Web.HttpContextBase context) => throw null;
+    }
 
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
     public class AllowAnonymousAttribute : Attribute { }

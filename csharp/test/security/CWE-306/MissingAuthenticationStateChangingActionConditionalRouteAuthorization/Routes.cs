@@ -6,12 +6,15 @@ namespace ConditionalRoute
 {
     public class Setup
     {
-        public void Configure(IEndpointRouteBuilder endpoints, bool protect)
+        public void Configure(IEndpointRouteBuilder endpoints,
+            ControllerActionEndpointConventionBuilder other, bool protect)
         {
             var mapping = endpoints.MapControllers();
             RequireAuthorization(mapping);
             if (protect)
                 mapping.RequireAuthorization();
+            var selected = protect ? mapping : other;
+            selected.RequireAuthorization();
         }
 
         private static void RequireAuthorization(ControllerActionEndpointConventionBuilder mapping) { }

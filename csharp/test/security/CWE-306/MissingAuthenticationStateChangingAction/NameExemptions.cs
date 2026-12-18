@@ -71,5 +71,11 @@ namespace NameExemptions
 
         [HttpPost]
         public IActionResult ExternalLoginCallback() => Ok(null);
+
+        [HttpPost]
+        public IActionResult TokenAsync() => Ok(null);
+
+        [HttpPost]
+        public IActionResult ExternalLoginCallbackAsync() => Ok(null);
     }
 }
