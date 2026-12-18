@@ -326,12 +326,11 @@ private predicate isFilterCollection(Type t) {
         ], ["FilterCollection", "GlobalFilterCollection", "HttpFilterCollection"])
 }
 
-private predicate isAuthorizationFilterCreation(ObjectCreation oc) {
-  oc.getObjectType()
-      .getABaseType*()
+private predicate isKnownAuthorizationFilter(ValueOrRefType t) {
+  t.getABaseType*()
       .hasFullyQualifiedName("Microsoft.AspNetCore.Mvc.Authorization", "AuthorizeFilter")
   or
-  isAuthorizeAttributeType(oc.getObjectType().getABaseType*())
+  isAuthorizeAttributeType(t.getABaseType*())
 }
 
 /** Holds if an authorization filter is added to a collection of global filters. */
@@ -339,8 +338,17 @@ private predicate hasGlobalAuthorizationFilter() {
   exists(MethodCall mc, ObjectCreation oc |
     mc.getTarget().hasName(["Add", "Insert"]) and
     isFilterCollection(mc.getQualifier().getType()) and
-    isAuthorizationFilterCreation(oc) and
+    isKnownAuthorizationFilter(oc.getObjectType()) and
     DataFlow::localExprFlow(oc, mc.getAnArgument())
+  )
+  or
+  exists(MethodCall mc, ConstructedMethod target |
+    target = mc.getTarget() and
+    target.getUndecoratedName() = "Add" and
+    target
+        .getDeclaringType()
+        .hasFullyQualifiedName("Microsoft.AspNetCore.Mvc.Filters", "FilterCollection") and
+    isKnownAuthorizationFilter(target.getTypeArgument(0))
   )
 }
 
