@@ -1,1 +1,2 @@
 query: security/CWE-022/PathInjectionExtended.ql
+postprocess: TestUtilities/PrettyPrintModels.ql
