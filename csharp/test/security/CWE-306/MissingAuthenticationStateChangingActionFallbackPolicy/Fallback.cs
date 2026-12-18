@@ -16,6 +16,8 @@ namespace Fallback
                 var alias = builder;
                 alias.RequireAuthenticatedUser();
                 options.FallbackPolicy = builder.RequireRole("Admin").Build();
+                options.AddPolicy("Display",
+                    new AuthorizationPolicyBuilder().RequireAssertion(_ => true).Build());
             });
         }
 
@@ -43,5 +45,9 @@ namespace Fallback
             _store.Remove(id);
             return Ok(null);
         }
+
+        [Authorize(Policy = "Display")]
+        [HttpPost]
+        public IActionResult SaveDisplay() => Ok(null); // $ Alert[cs/web/missing-authentication-state-changing-action]
     }
 }

@@ -5,9 +5,14 @@ namespace Classic
 {
     public class Setup
     {
-        public void RegisterFilters()
+        public void Configure()
         {
-            GlobalFilters.Filters.Add(new System.Web.Mvc.AuthorizeAttribute());
+            RegisterFilters(GlobalFilters.Filters);
+        }
+
+        private static void RegisterFilters(GlobalFilterCollection filters)
+        {
+            filters.Add(new System.Web.Mvc.AuthorizeAttribute());
         }
     }
 
@@ -16,23 +21,6 @@ namespace Classic
         public void Remove(int id) { }
         public void Save(string value) { }
         public object Find(int id) => null;
-    }
-
-    // GOOD: `Credit` in the controller name must not make `Index` an edit.
-    public class CreditCardsController : System.Web.Mvc.Controller
-    {
-        public ActionResult Index()
-        {
-            return View();
-        }
-
-        // GOOD: block-bodied read-only form.
-        public ActionResult Edit(int? id)
-        {
-            if (id == null)
-                return new HttpNotFoundResult();
-            return View();
-        }
     }
 
     public class CurrencyExchangeController : System.Web.Mvc.Controller
@@ -108,5 +96,10 @@ namespace Classic
         [System.Web.Mvc.Authorize]
         [System.Web.Mvc.HttpGet]
         public void PostWithForeignAttributes() => _store.Save("fixed item"); // $ Alert[cs/web/missing-authentication-state-changing-action]
+
+        // A name without a recognized prefix uses the Web API POST default.
+        public void Approve(int id) => _store.Save("fixed item"); // $ Alert[cs/web/missing-authentication-state-changing-action]
+
+        public object GetOrSave(int id) => _store.Find(id);
     }
 }

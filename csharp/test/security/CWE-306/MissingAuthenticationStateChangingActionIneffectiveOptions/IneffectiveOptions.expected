@@ -1,0 +1,1 @@
+| IneffectiveOptions.cs:42:26:42:33 | SaveItem | This state-changing action can be invoked without authentication. |

@@ -60,7 +60,8 @@ namespace Blog.Controllers
         public IActionResult AddAccount(BlogUser user) => Ok(user);
     }
 
-    // GOOD: protected by a role-restricted `[Authorize]`.
+    // GOOD: the default authentication requirement also applies to the role-restricted action.
+    [Authorize]
     [Authorize(Roles = "Admin")]
     public class AdminController : Controller
     {

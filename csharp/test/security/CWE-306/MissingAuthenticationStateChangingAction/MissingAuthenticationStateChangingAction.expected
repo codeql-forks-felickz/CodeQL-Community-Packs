@@ -6,12 +6,14 @@
 | AnonymousVariants.cs:55:30:55:56 | PublishWithDerivedAttribute | This state-changing action is marked [AllowAnonymous], which overrides the authorization that otherwise applies to it. |
 | AnonymousVariants.cs:70:30:70:45 | PublishProtected | This state-changing action is marked [AllowAnonymous], which overrides the authorization that otherwise applies to it. |
 | AnonymousVariants.cs:78:30:78:40 | PublishOpen | This state-changing action can be invoked without authentication. |
-| AuthorLookalikes.cs:38:30:38:41 | UpdateAuthor | This state-changing action can be invoked without authentication. |
-| AuthorLookalikes.cs:48:30:48:38 | SaveNotes | This state-changing action can be invoked without authentication. |
-| AuthorLookalikes.cs:58:30:58:39 | SaveSecure | This state-changing action can be invoked without authentication. |
-| AuthorLookalikes.cs:76:30:76:41 | SaveFiltered | This state-changing action can be invoked without authentication. |
-| AuthorLookalikes.cs:85:30:85:40 | SaveCatalog | This state-changing action can be invoked without authentication. |
-| AuthorLookalikes.cs:127:30:127:40 | SaveDisplay | This state-changing action can be invoked without authentication. |
+| AuthorLookalikes.cs:43:30:43:41 | UpdateAuthor | This state-changing action can be invoked without authentication. |
+| AuthorLookalikes.cs:53:30:53:38 | SaveNotes | This state-changing action can be invoked without authentication. |
+| AuthorLookalikes.cs:63:30:63:39 | SaveSecure | This state-changing action can be invoked without authentication. |
+| AuthorLookalikes.cs:81:30:81:41 | SaveFiltered | This state-changing action can be invoked without authentication. |
+| AuthorLookalikes.cs:90:30:90:40 | SaveCatalog | This state-changing action can be invoked without authentication. |
+| AuthorLookalikes.cs:134:30:134:40 | SaveDisplay | This state-changing action can be invoked without authentication. |
+| AuthorLookalikes.cs:142:30:142:40 | SaveForRole | This state-changing action can be invoked without authentication. |
+| AuthorLookalikes.cs:165:30:165:43 | SaveSharedItem | This state-changing action can be invoked without authentication. |
 | BlogEntriesController.cs:37:42:37:47 | Create | This state-changing action can be invoked without authentication. |
 | BlogEntriesController.cs:47:42:47:45 | Edit | This state-changing action can be invoked without authentication. |
 | BlogEntriesController.cs:68:42:68:56 | DeleteConfirmed | This state-changing action can be invoked without authentication. |
@@ -21,11 +23,15 @@
 | NameExemptions.cs:17:30:17:42 | ResetDatabase | This state-changing action can be invoked without authentication. |
 | NameExemptions.cs:25:30:25:41 | ConfirmOrder | This state-changing action can be invoked without authentication. |
 | NameExemptions.cs:33:30:33:44 | DeleteUserToken | This state-changing action can be invoked without authentication. |
-| ReadOnlyForms.cs:38:30:38:35 | Delete | This state-changing action can be invoked without authentication. |
-| ReadOnlyForms.cs:44:30:44:45 | DeleteAndDisplay | This state-changing action can be invoked without authentication. |
-| ReadOnlyForms.cs:50:30:50:45 | RemoveAndDisplay | This state-changing action can be invoked without authentication. |
-| ReadOnlyForms.cs:52:21:52:30 | RemoveCard | This state-changing action can be invoked without authentication. |
-| ReadOnlyForms.cs:55:30:55:36 | Publish | This state-changing action can be invoked without authentication. |
+| NameExemptions.cs:64:30:64:47 | UpdateCashRegister | This state-changing action can be invoked without authentication. |
+| NameExemptions.cs:67:30:67:47 | DeleteLoginHistory | This state-changing action can be invoked without authentication. |
+| NameExemptions.cs:70:30:70:43 | DeleteCallback | This state-changing action can be invoked without authentication. |
+| ReadOnlyForms.cs:47:30:47:35 | Delete | This state-changing action can be invoked without authentication. |
+| ReadOnlyForms.cs:53:30:53:45 | DeleteAndDisplay | This state-changing action can be invoked without authentication. |
+| ReadOnlyForms.cs:59:30:59:45 | RemoveAndDisplay | This state-changing action can be invoked without authentication. |
+| ReadOnlyForms.cs:61:21:61:30 | RemoveCard | This state-changing action can be invoked without authentication. |
+| ReadOnlyForms.cs:64:30:64:36 | Publish | This state-changing action can be invoked without authentication. |
+| ReadOnlyForms.cs:70:30:70:40 | PublishCard | This state-changing action can be invoked without authentication. |
 | UsersController.cs:30:30:30:35 | Create | This state-changing action can be invoked without authentication. |
 | UsersController.cs:39:30:39:33 | Edit | This state-changing action can be invoked without authentication. |
 | UsersController.cs:50:30:50:44 | DeleteConfirmed | This state-changing action can be invoked without authentication. |

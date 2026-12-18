@@ -34,6 +34,15 @@ namespace ReadOnlyForms
             return View(card);
         }
 
+        public IActionResult EditCard(int? id)
+        {
+            if (id == null)
+                return new BadRequestResult();
+            ViewData["Heading"] = "Edit card";
+            ViewBag.Message = "Preview";
+            return View(_store.Find(id.Value));
+        }
+
         // BAD: removes data without any authorization.
         public IActionResult Delete(int id) // $ Alert[cs/web/missing-authentication-state-changing-action]
         {
@@ -56,5 +65,14 @@ namespace ReadOnlyForms
 
         [AcceptVerbs("GET")]
         public IActionResult SaveItem(int id) => Ok(id);
+
+        [CustomPost]
+        public IActionResult PublishCard() => Ok(null); // $ Alert[cs/web/missing-authentication-state-changing-action]
+
+        [CustomGet]
+        public IActionResult SaveCard() => Ok(null);
     }
+
+    public class CustomPostAttribute : HttpPostAttribute { }
+    public class CustomGetAttribute : HttpGetAttribute { }
 }

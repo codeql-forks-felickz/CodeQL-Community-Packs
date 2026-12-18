@@ -158,9 +158,9 @@ private Class getAnUnboundBaseClass(ValueOrRefType t) {
 
 /**
  * Gets an attribute that applies to `m`: directly, via an overridden method, or via its
- * declaring type or a base class.
+ * exposing controller or a base class.
  */
-Attribute getAnApplicableAttribute(ActionMethod m) {
+Attribute getAnApplicableAttribute(ActionMethod m, Class controller) {
   result = m.getOverridee*().getAnAttribute() and
   (
     not m instanceof WcfServiceOperation
@@ -169,7 +169,16 @@ Attribute getAnApplicableAttribute(ActionMethod m) {
     not m.getOverridee*().getDeclaringType() instanceof Interface
   )
   or
-  result = getAnUnboundBaseClass*(m.getDeclaringType()).getAnAttribute()
+  result = getAnUnboundBaseClass*(controller).getAnAttribute()
+}
+
+/** Gets a controller exposing `action`, including inherited Core actions. */
+Class getAnExposingController(ActionMethod action) {
+  result.(MicrosoftAspNetCoreMvcController).getAnActionMethod() = action
+  or
+  result.(SystemWebMvc::Controller).getAnActionMethod() = action
+  or
+  result.(SystemWebHttp::ApiController).getAnActionMethod() = action
 }
 
 private predicate isAuthorizeAttributeType(Class c) {
@@ -208,23 +217,52 @@ predicate isAuthorizationAttribute(ActionMethod action, Attribute a) {
   )
 }
 
+private predicate isCoreAuthorizeType(Class type) {
+  type.hasFullyQualifiedName("Microsoft.AspNetCore.Authorization", "AuthorizeAttribute")
+}
+
+private predicate preservesDefaultAuthorizePolicy(Constructor ctor) {
+  isCoreAuthorizeType(ctor.getDeclaringType()) and ctor.getNumberOfParameters() = 0
+  or
+  not isCoreAuthorizeType(ctor.getDeclaringType()) and
+  not exists(MethodCall call | call.getEnclosingCallable() = ctor and not call.isImplicit()) and
+  not exists(PropertyWrite write |
+    write.getEnclosingCallable() = ctor and
+    isCoreAuthorizeType(write.getProperty().getDeclaringType()) and
+    write.getProperty().hasName(["Policy", "Roles"])
+  ) and
+  preservesDefaultAuthorizePolicy(ctor.getInitializer().getTarget())
+}
+
+private predicate usesDefaultAuthorizePolicy(Attribute attribute) {
+  not exists(attribute.getNamedArgument("Roles")) and
+  (
+    isCoreAuthorizeType(attribute.getType()) and not exists(attribute.getConstructorArgument(0))
+    or
+    not isCoreAuthorizeType(attribute.getType()) and
+    forex(Constructor ctor | ctor = attribute.getType().getAConstructor() |
+      preservesDefaultAuthorizePolicy(ctor)
+    )
+  )
+}
+
 private predicate coreAttributeRequiresAuthentication(Attribute attribute) {
   exists(string policy |
-    policy =
-      [attribute.getNamedArgument("Policy"), attribute.getConstructorArgument(0)]
-          .(StringLiteral)
-          .getValue() and
+    policy = getStringConstant(attribute.getNamedArgument("Policy")) and
     namedPolicyRequiresAuthentication(policy)
   )
   or
-  exists(string roles |
-    roles = attribute.getNamedArgument("Roles").(StringLiteral).getValue() and
-    roles.regexpMatch(".*[^ ,].*")
-  )
-  or
   not exists(attribute.getNamedArgument("Policy")) and
-  not exists(attribute.getConstructorArgument(0)) and
-  defaultPolicyRequiresAuthentication()
+  (
+    isCoreAuthorizeType(attribute.getType()) and
+    namedPolicyRequiresAuthentication(getStringConstant(attribute.getConstructorArgument(0)))
+    or
+    usesDefaultAuthorizePolicy(attribute) and defaultPolicyRequiresAuthentication()
+  )
+}
+
+private string getStringConstant(Expr expression) {
+  expression.getType() instanceof StringType and result = expression.getValue()
 }
 
 /** Holds if `a` supplies anonymous metadata recognized by the action's framework. */
@@ -244,7 +282,11 @@ predicate isAllowAnonymousAttribute(ActionMethod action, Attribute a) {
 private predicate hasHttpAttribute(ActionMethod m, string attributeName) {
   exists(string ns |
     actionUsesFramework(m, ns) and
-    m.getOverridee*().getAnAttribute().getType().hasFullyQualifiedName(ns, attributeName)
+    m.getOverridee*()
+        .getAnAttribute()
+        .getType()
+        .getABaseType*()
+        .hasFullyQualifiedName(ns, attributeName)
   )
 }
 
@@ -275,18 +317,30 @@ private predicate hasAcceptedVerb(ActionMethod m, string verb) {
 }
 
 /**
- * Holds if `m` is an action of a classic Web API controller that has no HTTP method attribute, so
- * that the framework selects the HTTP method from the prefix of the name of the action.
+ * Holds if `m` is a classic Web API action without an explicit HTTP method attribute.
  */
-bindingset[verbPrefix]
-private predicate hasConventionBasedVerb(ActionMethod m, string verbPrefix) {
+private predicate usesWebApiVerbConvention(ActionMethod m) {
   m = any(SystemWebHttp::ApiController c).getAnActionMethod() and
   not hasHttpAttribute(m,
     [
       "HttpGetAttribute", "HttpPostAttribute", "HttpPutAttribute", "HttpDeleteAttribute",
       "HttpPatchAttribute", "HttpHeadAttribute", "HttpOptionsAttribute", "AcceptVerbsAttribute"
-    ]) and
+    ])
+}
+
+bindingset[verbPrefix]
+private predicate hasVerbPrefix(ActionMethod m, string verbPrefix) {
   m.getName().toLowerCase().matches(verbPrefix + "%")
+}
+
+/** Holds if classic Web API selects a mutating verb by prefix or defaults the action to POST. */
+private predicate hasMutatingWebApiVerb(ActionMethod m) {
+  usesWebApiVerbConvention(m) and
+  (
+    hasVerbPrefix(m, ["post", "put", "patch", "delete"])
+    or
+    not hasVerbPrefix(m, ["get", "head", "options"])
+  )
 }
 
 /**
@@ -300,21 +354,52 @@ predicate hasMutatingHttpVerb(ActionMethod m) {
   or
   hasAcceptedVerb(m, ["post", "put", "patch", "delete"])
   or
-  hasConventionBasedVerb(m, ["post", "put", "patch", "delete"])
+  hasMutatingWebApiVerb(m)
 }
 
-/** Holds if an HTTP method attribute allows `m` to handle GET. */
+/** Holds if an HTTP method attribute or framework convention selects GET. */
 predicate hasHttpGet(ActionMethod m) {
-  hasHttpAttribute(m, "HttpGetAttribute") or hasAcceptedVerb(m, "get")
+  hasHttpAttribute(m, "HttpGetAttribute")
+  or
+  hasAcceptedVerb(m, "get")
+  or
+  usesWebApiVerbConvention(m) and hasVerbPrefix(m, "get")
 }
 
-private predicate isViewOrNotFoundResult(Expr e) {
+private predicate isViewResult(Expr e) {
   e.getType()
       .(ValueOrRefType)
-      .hasName([
-          "ViewResult", "PartialViewResult", "ViewResultBase", "NotFoundResult",
-          "NotFoundObjectResult", "HttpNotFoundResult"
-        ])
+      .hasFullyQualifiedName(["Microsoft.AspNetCore.Mvc", "System.Web.Mvc"],
+        ["ViewResult", "PartialViewResult", "ViewResultBase"])
+}
+
+private predicate isViewOrErrorResult(Expr e) {
+  isViewResult(e)
+  or
+  e.getType()
+      .(ValueOrRefType)
+      .hasFullyQualifiedName("Microsoft.AspNetCore.Mvc",
+        ["NotFoundResult", "NotFoundObjectResult", "BadRequestResult", "BadRequestObjectResult"])
+  or
+  e.getType().(ValueOrRefType).hasFullyQualifiedName("System.Web.Mvc", "HttpNotFoundResult")
+  or
+  e.getType().(ValueOrRefType).hasFullyQualifiedName("System.Web.Mvc", "HttpStatusCodeResult") and
+  e.(ObjectCreation).getArgument(0).getIntValue() = [400 .. 599]
+}
+
+private predicate writesPresentationData(Assignment assignment) {
+  exists(PropertyRead read, string propertyName |
+    read.getProperty()
+        .hasFullyQualifiedName(["Microsoft.AspNetCore.Mvc", "System.Web.Mvc"],
+          ["Controller", "ControllerBase"], propertyName) and
+    (
+      propertyName = "ViewData" and
+      DataFlow::localExprFlow(read, assignment.getLeftOperand().(IndexerWrite).getQualifier())
+      or
+      propertyName = "ViewBag" and
+      DataFlow::localExprFlow(read, assignment.getLeftOperand().(DynamicMemberWrite).getQualifier())
+    )
+  )
 }
 
 /**
@@ -323,9 +408,13 @@ private predicate isViewOrNotFoundResult(Expr e) {
  * nested inside a local initializer or a return expression.
  */
 predicate isReadOnlyViewAction(ActionMethod m) {
-  not exists(ExprStmt s | s.getEnclosingCallable() = m) and
+  not exists(ExprStmt s |
+    s.getEnclosingCallable() = m and not writesPresentationData(s.getExpr().(Assignment))
+  ) and
   not exists(Assignment write |
-    write.getEnclosingCallable() = m and write.getLeftOperand() instanceof AssignableMemberAccess
+    write.getEnclosingCallable() = m and
+    write.getLeftOperand() instanceof AssignableMemberAccess and
+    not writesPresentationData(write)
   ) and
   not exists(MethodCall call, string name |
     call.getEnclosingCallable() = m and
@@ -336,9 +425,10 @@ predicate isReadOnlyViewAction(ActionMethod m) {
     )
   ) and
   (
-    isViewOrNotFoundResult(m.getExpressionBody())
+    isViewResult(m.getExpressionBody())
     or
-    forex(ReturnStmt r | r.getEnclosingCallable() = m | isViewOrNotFoundResult(r.getExpr()))
+    exists(ReturnStmt r | r.getEnclosingCallable() = m and isViewResult(r.getExpr())) and
+    forall(ReturnStmt r | r.getEnclosingCallable() = m | isViewOrErrorResult(r.getExpr()))
   )
 }
 
@@ -349,13 +439,17 @@ predicate isReadOnlyViewAction(ActionMethod m) {
  */
 predicate isAuthenticationFlow(ActionMethod m) {
   splitWords(m.getName())
-      .regexpMatch("(.*_)?(log_?in|log_?on|log_?out|log_?off|sign_?in|sign_?up|sign_?out|register|authenticate|forgot_password)(_.*)?")
+      .regexpMatch("((external|two_factor)_)?(log_?in|log_?on|log_?out|log_?off|sign_?in|sign_?up|sign_?out|register|authenticate|forgot_password)(_async|_confirmation|_callback)?")
   or
   splitWords(m.getName())
       .regexpMatch("(reset|confirm|verify)_(password|e_?mail|phone(_number)?|account)(_.*)?")
   or
   splitWords(m.getName())
-      .regexpMatch("((get|create|issue|refresh|request)_)?((access|refresh|auth|bearer|jwt)_)?token|(.*_)?callback|challenge|error")
+      .regexpMatch("((get|create|issue|refresh|request)_)?((access|refresh|auth|bearer|jwt)_)?token|((external_login|oauth|openid_connect|authentication)_)?callback|challenge|error")
+}
+
+private predicate alwaysExecutes(Expr expression) {
+  expression.getControlFlowNode().postDominates(expression.getEnclosingCallable().getEntryPoint())
 }
 
 private predicate isFilterCollectionFor(Type t, ActionMethod action) {
@@ -371,7 +465,7 @@ private predicate isFilterCollectionFor(Type t, ActionMethod action) {
   )
 }
 
-private predicate isRegisteredMvcOptions(Expr options, MethodCall add) {
+private predicate isRegisteredMvcOptions(Expr options) {
   exists(MethodCall register, AnonymousFunctionExpr configure, Parameter parameter |
     register
         .getTarget()
@@ -381,28 +475,105 @@ private predicate isRegisteredMvcOptions(Expr options, MethodCall add) {
     parameter = configure.getParameter(0) and
     parameter.getType().hasFullyQualifiedName("Microsoft.AspNetCore.Mvc", "MvcOptions") and
     DataFlow::localFlow(DataFlow::parameterNode(parameter), DataFlow::exprNode(options)) and
-    add.getControlFlowNode().postDominates(configure.getEntryPoint())
+    alwaysExecutes(register)
+  )
+}
+
+private predicate flowsIntoRegistration(Expr source, Expr receiver) {
+  DataFlow::localExprFlow(source, receiver)
+  or
+  exists(MethodCall call, Parameter parameter |
+    parameter = call.getTarget().getAParameter() and
+    alwaysExecutes(call) and
+    flowsIntoRegistration(source, call.getArgumentForParameter(parameter)) and
+    DataFlow::localFlow(DataFlow::parameterNode(parameter), DataFlow::exprNode(receiver))
+  )
+}
+
+private predicate isClassicWebApiConfiguration(Expr configuration) {
+  exists(PropertyRead singleton |
+    singleton
+        .getProperty()
+        .hasFullyQualifiedName("System.Web.Http", "GlobalConfiguration", "Configuration") and
+    flowsIntoRegistration(singleton, configuration)
+  )
+  or
+  exists(MethodCall register, Parameter parameter |
+    register
+        .getTarget()
+        .hasFullyQualifiedName("System.Web.Http", "GlobalConfiguration", "Configure") and
+    alwaysExecutes(register) and
+    (
+      parameter = register.getArgument(0).stripImplicit().(AnonymousFunctionExpr).getParameter(0)
+      or
+      parameter =
+        register
+            .getArgument(0)
+            .(DelegateCreation)
+            .getArgument()
+            .(MethodAccess)
+            .getTarget()
+            .getParameter(0)
+    ) and
+    DataFlow::localFlow(DataFlow::parameterNode(parameter), DataFlow::exprNode(configuration))
+  )
+}
+
+private PropertyRead getCoreFilterCollection(MethodCall call) {
+  result.getProperty().hasFullyQualifiedName("Microsoft.AspNetCore.Mvc", "MvcOptions", "Filters") and
+  DataFlow::localExprFlow(result, call.getQualifier())
+}
+
+private predicate isClassicGlobalFilterReceiver(MethodCall call) {
+  exists(PropertyRead filters |
+    (
+      filters.getProperty().hasFullyQualifiedName("System.Web.Mvc", "GlobalFilters", "Filters")
+      or
+      filters.getProperty().hasFullyQualifiedName("System.Web.Http", "HttpConfiguration", "Filters") and
+      isClassicWebApiConfiguration(filters.getQualifier())
+    ) and
+    flowsIntoRegistration(filters, call.getQualifier())
   )
 }
 
 private predicate isGlobalFilterReceiver(MethodCall add) {
-  exists(PropertyRead filters, Property property |
-    property = filters.getProperty() and
-    property.hasName("Filters") and
-    DataFlow::localExprFlow(filters, add.getQualifier()) and
-    (
-      property.getDeclaringType().hasFullyQualifiedName("System.Web.Mvc", "GlobalFilters")
-      or
-      property.getDeclaringType().hasFullyQualifiedName("System.Web.Http", "HttpConfiguration") and
-      filters
-          .getQualifier()
-          .(PropertyRead)
-          .getProperty()
-          .hasFullyQualifiedName("System.Web.Http", "GlobalConfiguration", "Configuration")
-      or
-      property.getDeclaringType().hasFullyQualifiedName("Microsoft.AspNetCore.Mvc", "MvcOptions") and
-      isRegisteredMvcOptions(filters.getQualifier(), add)
-    )
+  alwaysExecutes(add) and
+  (
+    isClassicGlobalFilterReceiver(add)
+    or
+    isRegisteredMvcOptions(getCoreFilterCollection(add).getQualifier())
+  )
+}
+
+private predicate sharesGlobalFilterCollection(MethodCall add, MethodCall change) {
+  getCoreFilterCollection(add) = getCoreFilterCollection(change)
+  or
+  exists(Parameter options |
+    DataFlow::localFlow(DataFlow::parameterNode(options),
+      DataFlow::exprNode(getCoreFilterCollection(add).getQualifier())) and
+    DataFlow::localFlow(DataFlow::parameterNode(options),
+      DataFlow::exprNode(getCoreFilterCollection(change).getQualifier()))
+  )
+  or
+  isClassicGlobalFilterReceiver(add) and
+  isClassicGlobalFilterReceiver(change) and
+  add.getQualifier().getType() = change.getQualifier().getType()
+}
+
+private predicate mayRemoveAuthorizationFilter(MethodCall add, ObjectCreation filter) {
+  exists(MethodCall change |
+    change.getTarget().hasName("Remove") and
+    DataFlow::localExprFlow(filter, change.getArgument(0)) and
+    change.reachableFrom(add) and
+    sharesGlobalFilterCollection(add, change)
+  )
+}
+
+private predicate mayClearAuthorizationFilters(MethodCall add) {
+  exists(MethodCall clear |
+    clear.getTarget().hasName("Clear") and
+    clear.reachableFrom(add) and
+    sharesGlobalFilterCollection(add, clear)
   )
 }
 
@@ -424,7 +595,7 @@ private predicate filterRequiresAuthentication(ObjectCreation filter, ActionMeth
       or
       isEnforcingPolicy(filter.getArgument(0))
       or
-      namedPolicyRequiresAuthentication(filter.getArgument(0).(StringLiteral).getValue())
+      namedPolicyRequiresAuthentication(getStringConstant(filter.getArgument(0)))
     )
   else isKnownAuthorizationFilter(filter.getObjectType())
 }
@@ -436,7 +607,9 @@ private predicate hasGlobalAuthorizationFilter(ActionMethod action) {
     isFilterCollectionFor(mc.getQualifier().getType(), action) and
     isGlobalFilterReceiver(mc) and
     filterRequiresAuthentication(oc, action) and
-    DataFlow::localExprFlow(oc, mc.getAnArgument())
+    DataFlow::localExprFlow(oc, mc.getAnArgument()) and
+    not mayRemoveAuthorizationFilter(mc, oc) and
+    not mayClearAuthorizationFilters(mc)
   )
   or
   exists(MethodCall mc, ConstructedMethod target |
@@ -450,7 +623,8 @@ private predicate hasGlobalAuthorizationFilter(ActionMethod action) {
     target
         .getTypeArgument(0)
         .hasFullyQualifiedName("Microsoft.AspNetCore.Mvc.Authorization", "AuthorizeFilter") and
-    defaultPolicyRequiresAuthentication()
+    defaultPolicyRequiresAuthentication() and
+    not mayClearAuthorizationFilters(mc)
   )
 }
 
@@ -495,6 +669,9 @@ private class ControllerMappingCall extends MethodCall {
   /** Holds if anonymous endpoint metadata can apply to this mapping. */
   predicate mayAllowAnonymous() { exists(this.getAuthorizationConvention("AllowAnonymous")) }
 
+  /** Holds if any explicit authorization metadata can replace fallback policy on this mapping. */
+  predicate maySelectPolicy() { exists(this.getAuthorizationConvention("RequireAuthorization")) }
+
   /** Holds if a policy requiring authentication is applied on every normal path from the mapping. */
   predicate requiresAuthorization() {
     exists(EndpointAuthorizationConventionCall ra |
@@ -506,9 +683,9 @@ private class ControllerMappingCall extends MethodCall {
           argument = ra.getArgumentForParameter(ra.getTarget().getParameter(1)) and
           (
             isEnforcingPolicy(argument) or
-            namedPolicyRequiresAuthentication([
-                argument, argument.(ArrayCreation).getInitializer().getAnElement()
-              ].(StringLiteral).getValue())
+            namedPolicyRequiresAuthentication(getStringConstant([
+                  argument, argument.(ArrayCreation).getInitializer().getAnElement()
+                ]))
           )
         )
       ) and
@@ -663,6 +840,7 @@ private predicate sharePolicyReceiver(Expr first, Expr second) {
 bindingset[name]
 private predicate getEffectivePolicyAssignment(string name, Expr site, Expr value) {
   getPolicyAssignment(name, site, value) and
+  exists(getPolicyRegistration(site)) and
   not exists(Expr later |
     getPolicyAssignment(name, later, _) and
     site.getEnclosingCallable() = later.getEnclosingCallable() and
@@ -681,7 +859,10 @@ private predicate isEnforcingPolicy(Expr policy) {
   isExplicitEnforcingPolicy(policy)
   or
   isAuthorizationOptionsProperty(policy.(PropertyAccess), "DefaultPolicy") and
-  forall(Expr value | getPolicyAssignment("DefaultPolicy", _, value) |
+  exists(getAuthorizationOptionsRegistration(policy.(PropertyAccess).getQualifier())) and
+  forall(Expr value, Expr site |
+    getPolicyAssignment("DefaultPolicy", site, value) and exists(getPolicyRegistration(site))
+  |
     isExplicitEnforcingPolicy(value)
   )
   or
@@ -699,7 +880,8 @@ private predicate getNamedPolicy(string name, Expr policy) {
       isAuthorizationBuilderRegistration(registration,
         ["AddPolicy", "AddDefaultPolicy", "AddFallbackPolicy"])
     ) and
-    name = registration.getArgument(0).(StringLiteral).getValue() and
+    exists(getPolicyRegistration(registration)) and
+    name = getStringConstant(registration.getArgument(0)) and
     policy = registration.getArgument(1)
   )
 }
@@ -728,21 +910,20 @@ private predicate authorizationBuilderFlowsFrom(MethodCall register, Expr receiv
   )
 }
 
-private predicate isRegisteredFallbackWrite(Expr site) {
-  exists(Assignment write, MethodCall register, AnonymousFunctionExpr configure, Parameter options |
-    site = write and
-    isAuthorizationServiceCall(register, "AddAuthorization") and
-    configure = register.getAnArgument().stripImplicit() and
+private MethodCall getAuthorizationOptionsRegistration(Expr receiver) {
+  exists(AnonymousFunctionExpr configure, Parameter options |
+    isAuthorizationServiceCall(result, "AddAuthorization") and
+    configure = result.getAnArgument().stripImplicit() and
     options = configure.getParameter(0) and
-    DataFlow::localFlow(DataFlow::parameterNode(options),
-      DataFlow::exprNode(write.getLeftOperand().(PropertyAccess).getQualifier()))
+    DataFlow::localFlow(DataFlow::parameterNode(options), DataFlow::exprNode(receiver))
   )
+}
+
+private MethodCall getPolicyRegistration(Expr site) {
+  result = getAuthorizationOptionsRegistration(getPolicyReceiver(site))
   or
-  exists(MethodCall set, MethodCall register |
-    site = set and
-    isAuthorizationServiceCall(register, "AddAuthorizationBuilder") and
-    authorizationBuilderFlowsFrom(register, set.getQualifier())
-  )
+  isAuthorizationServiceCall(result, "AddAuthorizationBuilder") and
+  authorizationBuilderFlowsFrom(result, site.(MethodCall).getQualifier())
 }
 
 private predicate hasASPNetCoreAuthorizationMiddleware(ControllerMappingCall mapping) {
@@ -782,8 +963,8 @@ private predicate hasASPNetCoreAuthorizationMiddleware(ControllerMappingCall map
 private predicate hasEnforcingFallbackPolicy() {
   exists(Expr site |
     getEffectivePolicyAssignment("FallbackPolicy", site, _) and
-    isRegisteredFallbackWrite(site) and
-    site.getControlFlowNode().postDominates(site.getEnclosingCallable().getEntryPoint())
+    alwaysExecutes(getPolicyRegistration(site)) and
+    alwaysExecutes(site)
   ) and
   forall(Expr value | getEffectivePolicyAssignment("FallbackPolicy", _, value) |
     isEnforcingPolicy(value)
@@ -791,10 +972,21 @@ private predicate hasEnforcingFallbackPolicy() {
   forex(ControllerMappingCall m | any() | hasASPNetCoreAuthorizationMiddleware(m))
 }
 
+/** Holds if the effective endpoint metadata can rely on the enforcing fallback policy. */
+predicate hasFallbackAuthorizationPolicy(ActionMethod action, Class controller) {
+  isCoreAction(action) and
+  hasEnforcingFallbackPolicy() and
+  not getAnApplicableAttribute(action, controller)
+      .getType()
+      .getABaseType*()
+      .hasFullyQualifiedName("Microsoft.AspNetCore.Authorization", "IAuthorizeData") and
+  not exists(ControllerMappingCall m | m.maySelectPolicy() and not m.requiresAuthorization())
+}
+
 /**
  * Holds if the application configures authorization globally, for example by registering an
  * `AuthorizeFilter` or a global `[Authorize]` filter, calling `RequireAuthorization()` on every
- * controller endpoint mapping, or setting an enforcing authorization `FallbackPolicy`.
+ * controller endpoint mapping.
  *
  * This assumes that a database holds a single application. A mapping only counts when no other
  * controller endpoint mapping of the database lacks `RequireAuthorization()`.
@@ -806,7 +998,5 @@ predicate hasGlobalAuthorizationPolicy(ActionMethod action) {
   (
     exists(ControllerMappingCall m | m.requiresAuthorization()) and
     not exists(ControllerMappingCall m | not m.requiresAuthorization())
-    or
-    hasEnforcingFallbackPolicy()
   )
 }

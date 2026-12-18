@@ -22,6 +22,11 @@ namespace Lookalikes
     // Derives from the framework authorization attribute: a real requirement.
     public class CustomAuthorizeAttribute : AuthorizeAttribute { }
 
+    public class AuditAuthorizeAttribute : AuthorizeAttribute
+    {
+        public AuditAuthorizeAttribute(string label) { }
+    }
+
     // A no-op implementation of an authorization filter interface.
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
     public class SessionRequiredAttribute : Attribute, IAuthorizationFilter
@@ -106,6 +111,8 @@ namespace Lookalikes
 
     public class PolicySetup
     {
+        private const string MemberPolicy = "Member";
+
         public void ConfigureServices(IServiceCollection services)
         {
             var display = new AuthorizationPolicyBuilder().RequireAssertion(_ => true).Build();
@@ -113,7 +120,7 @@ namespace Lookalikes
             services.AddAuthorization(options =>
             {
                 options.AddPolicy("Display", display);
-                options.AddPolicy("Member", authenticated);
+                options.AddPolicy(MemberPolicy, authenticated);
             });
             services.AddControllers(options =>
                 options.Filters.Add(new Microsoft.AspNetCore.Mvc.Authorization.AuthorizeFilter(display)));
@@ -129,5 +136,46 @@ namespace Lookalikes
         [Authorize(Policy = "Member")]
         [HttpPost]
         public IActionResult SaveMember() => Ok(null);
+
+        [Authorize(Roles = "Viewer")]
+        [HttpPost]
+        public IActionResult SaveForRole() => Ok(null); // $ Alert[cs/web/missing-authentication-state-changing-action]
+
+        [Authorize]
+        [HttpPost]
+        public IActionResult SaveForMember() => Ok(null);
+
+        [AuditAuthorize("audit label")]
+        [HttpPost]
+        public IActionResult SaveWithAudit() => Ok(null);
+    }
+
+    public abstract class CatalogActions : Controller
+    {
+        [HttpPost]
+        public IActionResult SaveCatalogItem() => Ok(null);
+    }
+
+    [Authorize]
+    public class CatalogController : CatalogActions { }
+
+    public abstract class SharedActions : Controller
+    {
+        [HttpPost]
+        public IActionResult SaveSharedItem() => Ok(null); // $ Alert[cs/web/missing-authentication-state-changing-action]
+    }
+
+    [Authorize]
+    public class PrivateItemsController : SharedActions { }
+
+    public class PublicItemsController : SharedActions { }
+
+    public class DetachedPolicyOptions
+    {
+        public void CreateOptions()
+        {
+            var options = new AuthorizationOptions();
+            options.DefaultPolicy = new AuthorizationPolicyBuilder().RequireAssertion(_ => true).Build();
+        }
     }
 }

@@ -59,5 +59,17 @@ namespace NameExemptions
             _backend.Run("token");
             return Ok(null);
         }
+
+        [HttpPost]
+        public IActionResult UpdateCashRegister() => Ok(null); // $ Alert[cs/web/missing-authentication-state-changing-action]
+
+        [HttpPost]
+        public IActionResult DeleteLoginHistory() => Ok(null); // $ Alert[cs/web/missing-authentication-state-changing-action]
+
+        [HttpPost]
+        public IActionResult DeleteCallback() => Ok(null); // $ Alert[cs/web/missing-authentication-state-changing-action]
+
+        [HttpPost]
+        public IActionResult ExternalLoginCallback() => Ok(null);
     }
 }

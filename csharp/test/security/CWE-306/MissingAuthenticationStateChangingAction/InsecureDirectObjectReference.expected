@@ -3,5 +3,6 @@
 | CommentsController.cs:45:30:45:33 | Edit | This method may be missing authorization checks for which users can access the resource of the provided ID. |
 | CommentsController.cs:58:30:58:44 | DeleteConfirmed | This method may be missing authorization checks for which users can access the resource of the provided ID. |
 | ReadOnlyForms.cs:27:30:27:33 | Edit | This method may be missing authorization checks for which users can access the resource of the provided ID. |
-| ReadOnlyForms.cs:38:30:38:35 | Delete | This method may be missing authorization checks for which users can access the resource of the provided ID. |
-| ReadOnlyForms.cs:44:30:44:45 | DeleteAndDisplay | This method may be missing authorization checks for which users can access the resource of the provided ID. |
+| ReadOnlyForms.cs:37:30:37:37 | EditCard | This method may be missing authorization checks for which users can access the resource of the provided ID. |
+| ReadOnlyForms.cs:47:30:47:35 | Delete | This method may be missing authorization checks for which users can access the resource of the provided ID. |
+| ReadOnlyForms.cs:53:30:53:45 | DeleteAndDisplay | This method may be missing authorization checks for which users can access the resource of the provided ID. |

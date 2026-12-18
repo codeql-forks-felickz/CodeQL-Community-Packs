@@ -18,24 +18,10 @@
  */
 
 import csharp
-import semmle.code.csharp.frameworks.microsoft.AspNetCore
+import AccessControl.AccessControlCoverage
 import semmle.code.csharp.frameworks.system.web.Http as SystemWebHttp
 import semmle.code.csharp.frameworks.system.web.Mvc as SystemWebMvc
-import AccessControl.AccessControlCoverage
 private import semmle.code.csharp.security.auth.MissingFunctionLevelAccessControlQuery as MissingAccessControl
-
-/** Holds if `m` has an `[AllowAnonymous]` attribute, on itself, its controller or a base class. */
-predicate isAllowedAnonymously(ActionMethod m) {
-  isAllowAnonymousAttribute(m, getAnApplicableAttribute(m))
-}
-
-/**
- * Holds if an authorization requirement applies to `m`: an authorization attribute, or a global
- * policy. `[AllowAnonymous]` bypasses such a requirement.
- */
-predicate hasAuthorizationRequirement(ActionMethod m) {
-  isAuthorizationAttribute(m, getAnApplicableAttribute(m)) or hasGlobalAuthorizationPolicy(m)
-}
 
 private class ClassicMvcActionMethod extends ActionMethod {
   ClassicMvcActionMethod() { this = any(SystemWebMvc::Controller c).getAnActionMethod() }
@@ -45,15 +31,24 @@ private class ClassicWebApiActionMethod extends ActionMethod {
   ClassicWebApiActionMethod() { this = any(SystemWebHttp::ApiController c).getAnActionMethod() }
 }
 
-from ActionMethod m, string msg
+/** Holds if `m` has an `[AllowAnonymous]` attribute, on itself, its controller or a base class. */
+predicate isAllowedAnonymously(ActionMethod m, Class controller) {
+  isAllowAnonymousAttribute(m, getAnApplicableAttribute(m, controller))
+}
+
+/**
+ * Holds if an authorization requirement applies to `m`: an authorization attribute, or a global
+ * policy. `[AllowAnonymous]` bypasses such a requirement.
+ */
+predicate hasAuthorizationRequirement(ActionMethod m, Class controller) {
+  isAuthorizationAttribute(m, getAnApplicableAttribute(m, controller)) or
+  hasGlobalAuthorizationPolicy(m) or
+  hasFallbackAuthorizationPolicy(m, controller)
+}
+
+from ActionMethod m, Class controller, string msg
 where
-  (
-    m = any(MicrosoftAspNetCoreMvcController c).getAnActionMethod()
-    or
-    m instanceof ClassicMvcActionMethod
-    or
-    m instanceof ClassicWebApiActionMethod
-  ) and
+  controller = getAnExposingController(m) and
   (
     hasMutatingHttpVerb(m)
     or
@@ -66,13 +61,13 @@ where
   // A `Web.config` rule that denies anonymous users also applies to `[AllowAnonymous]` actions.
   not MissingAccessControl::hasAuthViaXml(m) and
   (
-    (not hasAuthorizationRequirement(m) or hasAnonymousControllerMapping(m)) and
+    (not hasAuthorizationRequirement(m, controller) or hasAnonymousControllerMapping(m)) and
     msg = "This state-changing action can be invoked without authentication."
     or
     // `[AllowAnonymous]` overrides the authorization of an action that acts on an existing
     // resource selected by ID.
-    isAllowedAnonymously(m) and
-    hasAuthorizationRequirement(m) and
+    isAllowedAnonymously(m, controller) and
+    hasAuthorizationRequirement(m, controller) and
     not hasAnonymousControllerMapping(m) and
     hasIdParameter(m) and
     msg =

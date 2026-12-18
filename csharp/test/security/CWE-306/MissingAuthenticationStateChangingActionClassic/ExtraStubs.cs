@@ -14,6 +14,11 @@ namespace System.Web.Mvc
     public class HttpDeleteAttribute : ActionMethodSelectorAttribute { }
 
     public class HttpNotFoundResult : ActionResult { }
+
+    public class HttpStatusCodeResult : ActionResult
+    {
+        public HttpStatusCodeResult(int statusCode) { }
+    }
 }
 
 namespace System.Web.Http
