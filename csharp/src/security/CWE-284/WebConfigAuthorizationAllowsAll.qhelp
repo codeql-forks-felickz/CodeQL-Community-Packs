@@ -1,0 +1,46 @@
+<!DOCTYPE qhelp PUBLIC
+"-//Semmle//qhelp//EN"
+"qhelp.dtd">
+<qhelp>
+
+<overview>
+<p>In ASP.NET, <code>&lt;authorization&gt;</code> rules in <code>Web.config</code> decide which users can request a resource. The first rule that matches the user applies, and a rule's <code>verbs</code> attribute limits the HTTP methods it matches. A broad allow rule can permit anonymous access even when Forms or Windows authentication is configured.</p>
+<p>This query reports root <code>&lt;allow users="*" /&gt;</code> and <code>&lt;allow users="?" /&gt;</code> rules in <code>Web.config</code> files that configure Forms or Windows authentication at the root and do not have earlier deny rules covering all the allowed verbs.</p>
+<p>The query examines each file independently. It does not determine whether a file is at the application root, model inherited configuration or evaluate location-specific rules, application code, or other authorization mechanisms. Consequently, an alert does not establish that a particular resource is accessible anonymously. It does not detect authentication inherited from another file.</p>
+</overview>
+
+<recommendation>
+<p>Deny anonymous users by default, and use <code>&lt;location&gt;</code> elements to allow anonymous access only to the pages that need it, such as the login page.</p>
+</recommendation>
+
+<example>
+<p>The following configuration allows anonymous access to the whole application:</p>
+<sample language="xml">&lt;system.web&gt;
+  &lt;authentication mode="Forms" /&gt;
+  &lt;authorization&gt;
+    &lt;allow users="*" /&gt; &lt;!-- BAD --&gt;
+  &lt;/authorization&gt;
+&lt;/system.web&gt;</sample>
+<p>Denying anonymous users fixes the problem:</p>
+<sample language="xml">&lt;system.web&gt;
+  &lt;authentication mode="Forms" /&gt;
+  &lt;authorization&gt;
+    &lt;deny users="?" /&gt;
+  &lt;/authorization&gt;
+&lt;/system.web&gt;
+&lt;location path="Login.aspx"&gt;
+  &lt;system.web&gt;
+    &lt;authorization&gt;
+      &lt;allow users="*" /&gt;
+    &lt;/authorization&gt;
+  &lt;/system.web&gt;
+&lt;/location&gt;</sample>
+</example>
+
+<references>
+<li>Microsoft Learn: <a href="https://learn.microsoft.com/en-us/previous-versions/dotnet/netframework-4.0/8d82143t(v=vs.100)">authorization element (ASP.NET Settings Schema)</a>.</li>
+<li>Common Weakness Enumeration: <a href="https://cwe.mitre.org/data/definitions/284.html">CWE-284</a>.</li>
+<li>Common Weakness Enumeration: <a href="https://cwe.mitre.org/data/definitions/862.html">CWE-862</a>.</li>
+</references>
+
+</qhelp>
