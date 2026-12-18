@@ -8,7 +8,8 @@ namespace GlobalFilterGeneric
     {
         public void Configure(IServiceCollection services)
         {
-            services.AddControllers(options => options.Filters.Add<AuthorizeFilter>());
+            services.AddControllers();
+            services.PostConfigure<MvcOptions>(options => options.Filters.Add<AuthorizeFilter>());
         }
     }
 

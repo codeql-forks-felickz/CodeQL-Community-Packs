@@ -1,4 +1,7 @@
-| ClassicForms.cs:17:25:17:28 | Save | This state-changing action can be invoked without authentication. |
-| ClassicForms.cs:21:25:21:30 | Create | This state-changing action can be invoked without authentication. |
-| ClassicForms.cs:42:25:42:33 | SaveLabel | This state-changing action can be invoked without authentication. |
-| ClassicForms.cs:57:25:57:34 | SavePublic | This state-changing action can be invoked without authentication. |
+| ClassicForms.cs:18:25:18:28 | Save | This state-changing action can be invoked without authentication. |
+| ClassicForms.cs:22:25:22:30 | Create | This state-changing action can be invoked without authentication. |
+| ClassicForms.cs:43:25:43:33 | SaveLabel | This state-changing action can be invoked without authentication. |
+| ClassicForms.cs:58:25:58:34 | SavePublic | This state-changing action can be invoked without authentication. |
+| ClassicForms.cs:77:25:77:47 | SaveWithAnonymousDemand | This state-changing action can be invoked without authentication. |
+| ClassicForms.cs:80:25:80:50 | SaveWithUnrestrictedDemand | This state-changing action can be invoked without authentication. |
+| ClassicForms.cs:102:19:102:26 | PostItem | This state-changing action can be invoked without authentication. |

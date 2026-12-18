@@ -96,14 +96,14 @@ namespace Lookalikes
         [HttpPost]
         public IActionResult SaveCatalog() // $ Alert[cs/web/missing-authentication-state-changing-action]
         {
-            db.Items.Save("fixed item");
+            db.AuthenticationEvents.Save("fixed item");
             return Ok(null);
         }
     }
 
     public class AuthDbContext
     {
-        public AuthorStore Items { get; } = new AuthorStore();
+        public AuthorStore AuthenticationEvents { get; } = new AuthorStore();
     }
 
     public class DetachedFilters
@@ -167,6 +167,14 @@ namespace Lookalikes
         [Authorize(Policy = "Updated")]
         [HttpPost]
         public IActionResult SaveUpdated() => Ok(null); // $ Alert[cs/web/missing-authentication-state-changing-action]
+
+        [Authorize(Policy = " \t", Roles = null)]
+        [HttpPost]
+        public IActionResult SaveWithDefaultPolicy() => Ok(null);
+
+        [Authorize("")]
+        [HttpPost]
+        public IActionResult SaveWithEmptyPolicy() => Ok(null);
     }
 
     public abstract class CatalogActions : Controller

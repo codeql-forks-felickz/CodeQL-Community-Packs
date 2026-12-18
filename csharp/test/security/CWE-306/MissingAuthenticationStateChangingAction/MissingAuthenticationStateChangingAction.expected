@@ -14,8 +14,8 @@
 | AuthorLookalikes.cs:145:30:145:40 | SaveDisplay | This state-changing action can be invoked without authentication. |
 | AuthorLookalikes.cs:153:30:153:40 | SaveForRole | This state-changing action can be invoked without authentication. |
 | AuthorLookalikes.cs:169:30:169:40 | SaveUpdated | This state-changing action can be invoked without authentication. |
-| AuthorLookalikes.cs:184:30:184:43 | SaveSharedItem | This state-changing action can be invoked without authentication. |
-| AuthorLookalikes.cs:196:30:196:38 | SaveLocal | This state-changing action can be invoked without authentication. |
+| AuthorLookalikes.cs:192:30:192:43 | SaveSharedItem | This state-changing action can be invoked without authentication. |
+| AuthorLookalikes.cs:204:30:204:38 | SaveLocal | This state-changing action can be invoked without authentication. |
 | BlogEntriesController.cs:37:42:37:47 | Create | This state-changing action can be invoked without authentication. |
 | BlogEntriesController.cs:47:42:47:45 | Edit | This state-changing action can be invoked without authentication. |
 | BlogEntriesController.cs:68:42:68:56 | DeleteConfirmed | This state-changing action can be invoked without authentication. |

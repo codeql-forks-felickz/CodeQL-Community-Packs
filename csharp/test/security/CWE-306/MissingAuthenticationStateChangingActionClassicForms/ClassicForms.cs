@@ -1,3 +1,4 @@
+using System.Security.Permissions;
 using System.Web.Mvc;
 
 public class CreditCardsController : Controller
@@ -58,3 +59,45 @@ public abstract class PublicActions : Controller
 }
 
 public class PublicController : PublicActions { }
+
+public class DelegatingAuthorizeAttribute : AuthorizeAttribute
+{
+    protected override bool AuthorizeCore(System.Web.HttpContextBase context) => base.AuthorizeCore(context);
+}
+
+public class PermissionController : Controller
+{
+    [HttpPost, DelegatingAuthorize]
+    public ActionResult SaveUsingBase() => View();
+
+    [HttpPost, PrincipalPermission(SecurityAction.Demand)]
+    public ActionResult SaveWithDemand() => View();
+
+    [HttpPost, PrincipalPermission(SecurityAction.Demand, Authenticated = false)]
+    public ActionResult SaveWithAnonymousDemand() => View(); // $ Alert[cs/web/missing-authentication-state-changing-action]
+
+    [HttpPost, PrincipalPermission(SecurityAction.Demand, Unrestricted = true)]
+    public ActionResult SaveWithUnrestrictedDemand() => View(); // $ Alert[cs/web/missing-authentication-state-changing-action]
+}
+
+public class Startup
+{
+    public void Configure(bool protect)
+    {
+        if (protect)
+        {
+            AddMvcFilter();
+            System.Web.Http.GlobalConfiguration.Configure(AddWebApiFilter);
+        }
+    }
+
+    private static void AddMvcFilter() => GlobalFilters.Filters.Add(new AuthorizeAttribute());
+
+    private static void AddWebApiFilter(System.Web.Http.HttpConfiguration configuration) =>
+        configuration.Filters.Add(new System.Web.Http.AuthorizeAttribute());
+}
+
+public class ConditionalApiController : System.Web.Http.ApiController
+{
+    public object PostItem() => new object(); // $ Alert[cs/web/missing-authentication-state-changing-action]
+}

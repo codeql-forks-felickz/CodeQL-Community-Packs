@@ -6,7 +6,14 @@ public class Setup
 {
     public void ConfigureServices(IServiceCollection services)
     {
-        services.AddControllers(o => o.Filters.Add(typeof(AuthorizeFilter)));
+        services.AddControllers();
+        services.Configure<MvcOptions>(o =>
+        {
+            o.Filters.Add(typeof(AuthorizeFilter));
+            var anonymous = new AllowAnonymousFilter();
+            o.Filters.Add(anonymous);
+            o.Filters.Remove(anonymous);
+        });
     }
 }
 

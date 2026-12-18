@@ -33,6 +33,10 @@ namespace Classic
         // The global MVC filter protects this action but does not protect ItemsController.
         [System.Web.Mvc.HttpPost]
         public ActionResult SaveItem() => View();
+
+        [System.Web.Mvc.OverrideAuthorization]
+        [System.Web.Mvc.HttpPost]
+        public ActionResult SaveWithoutGlobalFilter() => View(); // $ Alert[cs/web/missing-authentication-state-changing-action]
     }
 
     [System.Web.Mvc.Authorize]
@@ -48,6 +52,15 @@ namespace Classic
             _store.Remove(id);
             return View();
         }
+
+        [System.Web.Mvc.OverrideAuthorization]
+        [System.Web.Mvc.HttpPost]
+        public ActionResult SaveWithoutControllerFilter() => View(); // $ Alert[cs/web/missing-authentication-state-changing-action]
+
+        [System.Web.Mvc.OverrideAuthorization]
+        [System.Web.Mvc.Authorize]
+        [System.Web.Mvc.HttpPost]
+        public ActionResult SaveWithReplacementFilter() => View();
     }
 
     public class ItemsController : System.Web.Http.ApiController

@@ -34,8 +34,8 @@ predicate isAllowedAnonymously(ActionMethod m, Class controller) {
  * policy. `[AllowAnonymous]` bypasses such a requirement.
  */
 predicate hasAuthorizationRequirement(ActionMethod m, Class controller) {
-  isAuthorizationAttribute(m, getAnApplicableAttribute(m, controller)) or
-  hasGlobalAuthorizationPolicy(m) or
+  hasEffectiveAuthorizationAttribute(m, controller) or
+  hasGlobalAuthorizationPolicy(m, controller) or
   hasFallbackAuthorizationPolicy(m, controller)
 }
 
@@ -52,14 +52,14 @@ where
   not checksCurrentUser(m) and
   m.hasNonEmptyBody() and
   (
-    (not hasAuthorizationRequirement(m, controller) or hasAnonymousControllerMapping(m)) and
+    (not hasAuthorizationRequirement(m, controller) or hasAnonymousControllerMapping(m, controller)) and
     msg = "This state-changing action can be invoked without authentication."
     or
     // `[AllowAnonymous]` overrides the authorization of an action that acts on an existing
     // resource selected by ID.
     isAllowedAnonymously(m, controller) and
     hasAuthorizationRequirement(m, controller) and
-    not hasAnonymousControllerMapping(m) and
+    not hasAnonymousControllerMapping(m, controller) and
     hasIdParameter(m) and
     msg =
       "This state-changing action is marked [AllowAnonymous], which overrides the authorization that otherwise applies to it."

@@ -63,13 +63,6 @@ private string splitWords(string s) {
         .toLowerCase()
 }
 
-/** Holds if `name` has a word that is specific to authentication or authorization. */
-bindingset[name]
-private predicate hasAuthenticationWord(string name) {
-  splitWords(name)
-      .regexpMatch("(.*_)?(auth|authenticat(e|ed|ion)|authoriz(e|ed|ation)|in_role)(_.*)?")
-}
-
 /**
  * Holds if `m` may perform a stateful action, such as editing, updating or deleting a resource.
  *
@@ -106,8 +99,7 @@ predicate hasIdParameter(ActionMethod m) { isIdParameter(m.getAParameter()) }
  * An expression that inspects the identity, roles or claims of the current caller, or that
  * performs an explicit authorization check.
  *
- * Only modeled identity types and members with an authentication-specific word in their name
- * qualify. Names of declaring types are not evidence of a current-user check.
+ * Only modeled identity types and authentication or authorization APIs qualify.
  */
 class CurrentUserCheck extends Expr {
   CurrentUserCheck() {
@@ -128,9 +120,11 @@ class CurrentUserCheck extends Expr {
         .(ValueOrRefType)
         .hasFullyQualifiedName("System.ServiceModel", ["ServiceSecurityContext", "OperationContext"])
     or
-    hasAuthenticationWord(this.(Call).getTarget().getName())
-    or
-    hasAuthenticationWord(this.(MemberAccess).getTarget().getName())
+    this.(MethodCall)
+        .getTarget()
+        .getAnUltimateImplementee*()
+        .hasFullyQualifiedName("Microsoft.AspNetCore.Authorization", "IAuthorizationService",
+          "AuthorizeAsync")
   }
 }
 
@@ -230,6 +224,29 @@ private predicate actionUsesFramework(ActionMethod action, string ns) {
   exists(getAnExposingClassicController(action, ns))
 }
 
+private predicate delegatesClassicAuthentication(Method method) {
+  method.hasName(["AuthorizeCore", "IsAuthorized"]) and
+  exists(MethodCall call, Method base |
+    base = method.getOverridee() and
+    call.getTarget() = base and
+    call.getQualifier() instanceof BaseAccess and
+    (
+      method.getExpressionBody() = call
+      or
+      exists(ReturnStmt ret, BlockStmt body |
+        method.getBody() = body and
+        ret = body.getAStmt() and
+        not exists(Stmt other | other = body.getAStmt() and other != ret) and
+        ret.getExpr() = call
+      )
+    ) and
+    forall(Parameter parameter | parameter = base.getAParameter() |
+      call.getArgumentForParameter(parameter).stripImplicit().(ParameterRead).getTarget() =
+        method.getParameter(parameter.getPosition())
+    )
+  )
+}
+
 private predicate preservesClassicAuthorization(ValueOrRefType type) {
   not exists(Method method |
     type.getABaseType*() = method.getDeclaringType() and
@@ -238,8 +255,18 @@ private predicate preservesClassicAuthorization(ValueOrRefType type) {
         .hasName([
             "AuthorizeCore", "IsAuthorized", "OnAuthorization", "OnAuthorizationAsync",
             "HandleUnauthorizedRequest"
-          ])
+          ]) and
+    not delegatesClassicAuthentication(method)
   )
+}
+
+private predicate isAuthenticatedPrincipalDemand(Attribute attribute) {
+  attribute
+      .getType()
+      .hasFullyQualifiedName("System.Security.Permissions", "PrincipalPermissionAttribute") and
+  attribute.getConstructorArgument(0).stripImplicit().(MemberAccess).getTarget().hasName("Demand") and
+  not attribute.getNamedArgument("Authenticated").getValue() = "false" and
+  not attribute.getNamedArgument("Unrestricted").getValue() = "true"
 }
 
 /**
@@ -258,9 +285,36 @@ predicate isAuthorizationAttribute(ActionMethod action, Attribute a) {
       or
       not isCoreAction(action) and preservesClassicAuthorization(a.getType())
     )
-    or
-    not isCoreAction(action) and
-    base.hasFullyQualifiedName("System.Security.Permissions", "PrincipalPermissionAttribute")
+  )
+  or
+  not isCoreAction(action) and isAuthenticatedPrincipalDemand(a)
+}
+
+private predicate isClassicAuthorizationOverride(ActionMethod action, Attribute attribute) {
+  exists(string ns |
+    ns = ["System.Web.Mvc", "System.Web.Http"] and
+    actionUsesFramework(action, ns) and
+    attribute.getType().getABaseType*().hasFullyQualifiedName(ns, "OverrideAuthorizationAttribute")
+  )
+}
+
+/** Holds if a modeled authorization attribute remains effective on this action. */
+predicate hasEffectiveAuthorizationAttribute(ActionMethod action, Class controller) {
+  exists(Attribute attribute |
+    attribute = getAnApplicableAttribute(action, controller) and
+    isAuthorizationAttribute(action, attribute) and
+    not hasLegacyCoreAnonymousFilter(action) and
+    (
+      attribute.getTarget() instanceof Method
+      or
+      isAuthenticatedPrincipalDemand(attribute)
+      or
+      not exists(Attribute override |
+        override = getAnApplicableAttribute(action, controller) and
+        override.getTarget() instanceof Method and
+        isClassicAuthorizationOverride(action, override)
+      )
+    )
   )
 }
 
@@ -281,12 +335,25 @@ private predicate preservesDefaultAuthorizePolicy(Constructor ctor) {
   preservesDefaultAuthorizePolicy(ctor.getInitializer().getTarget())
 }
 
+private predicate isAbsentAuthorizationValue(Expr expression) {
+  expression.stripImplicit() instanceof NullLiteral or
+  getStringConstant(expression).regexpMatch("(?U)\\s*")
+}
+
 private predicate usesDefaultAuthorizePolicy(Attribute attribute) {
-  not exists(attribute.getNamedArgument("Roles")) and
+  forall(Expr roles | roles = attribute.getNamedArgument("Roles") |
+    isAbsentAuthorizationValue(roles)
+  ) and
   (
-    isCoreAuthorizeType(attribute.getType()) and not exists(attribute.getConstructorArgument(0))
+    isCoreAuthorizeType(attribute.getType()) and
+    forall(Expr policy | policy = getAttributePolicyArgument(attribute) |
+      isAbsentAuthorizationValue(policy)
+    )
     or
     not isCoreAuthorizeType(attribute.getType()) and
+    forall(Expr policy | policy = attribute.getNamedArgument("Policy") |
+      isAbsentAuthorizationValue(policy)
+    ) and
     (
       not exists(attribute.getArgument(_)) and
       exists(Constructor ctor |
@@ -302,19 +369,22 @@ private predicate usesDefaultAuthorizePolicy(Attribute attribute) {
   )
 }
 
+private Expr getAttributePolicyArgument(Attribute attribute) {
+  result = attribute.getNamedArgument("Policy")
+  or
+  isCoreAuthorizeType(attribute.getType()) and
+  not exists(attribute.getNamedArgument("Policy")) and
+  result = attribute.getConstructorArgument(0)
+}
+
 private predicate coreAttributeRequiresAuthentication(Attribute attribute) {
-  exists(string policy |
-    policy = getStringConstant(attribute.getNamedArgument("Policy")) and
-    namedPolicyRequiresAuthentication(policy)
+  exists(Expr argument |
+    argument = getAttributePolicyArgument(attribute) and
+    not isAbsentAuthorizationValue(argument) and
+    namedPolicyRequiresAuthentication(getStringConstant(argument))
   )
   or
-  not exists(attribute.getNamedArgument("Policy")) and
-  (
-    isCoreAuthorizeType(attribute.getType()) and
-    namedPolicyRequiresAuthentication(getStringConstant(attribute.getConstructorArgument(0)))
-    or
-    usesDefaultAuthorizePolicy(attribute) and defaultPolicyRequiresAuthentication()
-  )
+  usesDefaultAuthorizePolicy(attribute) and defaultPolicyRequiresAuthentication()
 }
 
 private string getStringConstant(Expr expression) {
@@ -508,22 +578,73 @@ private predicate alwaysExecutes(Expr expression) {
   expression.getControlFlowNode().postDominates(expression.getEnclosingCallable().getEntryPoint())
 }
 
+private predicate isClassicWebApiConfigure(MethodCall register) {
+  register.getTarget().hasFullyQualifiedName("System.Web.Http", "GlobalConfiguration", "Configure")
+}
+
+private Callable getClassicWebApiCallback(MethodCall register) {
+  isClassicWebApiConfigure(register) and
+  (
+    result = register.getArgument(0).stripImplicit().(AnonymousFunctionExpr)
+    or
+    result = register.getArgument(0).(DelegateCreation).getArgument().(MethodAccess).getTarget()
+  )
+}
+
+private predicate hasStartupCaller(Callable callable) {
+  exists(Method method | method = callable |
+    method.isPublic() and method.hasName(["Configure", "ConfigureServices"])
+    or
+    method.hasName("Application_Start")
+    or
+    method.isStatic() and method.hasName(["Main", "<Main>$"])
+  )
+  or
+  hasRegistrationInCallChain(callable) and
+  (
+    exists(Call call |
+      call.getTarget() = callable and hasStartupCaller(call.getEnclosingCallable())
+    )
+    or
+    exists(MethodCall register |
+      callable = getClassicWebApiCallback(register) and
+      hasStartupCaller(register.getEnclosingCallable())
+    )
+  )
+}
+
 private predicate mayRunConditionally(Callable callable) {
   exists(Call call |
     call.getTarget() = callable and
     hasRegistrationInCallChain(callable)
   |
-    not alwaysExecutes(call) or mayRunConditionally(call.getEnclosingCallable())
+    hasStartupCaller(call.getEnclosingCallable()) and
+    (not alwaysExecutes(call) or mayRunConditionally(call.getEnclosingCallable()))
+  )
+  or
+  exists(MethodCall register | callable = getClassicWebApiCallback(register) |
+    hasStartupCaller(register.getEnclosingCallable()) and
+    (not alwaysExecutes(register) or mayRunConditionally(register.getEnclosingCallable()))
   )
 }
 
 private predicate hasRegistrationInCallChain(Callable callable) {
   exists(MethodCall call |
     call.getEnclosingCallable() = callable and
-    call.getTarget()
-        .getParameter(0)
-        .getType()
-        .hasFullyQualifiedName("Microsoft.Extensions.DependencyInjection", "IServiceCollection")
+    (
+      call.getTarget()
+          .getParameter(0)
+          .getType()
+          .hasFullyQualifiedName("Microsoft.Extensions.DependencyInjection", "IServiceCollection")
+      or
+      call.getTarget()
+          .getDeclaringType()
+          .hasFullyQualifiedName(["System.Web.Mvc", "System.Web.Http.Filters"],
+            ["GlobalFilterCollection", "HttpFilterCollection"]) and
+      call.getTarget().getUndecoratedName() = ["Add", "Insert"]
+      or
+      isClassicWebApiConfigure(call)
+    )
   )
   or
   exists(Call call |
@@ -532,7 +653,9 @@ private predicate hasRegistrationInCallChain(Callable callable) {
 }
 
 private predicate alwaysRegisters(MethodCall registration) {
-  alwaysExecutes(registration) and not mayRunConditionally(registration.getEnclosingCallable())
+  alwaysExecutes(registration) and
+  hasStartupCaller(registration.getEnclosingCallable()) and
+  not mayRunConditionally(registration.getEnclosingCallable())
 }
 
 private predicate isFilterCollectionFor(Type t, ActionMethod action) {
@@ -550,10 +673,15 @@ private predicate isFilterCollectionFor(Type t, ActionMethod action) {
 
 private MethodCall getMvcOptionsRegistration(Expr options) {
   exists(AnonymousFunctionExpr configure, Parameter parameter |
-    result
-        .getTarget()
-        .hasFullyQualifiedName("Microsoft.Extensions.DependencyInjection",
-          "MvcServiceCollectionExtensions", ["AddControllers", "AddControllersWithViews", "AddMvc"]) and
+    (
+      result
+          .getTarget()
+          .hasFullyQualifiedName("Microsoft.Extensions.DependencyInjection",
+            "MvcServiceCollectionExtensions",
+            ["AddControllers", "AddControllersWithViews", "AddMvc"])
+      or
+      isUnnamedOptionsRegistration(result)
+    ) and
     configure = result.getAnArgument().stripImplicit() and
     parameter = configure.getParameter(0) and
     parameter.getType().hasFullyQualifiedName("Microsoft.AspNetCore.Mvc", "MvcOptions") and
@@ -591,22 +719,8 @@ private predicate isClassicWebApiConfiguration(Expr configuration) {
   )
   or
   exists(MethodCall register, Parameter parameter |
-    register
-        .getTarget()
-        .hasFullyQualifiedName("System.Web.Http", "GlobalConfiguration", "Configure") and
-    alwaysExecutes(register) and
-    (
-      parameter = register.getArgument(0).stripImplicit().(AnonymousFunctionExpr).getParameter(0)
-      or
-      parameter =
-        register
-            .getArgument(0)
-            .(DelegateCreation)
-            .getArgument()
-            .(MethodAccess)
-            .getTarget()
-            .getParameter(0)
-    ) and
+    alwaysRegisters(register) and
+    parameter = getClassicWebApiCallback(register).getParameter(0) and
     DataFlow::localFlow(DataFlow::parameterNode(parameter), DataFlow::exprNode(configuration))
   )
 }
@@ -701,10 +815,28 @@ private ValueOrRefType getAddedFilterType(MethodCall add) {
     ]
 }
 
+private predicate definitelyRemovesFilter(MethodCall add, ObjectCreation filter) {
+  exists(MethodCall remove, Parameter options |
+    remove.getTarget().hasName("Remove") and
+    filter = getSingleLocalValue(remove.getArgument(0)) and
+    filter = getSingleLocalValue(add.getAnArgument()) and
+    isAlwaysFollowedBy(add, remove) and
+    getSingleLocalValue(add.getQualifier()) = getCoreFilterCollection(add) and
+    getSingleLocalValue(remove.getQualifier()) = getCoreFilterCollection(remove) and
+    options =
+      getSingleLocalValue(getCoreFilterCollection(add).getQualifier()).(ParameterRead).getTarget() and
+    options =
+      getSingleLocalValue(getCoreFilterCollection(remove).getQualifier())
+          .(ParameterRead)
+          .getTarget()
+  )
+}
+
 private predicate mayRegisterAnonymousCoreFilter(ActionMethod action) {
   exists(MethodCall add, ValueOrRefType type |
     isCoreAction(action) and
-    isGlobalFilterReceiver(add) and
+    hasStartupCaller(getMvcOptionsRegistration(getCoreFilterCollection(add).getQualifier())
+          .getEnclosingCallable()) and
     isFilterCollectionFor(add.getQualifier().getType(), action) and
     add.getTarget().getUndecoratedName() = ["Add", "Insert"] and
     (
@@ -717,7 +849,21 @@ private predicate mayRegisterAnonymousCoreFilter(ActionMethod action) {
       )
     ) and
     type.getABaseType*()
-        .hasFullyQualifiedName("Microsoft.AspNetCore.Mvc.Authorization", "IAllowAnonymousFilter")
+        .hasFullyQualifiedName("Microsoft.AspNetCore.Mvc.Authorization", "IAllowAnonymousFilter") and
+    not exists(ObjectCreation filter |
+      filter.getObjectType() = type and definitelyRemovesFilter(add, filter)
+    )
+  )
+}
+
+private predicate hasLegacyCoreAnonymousFilter(ActionMethod action) {
+  mayRegisterAnonymousCoreFilter(action) and
+  exists(MethodCall useMvc |
+    useMvc
+        .getTarget()
+        .hasFullyQualifiedName("Microsoft.AspNetCore.Builder", "MvcApplicationBuilderExtensions",
+          ["UseMvc", "UseMvcWithDefaultRoute"]) and
+    hasStartupCaller(useMvc.getEnclosingCallable())
   )
 }
 
@@ -726,7 +872,7 @@ private predicate registersAuthorizationFilter(ActionMethod action, MethodCall a
   isFilterCollectionFor(add.getQualifier().getType(), action) and
   isGlobalFilterReceiver(add) and
   (
-    not isCoreAction(action)
+    not isCoreAction(action) and alwaysRegisters(add)
     or
     getCoreFilterCollection(add) = getSingleLocalValue(add.getQualifier()) and
     alwaysRegisters(getMvcOptionsRegistration(getCoreFilterCollection(add).getQualifier()))
@@ -831,8 +977,26 @@ private class ControllerMappingCall extends MethodCall {
 }
 
 /** Holds if a Core MVC endpoint can receive anonymous metadata from a controller mapping. */
-predicate hasAnonymousControllerMapping(ActionMethod action) {
-  isCoreAction(action) and exists(ControllerMappingCall m | m.mayAllowAnonymous())
+predicate hasAnonymousControllerMapping(ActionMethod action, Class controller) {
+  isCoreAction(action) and
+  exists(ControllerMappingCall mapping |
+    mapping.mayAllowAnonymous() and
+    not exists(string mappedArea, Parameter areaName |
+      mapping.getTarget().hasName("MapAreaControllerRoute") and
+      areaName = mapping.getTarget().getAParameter() and
+      areaName.hasName("areaName") and
+      mappedArea = getStringConstant(mapping.getArgumentForParameter(areaName)).toLowerCase() and
+      forex(Attribute area |
+        area = getAnApplicableAttribute(action, controller) and
+        area.getType().hasFullyQualifiedName("Microsoft.AspNetCore.Mvc", "AreaAttribute")
+      |
+        exists(string actionArea |
+          actionArea = getStringConstant(area.getConstructorArgument(0)).toLowerCase() and
+          actionArea != mappedArea
+        )
+      )
+    )
+  )
 }
 
 private predicate isPolicyBuilderCall(MethodCall call, string methodName) {
@@ -950,7 +1114,10 @@ private predicate getPolicyAssignment(string name, Expr site, Expr value) {
   )
 }
 
+// Keep the control-flow relation specialized to each caller's candidate expressions.
+pragma[inline]
 private predicate isAlwaysFollowedBy(Expr before, Expr after) {
+  before.getEnclosingCallable() = after.getEnclosingCallable() and
   forex(ControlFlowNode node | node = before.getControlFlowNode() |
     after.getControlFlowNode().strictlyPostDominates(node)
   )
@@ -981,7 +1148,6 @@ private predicate getEffectivePolicyAssignment(string name, Expr site, Expr valu
   exists(getPolicyRegistration(site, false)) and
   not exists(Expr later |
     getPolicyAssignment(name, later, _) and
-    site.getEnclosingCallable() = later.getEnclosingCallable() and
     sharePolicyReceiver(site, later) and
     isAlwaysFollowedBy(site, later)
   )
@@ -1027,7 +1193,6 @@ private predicate getNamedPolicy(string name, Expr policy) {
     policy = registration.getArgument(1) and
     not exists(MethodCall later |
       registersNamedPolicy(later, name) and
-      registration.getEnclosingCallable() = later.getEnclosingCallable() and
       sharePolicyReceiver(registration, later) and
       isAlwaysFollowedBy(registration, later)
     )
@@ -1058,19 +1223,24 @@ private predicate authorizationBuilderFlowsFrom(MethodCall register, Expr receiv
   )
 }
 
+private predicate isUnnamedOptionsRegistration(MethodCall registration) {
+  registration
+      .getTarget()
+      .getDeclaringType()
+      .hasFullyQualifiedName("Microsoft.Extensions.DependencyInjection",
+        "OptionsServiceCollectionExtensions") and
+  registration.getTarget().getUndecoratedName() = ["Configure", "PostConfigure"] and
+  registration.getTarget().getNumberOfParameters() = 2
+}
+
 private MethodCall getAuthorizationOptionsRegistration(Expr receiver, boolean definite) {
   exists(AnonymousFunctionExpr configure, ParameterRead options |
     (
       isAuthorizationServiceCall(result, "AddAuthorization")
       or
-      result
-          .getTarget()
-          .getDeclaringType()
-          .hasFullyQualifiedName("Microsoft.Extensions.DependencyInjection",
-            "OptionsServiceCollectionExtensions") and
-      result.getTarget().getUndecoratedName() = ["Configure", "PostConfigure"] and
-      result.getTarget().getNumberOfParameters() = 2
+      isUnnamedOptionsRegistration(result)
     ) and
+    hasStartupCaller(result.getEnclosingCallable()) and
     not registersOnDetachedServices(result) and
     configure = result.getAnArgument().stripImplicit() and
     options.getTarget() = configure.getParameter(0) and
@@ -1085,6 +1255,7 @@ private MethodCall getPolicyRegistration(Expr site, boolean definite) {
   result = getAuthorizationOptionsRegistration(getPolicyReceiver(site), definite)
   or
   isAuthorizationServiceCall(result, "AddAuthorizationBuilder") and
+  hasStartupCaller(result.getEnclosingCallable()) and
   not registersOnDetachedServices(result) and
   authorizationBuilderFlowsFrom(result, site.(MethodCall).getQualifier(), definite)
 }
@@ -1154,8 +1325,9 @@ predicate hasFallbackAuthorizationPolicy(ActionMethod action, Class controller) 
  * This assumes that a database holds a single application. A mapping only counts when no other
  * controller endpoint mapping of the database lacks `RequireAuthorization()`.
  */
-predicate hasGlobalAuthorizationPolicy(ActionMethod action) {
-  hasGlobalAuthorizationFilter(action)
+predicate hasGlobalAuthorizationPolicy(ActionMethod action, Class controller) {
+  hasGlobalAuthorizationFilter(action) and
+  not isClassicAuthorizationOverride(action, getAnApplicableAttribute(action, controller))
   or
   isCoreAction(action) and
   (

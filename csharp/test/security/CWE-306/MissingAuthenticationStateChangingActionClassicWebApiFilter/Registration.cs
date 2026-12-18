@@ -1,4 +1,3 @@
-using System;
 using System.Web.Http;
 
 public class Setup
@@ -17,25 +16,4 @@ public class ItemsController : ApiController
 
     [AllowAnonymous]
     public object PostPreview(int id) => new object(); // $ Alert[cs/web/missing-authentication-state-changing-action]
-}
-
-namespace System.Web.Http
-{
-    public static class GlobalConfiguration
-    {
-        public static void Configure(Action<HttpConfiguration> configuration) { }
-    }
-
-    public class HttpConfiguration
-    {
-        public Filters.HttpFilterCollection Filters => null;
-    }
-}
-
-namespace System.Web.Http.Filters
-{
-    public class HttpFilterCollection
-    {
-        public void Add(AuthorizeAttribute filter) { }
-    }
 }

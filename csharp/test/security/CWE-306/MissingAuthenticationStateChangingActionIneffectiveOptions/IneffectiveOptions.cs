@@ -66,6 +66,11 @@ public class Setup
         services.AddAuthorization(o =>
             o.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
     }
+
+    private static void UnusedProtection(IServiceCollection services)
+    {
+        services.AddControllers(o => o.Filters.Add<AuthorizeFilter>());
+    }
 }
 
 public class ItemsController : Controller
