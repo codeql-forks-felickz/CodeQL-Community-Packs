@@ -1,0 +1,1 @@
+| Registration.cs:18:19:18:29 | PostPreview | This state-changing action is marked [AllowAnonymous], which overrides the authorization that otherwise applies to it. |

@@ -1,0 +1,1 @@
+| Routes.cs:29:30:29:39 | DeleteItem | This state-changing action can be invoked without authentication. |

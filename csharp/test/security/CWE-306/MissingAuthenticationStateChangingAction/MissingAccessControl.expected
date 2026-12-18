@@ -1,0 +1,17 @@
+| BlogEntriesController.cs:47:42:47:45 | Edit | This action is missing an authorization check. |
+| BlogEntriesController.cs:68:42:68:56 | DeleteConfirmed | This action is missing an authorization check. |
+| CommentsController.cs:45:30:45:33 | Edit | This action is missing an authorization check. |
+| CommentsController.cs:58:30:58:44 | DeleteConfirmed | This action is missing an authorization check. |
+| NameExemptions.cs:17:30:17:42 | ResetDatabase | This action is missing an authorization check. |
+| NameExemptions.cs:25:30:25:41 | ConfirmOrder | This action is missing an authorization check. |
+| NameExemptions.cs:33:30:33:44 | DeleteUserToken | This action is missing an authorization check. |
+| NameExemptions.cs:41:30:41:42 | ResetPassword | This action is missing an authorization check. |
+| NameExemptions.cs:49:30:49:41 | ConfirmEmail | This action is missing an authorization check. |
+| NameExemptions.cs:57:30:57:34 | Token | This action is missing an authorization check. |
+| ReadOnlyForms.cs:21:30:21:34 | Index | This action is missing an authorization check. |
+| ReadOnlyForms.cs:27:30:27:33 | Edit | This action is missing an authorization check. |
+| ReadOnlyForms.cs:37:30:37:37 | EditCard | This action is missing an authorization check. |
+| ReadOnlyForms.cs:47:30:47:35 | Delete | This action is missing an authorization check. |
+| ReadOnlyForms.cs:53:30:53:45 | DeleteAndDisplay | This action is missing an authorization check. |
+| UsersController.cs:39:30:39:33 | Edit | This action is missing an authorization check. |
+| UsersController.cs:50:30:50:44 | DeleteConfirmed | This action is missing an authorization check. |
