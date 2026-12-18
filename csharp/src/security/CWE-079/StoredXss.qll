@@ -49,23 +49,23 @@ private predicate isConstantInMemoryEntityRead(DataFlow::Node source) {
         declaration = local.getVariableDeclExpr() and
         declaration.getInitializer() = creation and
         forall(LocalVariableAccess access | access.getTarget() = local |
-          access = declaration.getAccess() or
+          access = declaration.getAccess()
+          or
           exists(PropertyAccess propertyAccess |
             propertyAccess = access.getParent() and
             propertyAccess.getQualifier() = access and
             propertyAccess.getProperty().isAutoImplemented()
           )
         ) and
-        forall(Assignment assignment |
-          assignment.getLeftOperand().(PropertyAccess).getTarget() = property and
-          assignment
-              .getLeftOperand()
-              .(PropertyAccess)
-              .getQualifier()
-              .(LocalVariableAccess)
-              .getTarget() = local
+        forall(PropertyWrite write |
+          write.getProperty() = property and
+          write.getQualifier().(LocalVariableAccess).getTarget() = local
         |
-          assignment.getRightOperand().hasValue() and not assignment instanceof AssignOperation
+          exists(Expr value |
+            value = write.(PropertyCall).getArgument(0) and
+            value.hasValue() and
+            not value instanceof AssignOperation
+          )
         )
       )
     ) and
@@ -93,15 +93,10 @@ private predicate isConstantInMemoryEntityRead(DataFlow::Node source) {
  */
 private class LiteralTextSink extends XssSinks::Sink {
   LiteralTextSink() {
-    exists(Property textProperty, PropertyAccess textAccess, Assignment textAssignment |
-      textProperty.getDeclaringType().getNamespace().getFullName() = "System.Web.UI.WebControls" and
-      textProperty.getDeclaringType().getName() = "Literal" and
-      textProperty.hasName("Text") and
-      this.getExpr() = textProperty.getSetter().getParameter(0).getAnAssignedArgument() and
-      textAssignment.getLeftOperand() = textAccess and
-      textAccess.getProperty() = textProperty and
-      textAssignment.getRightOperand() = this.getExpr() and
-      not hasDefinitelyEncodedMode(textAccess, textAssignment.getEnclosingCallable())
+    exists(PropertyWrite textWrite |
+      textWrite.getProperty().hasFullyQualifiedName("System.Web.UI.WebControls", "Literal", "Text") and
+      this.getExpr() = textWrite.(PropertyCall).getArgument(0) and
+      not hasDefinitelyEncodedMode(textWrite, textWrite.getEnclosingCallable())
     )
   }
 }
@@ -222,7 +217,7 @@ private predicate isFilledDataSetRows(
 private predicate hasDefinitelyEncodedMode(PropertyAccess textAccess, Callable callable) {
   exists(
     LocalVariable literal, LocalVariableDeclExpr declaration, ObjectCreation creation,
-    PropertyAccess modeAccess, Assignment modeAssignment
+    PropertyWrite modeAccess, AssignExpr modeAssignment
   |
     literal = textAccess.getQualifier().(LocalVariableAccess).getTarget() and
     literal.getCallable() = callable and
@@ -264,7 +259,7 @@ private predicate hasDefinitelyEncodedMode(PropertyAccess textAccess, Callable c
  * set on every path. Attaching the control exposes it to other code.
  */
 private predicate isRenderAfterEncoding(
-  LocalVariableAccess access, Assignment modeAssignment, PropertyAccess textAccess
+  LocalVariableAccess access, AssignExpr modeAssignment, PropertyAccess textAccess
 ) {
   exists(MethodCall render |
     render.getQualifier() = access and

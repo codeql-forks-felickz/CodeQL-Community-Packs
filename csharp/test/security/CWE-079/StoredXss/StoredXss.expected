@@ -6,6 +6,7 @@ edges
 | CorpusVariants.cs:150:13:150:14 | [post] access to local variable sb : StringBuilder | CorpusVariants.cs:153:33:153:34 | access to local variable sb : StringBuilder | provenance |  |
 | CorpusVariants.cs:150:71:150:86 | access to property Author : String | CorpusVariants.cs:150:13:150:14 | [post] access to local variable sb : StringBuilder | provenance | MaD:2022 |
 | CorpusVariants.cs:153:33:153:34 | access to local variable sb : StringBuilder | CorpusVariants.cs:153:33:153:45 | call to method ToString | provenance | MaD:2074 |
+| LiteralAssignments.cs:18:29:18:40 | access to property Body : String | LiteralAssignments.cs:18:13:18:40 | ... += ... | provenance |  |
 | Test.cs:30:42:30:86 | $"..." : String | Test.cs:118:35:118:57 | call to method ToSummaryHtml | provenance |  |
 | Test.cs:30:68:30:78 | access to property ProductName : String | Test.cs:30:42:30:86 | $"..." : String | provenance |  |
 | Test.cs:32:41:32:98 | ... + ... : String | Test.cs:119:39:119:60 | call to method ToDetailHtml | provenance |  |
@@ -232,6 +233,11 @@ nodes
 | EntityInitialization.cs:55:22:55:33 | access to property Body | semmle.label | access to property Body |
 | EntityInitialization.cs:56:22:56:72 | access to property Body | semmle.label | access to property Body |
 | EntityInitialization.cs:63:28:63:68 | access to property Body | semmle.label | access to property Body |
+| LiteralAssignments.cs:12:28:12:39 | access to property Body | semmle.label | access to property Body |
+| LiteralAssignments.cs:18:13:18:40 | ... += ... | semmle.label | ... += ... |
+| LiteralAssignments.cs:18:29:18:40 | access to property Body : String | semmle.label | access to property Body : String |
+| LiteralAssignments.cs:24:34:24:45 | access to property Body | semmle.label | access to property Body |
+| LiteralAssignments.cs:37:22:37:33 | access to property Body | semmle.label | access to property Body |
 | Test.cs:30:42:30:86 | $"..." : String | semmle.label | $"..." : String |
 | Test.cs:30:68:30:78 | access to property ProductName : String | semmle.label | access to property ProductName : String |
 | Test.cs:32:41:32:98 | ... + ... : String | semmle.label | ... + ... : String |
@@ -281,6 +287,10 @@ subpaths
 | EntityInitialization.cs:55:22:55:33 | access to property Body | EntityInitialization.cs:55:22:55:33 | access to property Body | EntityInitialization.cs:55:22:55:33 | access to property Body | This HTML or JavaScript write depends on a $@ that may contain stored user input. | EntityInitialization.cs:55:22:55:33 | access to property Body | stored value |
 | EntityInitialization.cs:56:22:56:72 | access to property Body | EntityInitialization.cs:56:22:56:72 | access to property Body | EntityInitialization.cs:56:22:56:72 | access to property Body | This HTML or JavaScript write depends on a $@ that may contain stored user input. | EntityInitialization.cs:56:22:56:72 | access to property Body | stored value |
 | EntityInitialization.cs:63:28:63:68 | access to property Body | EntityInitialization.cs:63:28:63:68 | access to property Body | EntityInitialization.cs:63:28:63:68 | access to property Body | This HTML or JavaScript write depends on a $@ that may contain stored user input. | EntityInitialization.cs:63:28:63:68 | access to property Body | stored value |
+| LiteralAssignments.cs:12:28:12:39 | access to property Body | LiteralAssignments.cs:12:28:12:39 | access to property Body | LiteralAssignments.cs:12:28:12:39 | access to property Body | This HTML or JavaScript write depends on a $@ that may contain stored user input. | LiteralAssignments.cs:12:28:12:39 | access to property Body | stored value |
+| LiteralAssignments.cs:18:13:18:40 | ... += ... | LiteralAssignments.cs:18:29:18:40 | access to property Body : String | LiteralAssignments.cs:18:13:18:40 | ... += ... | This HTML or JavaScript write depends on a $@ that may contain stored user input. | LiteralAssignments.cs:18:29:18:40 | access to property Body | stored value |
+| LiteralAssignments.cs:24:34:24:45 | access to property Body | LiteralAssignments.cs:24:34:24:45 | access to property Body | LiteralAssignments.cs:24:34:24:45 | access to property Body | This HTML or JavaScript write depends on a $@ that may contain stored user input. | LiteralAssignments.cs:24:34:24:45 | access to property Body | stored value |
+| LiteralAssignments.cs:37:22:37:33 | access to property Body | LiteralAssignments.cs:37:22:37:33 | access to property Body | LiteralAssignments.cs:37:22:37:33 | access to property Body | This HTML or JavaScript write depends on a $@ that may contain stored user input. | LiteralAssignments.cs:37:22:37:33 | access to property Body | stored value |
 | Test.cs:64:26:64:34 | access to property Body | Test.cs:64:26:64:34 | access to property Body | Test.cs:64:26:64:34 | access to property Body | This HTML or JavaScript write depends on a $@ that may contain stored user input. | Test.cs:64:26:64:34 | access to property Body | stored value |
 | Test.cs:90:22:90:32 | access to property Body | Test.cs:90:22:90:32 | access to property Body | Test.cs:90:22:90:32 | access to property Body | This HTML or JavaScript write depends on a $@ that may contain stored user input. | Test.cs:90:22:90:32 | access to property Body | stored value |
 | Test.cs:97:22:97:33 | access to property Body | Test.cs:96:13:96:24 | access to property Body : String | Test.cs:97:22:97:33 | access to property Body | This HTML or JavaScript write depends on a $@ that may contain stored user input. | Test.cs:96:13:96:24 | access to property Body | stored value |
