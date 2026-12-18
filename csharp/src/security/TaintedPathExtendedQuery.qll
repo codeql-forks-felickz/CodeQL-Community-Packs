@@ -1,9 +1,9 @@
 /**
  * Provides a taint-tracking configuration for reasoning about uncontrolled data in path
  * expressions. It reuses the sources, sinks and sanitizers of `cs/path-injection`, but does
- * not treat null checks, NUL-character checks or checks on a single character or the length
- * of a path as path validation, does not treat `char` values as sanitized, and recognizes
- * the currently modeled `StreamReader` and `System.Web.HttpResponse` path sinks.
+ * not treat null checks, character checks or length checks as validating a whole path.
+ * It tracks copies made character by character, and recognizes the currently modeled
+ * `StreamReader` and `System.Web.HttpResponse` path sinks.
  */
 
 import csharp
@@ -96,16 +96,32 @@ private predicate isWeakGuardFor(Guard g, Expr sub) {
   )
 }
 
-/**
- * A conditional involving the path that is not considered to be a weak check.
- */
+/** Holds when the checked character must equal a safe ASCII filename character. */
+private predicate isSafeCharacterEquality(Guard g, Expr sub, GuardValue v) {
+  (
+    g instanceof EQExpr and v.asBooleanValue() = true
+    or
+    g instanceof NEExpr and v.asBooleanValue() = false
+  ) and
+  exists(EqualityOperation comparison, CharLiteral allowed |
+    comparison = g and
+    comparison.getAnOperand().stripImplicit() = sub.stripImplicit() and
+    allowed = comparison.getAnOperand().stripImplicit() and
+    allowed.getValue().regexpMatch("[A-Za-z0-9_-]")
+  )
+}
+
+/** A conditional that validates a path or constrains a character to a safe value. */
 class StrongPathCheck extends DataFlow::ExprNode {
   StrongPathCheck() {
     exists(Guard g, Expr sub, GuardValue v |
       g = this.(GuardedDataFlowNode).getAGuard(sub, v) and
       exists(v.asBooleanValue()) and
-      not this.getType() instanceof CharType and
-      not isWeakGuardFor(g, sub)
+      (
+        not this.getType() instanceof CharType and not isWeakGuardFor(g, sub)
+        or
+        this.getType() instanceof CharType and isSafeCharacterEquality(g, sub, v)
+      )
     )
   }
 }
@@ -236,6 +252,15 @@ private module TaintedPathExtendedConfig implements DataFlow::ConfigSig {
   predicate isSink(DataFlow::Node sink) { sink instanceof Sink }
 
   predicate isBarrier(DataFlow::Node node) { node instanceof Sanitizer }
+
+  predicate isAdditionalFlowStep(DataFlow::Node pred, DataFlow::Node succ) {
+    exists(IndexerRead read |
+      read.getIndexer().getDeclaringType() instanceof StringType and
+      pred.asExpr() = read.getQualifier() and
+      succ.asExpr() = read and
+      not TaintTracking::localTaintStep(pred, succ)
+    )
+  }
 
   predicate observeDiffInformedIncrementalMode() { any() }
 }

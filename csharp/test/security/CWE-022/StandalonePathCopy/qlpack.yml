@@ -1,0 +1,5 @@
+name: githubsecuritylab/codeql-csharp-standalone-path-tests
+extractor: csharp
+tests: .
+dependencies:
+  githubsecuritylab/codeql-csharp-queries: "*"
