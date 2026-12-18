@@ -2,8 +2,8 @@
  * @name Uncontrolled data used in path expression (extended)
  * @description Accessing paths influenced by users can allow an attacker to access unexpected resources.
  *              Extends `cs/path-injection` so that null checks and checks on a single character or the
- *              length of a path are not treated as path validation, and so that `path-injection` sinks
- *              from models-as-data are included.
+ *              length of a path are not treated as path validation, and so that the currently modeled
+ *              `StreamReader` and `System.Web.HttpResponse` path sinks are included.
  * @kind path-problem
  * @problem.severity error
  * @security-severity 7.5
@@ -19,7 +19,7 @@
  */
 
 import csharp
-import TaintedPathExtendedQuery
+import security.TaintedPathExtendedQuery
 import TaintedPathExtended::PathGraph
 
 from TaintedPathExtended::PathNode source, TaintedPathExtended::PathNode sink

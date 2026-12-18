@@ -1,0 +1,5 @@
+| equal to digit on false branch | sanitized |
+| equal to dot | not sanitized |
+| equal to letter | sanitized |
+| not equal to letter | not sanitized |
+| possible separator | not sanitized |
