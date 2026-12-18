@@ -222,7 +222,7 @@ namespace Test
         public void RenderEncodedModeLiteralAddedToControls(Comment comment)
         {
             var literal = new Literal();
-            literal.Text = comment.Body; // GOOD: Encode mode is set before the control is attached.
+            literal.Text = comment.Body; // Attachment allows other code to change the mode. $ Alert[cs/web/stored-xss]
             literal.Mode = LiteralMode.Encode;
             Controls.Add(literal);
         }

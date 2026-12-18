@@ -33,8 +33,8 @@ module StoredXssConfig implements DataFlow::ConfigSig {
 /**
  * Holds when `source` reads a property of an entity that is created in the same
  * callable by an object creation, never escapes, and whose property is only ever
- * given compile-time constant values, including during initialization. Such a read cannot
- * return stored data.
+ * given compile-time constant values, including during initialization. Other
+ * accesses to the entity must not invoke custom accessors.
  */
 private predicate isConstantInMemoryEntityRead(DataFlow::Node source) {
   exists(PropertyRead read, Property property, Expr entity, ObjectCreation creation |
@@ -50,7 +50,11 @@ private predicate isConstantInMemoryEntityRead(DataFlow::Node source) {
         declaration.getInitializer() = creation and
         forall(LocalVariableAccess access | access.getTarget() = local |
           access = declaration.getAccess() or
-          access.getParent().(PropertyAccess).getQualifier() = access
+          exists(PropertyAccess propertyAccess |
+            propertyAccess = access.getParent() and
+            propertyAccess.getQualifier() = access and
+            propertyAccess.getProperty().isAutoImplemented()
+          )
         ) and
         forall(Assignment assignment |
           assignment.getLeftOperand().(PropertyAccess).getTarget() = property and
@@ -72,11 +76,14 @@ private predicate isConstantInMemoryEntityRead(DataFlow::Node source) {
     not exists(Expr initializer |
       initializer = property.getInitializer() and not initializer.hasValue()
     ) and
-    forall(MemberInitializer initializer |
-      initializer = creation.getInitializer().(ObjectInitializer).getAMemberInitializer() and
-      initializer.getInitializedMember() = property
-    |
-      initializer.getRightOperand().hasValue()
+    forall(Expr initializer | initializer = creation.getInitializer().getAChild() |
+      exists(MemberInitializer memberInitializer, Member member |
+        initializer = memberInitializer and
+        member = memberInitializer.getInitializedMember() and
+        (member instanceof Field or member.(Property).isAutoImplemented()) and
+        not memberInitializer.getRightOperand() instanceof ObjectOrCollectionInitializer and
+        (member != property or memberInitializer.getRightOperand().hasValue())
+      )
     )
   )
 }
@@ -209,7 +216,8 @@ private predicate isFilledDataSetRows(
 
 /**
  * Holds when this exact Text write is to a newly-created local Literal whose
- * only uses are this Text write and one unconditional assignment of Encode mode.
+ * only uses are this Text write, one unconditional assignment of Encode mode,
+ * and optional direct renders dominated by the Encode assignment.
  */
 private predicate hasDefinitelyEncodedMode(PropertyAccess textAccess, Callable callable) {
   exists(
@@ -246,37 +254,28 @@ private predicate hasDefinitelyEncodedMode(PropertyAccess textAccess, Callable c
       access = declaration.getAccess() or
       access = modeAccess.getQualifier() or
       access = textAccess.getQualifier() or
-      isRenderOrAttachAfter(access, modeAssignment, textAccess)
+      isRenderAfterEncoding(access, modeAssignment, textAccess)
     )
   )
 }
 
 /**
- * Holds when `access` renders the Literal (`Control.RenderControl`) or attaches it
- * to a parent (`ControlCollection.Add`), and neither the Mode assignment nor the
- * Text write can run after it.
+ * Holds when `access` directly renders the Literal after Encode mode has been
+ * set on every path. Attaching the control exposes it to other code.
  */
-private predicate isRenderOrAttachAfter(
+private predicate isRenderAfterEncoding(
   LocalVariableAccess access, Assignment modeAssignment, PropertyAccess textAccess
 ) {
-  (
-    exists(MethodCall render |
-      render.getQualifier() = access and
-      render.getTarget().hasName("RenderControl") and
-      render.getTarget().getDeclaringType().hasFullyQualifiedName("System.Web.UI", "Control")
+  exists(MethodCall render |
+    render.getQualifier() = access and
+    render.getTarget().hasName("RenderControl") and
+    render.getTarget().getDeclaringType().hasFullyQualifiedName("System.Web.UI", "Control") and
+    forex(ControlFlowNode renderNode | renderNode = render.getControlFlowNode() |
+      modeAssignment.getControlFlowNode().strictlyDominates(renderNode) and
+      textAccess.getControlFlowNode().getASuccessor+() = renderNode and
+      not renderNode.getASuccessor+() =
+        [modeAssignment.getControlFlowNode(), textAccess.getControlFlowNode()]
     )
-    or
-    exists(MethodCall add |
-      add.getArgument(0) = access and
-      add.getTarget().hasName("Add") and
-      add.getTarget().getDeclaringType().hasFullyQualifiedName("System.Web.UI", "ControlCollection")
-    )
-  ) and
-  forex(ControlFlowNode earlier |
-    earlier = modeAssignment.getControlFlowNode() or earlier = textAccess.getControlFlowNode()
-  |
-    earlier.getASuccessor+() = access.getControlFlowNode() and
-    not access.getControlFlowNode().getASuccessor+() = earlier
   )
 }
 
