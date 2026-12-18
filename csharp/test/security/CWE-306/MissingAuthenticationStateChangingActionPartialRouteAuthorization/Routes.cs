@@ -1,4 +1,4 @@
-// Only one of two controller endpoint mappings requires authorization.
+// Only one of two controller endpoint mappings, including an area mapping, requires authorization.
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Mvc;
@@ -11,7 +11,7 @@ namespace PartialRoute
         public void Configure(IEndpointRouteBuilder endpoints)
         {
             endpoints.MapControllerRoute("admin", "admin/{action}").RequireAuthorization();
-            endpoints.MapControllers();
+            endpoints.MapAreaControllerRoute("catalog", "Catalog", "catalog/{action}");
         }
     }
 

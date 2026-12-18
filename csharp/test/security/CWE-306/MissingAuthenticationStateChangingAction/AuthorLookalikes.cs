@@ -21,7 +21,7 @@ namespace Lookalikes
     // Derives from the framework authorization attribute: a real requirement.
     public class CustomAuthorizeAttribute : AuthorizeAttribute { }
 
-    // Application filter that implements an authorization filter interface: a real requirement.
+    // A no-op implementation of an authorization filter interface.
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
     public class SessionRequiredAttribute : Attribute, IAuthorizationFilter
     {
@@ -69,10 +69,10 @@ namespace Lookalikes
             return Ok(null);
         }
 
-        // GOOD: a custom authorization filter.
+        // BAD: this custom filter does not authenticate the caller.
         [SessionRequired]
         [HttpPost]
-        public IActionResult SaveFiltered(string notes)
+        public IActionResult SaveFiltered(string notes) // $ Alert[cs/web/missing-authentication-state-changing-action]
         {
             _store.Save(notes);
             return Ok(null);

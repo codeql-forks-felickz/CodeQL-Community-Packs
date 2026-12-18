@@ -185,59 +185,18 @@ private predicate isAllowAnonymousAttributeType(Class c) {
 private predicate isAuthorizationAttributeBase(Class c) {
   isAuthorizeAttributeType(c)
   or
-  c.hasFullyQualifiedName("System.Web.Http.Filters", "AuthorizationFilterAttribute")
-  or
   c.hasFullyQualifiedName("System.Security.Permissions", "PrincipalPermissionAttribute")
-}
-
-/** Holds if `t` is a framework filter interface that is used to implement authorization filters. */
-private predicate isAuthorizationFilterInterface(Interface t) {
-  t.hasFullyQualifiedName(["Microsoft.AspNetCore.Mvc.Filters", "System.Web.Mvc"],
-    ["IAuthorizationFilter", "IAsyncAuthorizationFilter"])
-  or
-  t.hasFullyQualifiedName("Microsoft.AspNetCore.Authorization", "IAuthorizeData")
-}
-
-/**
- * Holds if `c` is a framework filter that implements an authorization filter interface without
- * authenticating the caller, such as `[RequireHttps]` or `[ValidateAntiForgeryToken]`.
- */
-private predicate isNonAuthenticatingFilter(Class c) {
-  c.hasFullyQualifiedName(["Microsoft.AspNetCore.Mvc", "System.Web.Mvc"],
-    [
-      "RequireHttpsAttribute", "ValidateAntiForgeryTokenAttribute",
-      "AutoValidateAntiforgeryTokenAttribute"
-    ])
-}
-
-/** Holds if `c` is declared by the framework, as opposed to the analyzed application. */
-private predicate isFrameworkType(Class c) {
-  c.getNamespace().getFullName().regexpMatch("(System|Microsoft)(\\..*)?")
-}
-
-/**
- * Holds if `c` is an attribute declared by the application that implements an authorization
- * filter interface, and does not derive from a filter that is known not to authenticate callers.
- */
-private predicate isCustomAuthorizationFilter(Class c) {
-  not isFrameworkType(c) and
-  isAuthorizationFilterInterface(c.getABaseType*()) and
-  not isNonAuthenticatingFilter(c.getABaseType*())
 }
 
 /**
  * Holds if `a` is an attribute that may require authentication or authorization: an
- * `[Authorize]` attribute or a subclass of it, a Web API authorization filter, a
- * `[PrincipalPermission]` demand, or a custom authorization filter of the application.
- * Informational attributes and non-authenticating filters such as `[RequireHttps]` do not count.
+ * `[Authorize]` attribute or a subclass of it, or a `[PrincipalPermission]` demand.
+ * Implementing an authorization filter interface or inheriting a generic filter base is not
+ * evidence that a filter authenticates callers.
  */
 predicate isAuthorizationAttribute(Attribute a) {
   not isAllowAnonymousAttributeType(a.getType()) and
-  (
-    isAuthorizationAttributeBase(a.getType().getABaseType*())
-    or
-    isCustomAuthorizationFilter(a.getType())
-  )
+  isAuthorizationAttributeBase(a.getType().getABaseType*())
 }
 
 /** Holds if `a` is an `[AllowAnonymous]` attribute. */
@@ -357,7 +316,10 @@ private class ControllerMappingCall extends MethodCall {
     this.getTarget()
         .hasFullyQualifiedName("Microsoft.AspNetCore.Builder",
           "ControllerEndpointRouteBuilderExtensions",
-          ["MapControllers", "MapControllerRoute", "MapDefaultControllerRoute"])
+          [
+            "MapControllers", "MapControllerRoute", "MapDefaultControllerRoute",
+            "MapAreaControllerRoute"
+          ])
   }
 
   /** Holds if `RequireAuthorization()` is called on the result of this mapping. */

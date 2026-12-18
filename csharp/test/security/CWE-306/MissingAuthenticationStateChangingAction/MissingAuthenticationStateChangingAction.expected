@@ -7,6 +7,7 @@
 | AuthorLookalikes.cs:37:30:37:41 | UpdateAuthor | This state-changing action can be invoked without authentication. |
 | AuthorLookalikes.cs:47:30:47:38 | SaveNotes | This state-changing action can be invoked without authentication. |
 | AuthorLookalikes.cs:57:30:57:39 | SaveSecure | This state-changing action can be invoked without authentication. |
+| AuthorLookalikes.cs:75:30:75:41 | SaveFiltered | This state-changing action can be invoked without authentication. |
 | BlogEntriesController.cs:37:42:37:47 | Create | This state-changing action can be invoked without authentication. |
 | BlogEntriesController.cs:47:42:47:45 | Edit | This state-changing action can be invoked without authentication. |
 | BlogEntriesController.cs:68:42:68:56 | DeleteConfirmed | This state-changing action can be invoked without authentication. |
