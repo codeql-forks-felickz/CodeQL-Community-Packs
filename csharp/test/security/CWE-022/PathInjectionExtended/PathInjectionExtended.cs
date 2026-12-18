@@ -72,7 +72,7 @@ public class PathHandler
         // BAD: This modeled response API sends a file selected by path.
         context.Response.WriteFile(path);
 
-        // BAD: The path remains the first parameter despite named-argument ordering.
+        // GOOD: These lookalike methods do not override the framework API.
         var response = new PathResponse();
         response.WriteFile(readIntoBuffer: true, filename: path);
         response.TransmitFile(length: 1, filename: path, offset: 0);

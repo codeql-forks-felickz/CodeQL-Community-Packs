@@ -9,8 +9,6 @@ edges
 | PathInjectionExtended.cs:11:16:11:19 | access to local variable path : String | PathInjectionExtended.cs:61:77:61:80 | access to local variable path | provenance | Sink:MaD:62105 |
 | PathInjectionExtended.cs:11:16:11:19 | access to local variable path : String | PathInjectionExtended.cs:73:36:73:39 | access to local variable path | provenance | Sink:MaD:2256 |
 | PathInjectionExtended.cs:11:16:11:19 | access to local variable path : String | PathInjectionExtended.cs:73:36:73:39 | access to local variable path | provenance | Sink:MaD:62115 |
-| PathInjectionExtended.cs:11:16:11:19 | access to local variable path : String | PathInjectionExtended.cs:77:60:77:63 | access to local variable path | provenance |  |
-| PathInjectionExtended.cs:11:16:11:19 | access to local variable path : String | PathInjectionExtended.cs:78:52:78:55 | access to local variable path | provenance |  |
 | PathInjectionExtended.cs:11:23:11:49 | access to property QueryString : NameValueCollection | PathInjectionExtended.cs:11:16:11:19 | access to local variable path : String | provenance |  |
 | PathInjectionExtended.cs:11:23:11:49 | access to property QueryString : NameValueCollection | PathInjectionExtended.cs:11:23:11:57 | access to indexer : String | provenance | MaD:12744 |
 | PathInjectionExtended.cs:11:23:11:57 | access to indexer : String | PathInjectionExtended.cs:11:16:11:19 | access to local variable path : String | provenance |  |
@@ -45,8 +43,6 @@ nodes
 | PathInjectionExtended.cs:55:44:55:47 | access to local variable path : String | semmle.label | access to local variable path : String |
 | PathInjectionExtended.cs:61:77:61:80 | access to local variable path | semmle.label | access to local variable path |
 | PathInjectionExtended.cs:73:36:73:39 | access to local variable path | semmle.label | access to local variable path |
-| PathInjectionExtended.cs:77:60:77:63 | access to local variable path | semmle.label | access to local variable path |
-| PathInjectionExtended.cs:78:52:78:55 | access to local variable path | semmle.label | access to local variable path |
 | PathInjectionExtended.cs:90:30:90:33 | path : String | semmle.label | path : String |
 | PathInjectionExtended.cs:90:43:90:46 | access to parameter path | semmle.label | access to parameter path |
 subpaths
@@ -57,6 +53,4 @@ subpaths
 | PathInjectionExtended.cs:49:46:49:49 | access to local variable path | PathInjectionExtended.cs:11:23:11:49 | access to property QueryString : NameValueCollection | PathInjectionExtended.cs:49:46:49:49 | access to local variable path | This path depends on a $@. | PathInjectionExtended.cs:11:23:11:49 | access to property QueryString | user-provided value |
 | PathInjectionExtended.cs:61:77:61:80 | access to local variable path | PathInjectionExtended.cs:11:23:11:49 | access to property QueryString : NameValueCollection | PathInjectionExtended.cs:61:77:61:80 | access to local variable path | This path depends on a $@. | PathInjectionExtended.cs:11:23:11:49 | access to property QueryString | user-provided value |
 | PathInjectionExtended.cs:73:36:73:39 | access to local variable path | PathInjectionExtended.cs:11:23:11:49 | access to property QueryString : NameValueCollection | PathInjectionExtended.cs:73:36:73:39 | access to local variable path | This path depends on a $@. | PathInjectionExtended.cs:11:23:11:49 | access to property QueryString | user-provided value |
-| PathInjectionExtended.cs:77:60:77:63 | access to local variable path | PathInjectionExtended.cs:11:23:11:49 | access to property QueryString : NameValueCollection | PathInjectionExtended.cs:77:60:77:63 | access to local variable path | This path depends on a $@. | PathInjectionExtended.cs:11:23:11:49 | access to property QueryString | user-provided value |
-| PathInjectionExtended.cs:78:52:78:55 | access to local variable path | PathInjectionExtended.cs:11:23:11:49 | access to property QueryString : NameValueCollection | PathInjectionExtended.cs:78:52:78:55 | access to local variable path | This path depends on a $@. | PathInjectionExtended.cs:11:23:11:49 | access to property QueryString | user-provided value |
 | PathInjectionExtended.cs:90:43:90:46 | access to parameter path | PathInjectionExtended.cs:11:23:11:49 | access to property QueryString : NameValueCollection | PathInjectionExtended.cs:90:43:90:46 | access to parameter path | This path depends on a $@. | PathInjectionExtended.cs:11:23:11:49 | access to property QueryString | user-provided value |

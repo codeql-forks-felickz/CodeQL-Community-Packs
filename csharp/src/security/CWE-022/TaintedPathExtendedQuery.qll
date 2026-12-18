@@ -194,16 +194,13 @@ private class ModeledPathSink extends DataFlow::ExprNode {
       this.asExpr() = call.getArgumentForParameter(target.getParameter(0))
     )
     or
-    exists(MethodCall call, Method target |
+    exists(MethodCall call, Method target, Method frameworkMethod |
       target = call.getTarget() and
-      isModeledResponseFileMethod(target) and
-      (
-        target.getDeclaringType().hasFullyQualifiedName("System.Web", "HttpResponse") or
-        target
-            .getDeclaringType()
-            .getABaseType*()
-            .hasFullyQualifiedName("System.Web", "HttpResponseBase")
-      ) and
+      frameworkMethod = target.getOverridee*() and
+      isModeledResponseFileMethod(frameworkMethod) and
+      frameworkMethod
+          .getDeclaringType()
+          .hasFullyQualifiedName("System.Web", ["HttpResponse", "HttpResponseBase"]) and
       this.asExpr() = call.getArgumentForParameter(target.getParameter(0))
     )
   }
