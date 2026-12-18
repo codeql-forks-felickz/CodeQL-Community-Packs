@@ -1,0 +1,316 @@
+edges
+| CorpusVariants.cs:148:13:148:14 | [post] access to local variable sb : StringBuilder | CorpusVariants.cs:153:33:153:34 | access to local variable sb : StringBuilder | provenance |  |
+| CorpusVariants.cs:148:70:148:84 | access to property Title : String | CorpusVariants.cs:148:13:148:14 | [post] access to local variable sb : StringBuilder | provenance | MaD:2022 |
+| CorpusVariants.cs:149:13:149:14 | [post] access to local variable sb : StringBuilder | CorpusVariants.cs:153:33:153:34 | access to local variable sb : StringBuilder | provenance |  |
+| CorpusVariants.cs:149:73:149:90 | access to property Contents : String | CorpusVariants.cs:149:13:149:14 | [post] access to local variable sb : StringBuilder | provenance | MaD:2022 |
+| CorpusVariants.cs:150:13:150:14 | [post] access to local variable sb : StringBuilder | CorpusVariants.cs:153:33:153:34 | access to local variable sb : StringBuilder | provenance |  |
+| CorpusVariants.cs:150:71:150:86 | access to property Author : String | CorpusVariants.cs:150:13:150:14 | [post] access to local variable sb : StringBuilder | provenance | MaD:2022 |
+| CorpusVariants.cs:153:33:153:34 | access to local variable sb : StringBuilder | CorpusVariants.cs:153:33:153:45 | call to method ToString | provenance | MaD:2074 |
+| LiteralAssignments.cs:18:29:18:40 | access to property Body : String | LiteralAssignments.cs:18:13:18:40 | ... += ... | provenance |  |
+| Test.cs:30:42:30:86 | $"..." : String | Test.cs:118:35:118:57 | call to method ToSummaryHtml | provenance |  |
+| Test.cs:30:68:30:78 | access to property ProductName : String | Test.cs:30:42:30:86 | $"..." : String | provenance |  |
+| Test.cs:32:41:32:98 | ... + ... : String | Test.cs:119:39:119:60 | call to method ToDetailHtml | provenance |  |
+| Test.cs:32:50:32:60 | access to property ProductName : String | Test.cs:32:41:32:98 | ... + ... : String | provenance |  |
+| Test.cs:96:13:96:19 | [post] access to local variable comment : Comment [property Body] : String | Test.cs:97:22:97:28 | access to local variable comment : Comment [property Body] : String | provenance |  |
+| Test.cs:96:13:96:24 | access to property Body : String | Test.cs:96:13:96:34 | ... += ... : String | provenance |  |
+| Test.cs:96:13:96:34 | ... += ... : String | Test.cs:96:13:96:19 | [post] access to local variable comment : Comment [property Body] : String | provenance |  |
+| Test.cs:97:22:97:28 | access to local variable comment : Comment [property Body] : String | Test.cs:97:22:97:33 | access to property Body | provenance |  |
+| Test.cs:316:52:316:74 | call to method ExecuteReader : DbDataReader | Test.cs:407:35:407:56 | call to method GetCommentsReader : DbDataReader | provenance |  |
+| Test.cs:341:17:341:24 | access to local variable comments : String | Test.cs:342:17:342:24 | access to local variable comments : String | provenance |  |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:1214 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:2074 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:2977 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:3222 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:14050 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:14143 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:14148 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:18708 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:18853 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:18857 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:18873 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:18921 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:18929 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:21789 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:21842 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:21861 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:23833 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:24281 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:24792 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:25482 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:25492 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:25493 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:26053 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:26070 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:26172 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:26554 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:26791 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:27192 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:27261 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:27318 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:32700 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:32706 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:32797 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:32818 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:45146 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:45613 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:50712 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:51002 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:52437 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:52737 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:53011 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:53845 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:54024 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:56414 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:56421 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:56531 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:56817 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:56917 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:56926 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:56934 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:56941 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:56947 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:56952 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:56956 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:56959 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:57004 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:57137 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:57138 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:57139 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:57140 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:57141 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:57142 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:57143 |
+| Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:341:57:341:68 | call to method ToString : String | provenance | MaD:57144 |
+| Test.cs:341:57:341:68 | call to method ToString : String | Test.cs:341:17:341:24 | access to local variable comments : String | provenance |  |
+| Test.cs:342:17:342:24 | access to local variable comments : String | Test.cs:341:17:341:24 | access to local variable comments : String | provenance |  |
+| Test.cs:342:17:342:24 | access to local variable comments : String | Test.cs:344:32:344:39 | access to local variable comments | provenance |  |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:1214 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:2074 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:2977 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:3222 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:14050 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:14143 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:14148 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:18708 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:18853 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:18857 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:18873 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:18921 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:18929 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:21789 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:21842 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:21861 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:23833 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:24281 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:24792 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:25482 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:25492 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:25493 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:26053 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:26070 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:26172 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:26554 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:26791 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:27192 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:27261 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:27318 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:32700 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:32706 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:32797 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:32818 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:45146 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:45613 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:50712 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:51002 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:52437 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:52737 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:53011 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:53845 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:54024 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:56414 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:56421 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:56531 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:56817 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:56917 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:56926 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:56934 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:56941 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:56947 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:56952 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:56956 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:56959 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:57004 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:57137 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:57138 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:57139 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:57140 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:57141 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:57142 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:57143 |
+| Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:342:64:342:77 | call to method ToString : String | provenance | MaD:57144 |
+| Test.cs:342:64:342:77 | call to method ToString : String | Test.cs:342:17:342:24 | access to local variable comments : String | provenance |  |
+| Test.cs:407:26:407:31 | access to local variable reader : DbDataReader | Test.cs:411:37:411:42 | access to local variable reader : DbDataReader | provenance |  |
+| Test.cs:407:26:407:31 | access to local variable reader : DbDataReader | Test.cs:411:37:411:53 | access to indexer : Object | provenance |  |
+| Test.cs:407:35:407:56 | call to method GetCommentsReader : DbDataReader | Test.cs:407:26:407:31 | access to local variable reader : DbDataReader | provenance |  |
+| Test.cs:411:17:411:24 | access to local variable comments : String | Test.cs:413:38:413:45 | access to local variable comments | provenance |  |
+| Test.cs:411:37:411:42 | access to local variable reader : DbDataReader | Test.cs:411:37:411:53 | access to indexer : Object | provenance | MaD:1057 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:1214 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:2074 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:2977 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:3222 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:14050 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:14143 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:14148 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:18708 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:18853 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:18857 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:18873 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:18921 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:18929 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:21789 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:21842 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:21861 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:23833 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:24281 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:24792 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:25482 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:25492 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:25493 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:26053 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:26070 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:26172 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:26554 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:26791 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:27192 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:27261 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:27318 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:32700 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:32706 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:32797 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:32818 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:45146 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:45613 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:50712 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:51002 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:52437 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:52737 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:53011 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:53845 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:54024 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:56414 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:56421 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:56531 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:56817 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:56917 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:56926 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:56934 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:56941 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:56947 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:56952 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:56956 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:56959 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:57004 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:57137 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:57138 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:57139 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:57140 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:57141 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:57142 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:57143 |
+| Test.cs:411:37:411:53 | access to indexer : Object | Test.cs:411:37:411:53 | call to method ToString : String | provenance | MaD:57144 |
+| Test.cs:411:37:411:53 | call to method ToString : String | Test.cs:411:17:411:24 | access to local variable comments : String | provenance |  |
+nodes
+| CorpusVariants.cs:148:13:148:14 | [post] access to local variable sb : StringBuilder | semmle.label | [post] access to local variable sb : StringBuilder |
+| CorpusVariants.cs:148:70:148:84 | access to property Title : String | semmle.label | access to property Title : String |
+| CorpusVariants.cs:149:13:149:14 | [post] access to local variable sb : StringBuilder | semmle.label | [post] access to local variable sb : StringBuilder |
+| CorpusVariants.cs:149:73:149:90 | access to property Contents : String | semmle.label | access to property Contents : String |
+| CorpusVariants.cs:150:13:150:14 | [post] access to local variable sb : StringBuilder | semmle.label | [post] access to local variable sb : StringBuilder |
+| CorpusVariants.cs:150:71:150:86 | access to property Author : String | semmle.label | access to property Author : String |
+| CorpusVariants.cs:153:33:153:34 | access to local variable sb : StringBuilder | semmle.label | access to local variable sb : StringBuilder |
+| CorpusVariants.cs:153:33:153:45 | call to method ToString | semmle.label | call to method ToString |
+| EntityInitialization.cs:43:22:43:49 | access to property Body | semmle.label | access to property Body |
+| EntityInitialization.cs:60:22:60:50 | access to property Body | semmle.label | access to property Body |
+| EntityInitialization.cs:61:22:61:54 | access to property Body | semmle.label | access to property Body |
+| EntityInitialization.cs:68:22:68:33 | access to property Body | semmle.label | access to property Body |
+| EntityInitialization.cs:69:22:69:72 | access to property Body | semmle.label | access to property Body |
+| EntityInitialization.cs:76:28:76:68 | access to property Body | semmle.label | access to property Body |
+| LiteralAssignments.cs:12:28:12:39 | access to property Body | semmle.label | access to property Body |
+| LiteralAssignments.cs:18:13:18:40 | ... += ... | semmle.label | ... += ... |
+| LiteralAssignments.cs:18:29:18:40 | access to property Body : String | semmle.label | access to property Body : String |
+| LiteralAssignments.cs:24:34:24:45 | access to property Body | semmle.label | access to property Body |
+| LiteralAssignments.cs:37:22:37:33 | access to property Body | semmle.label | access to property Body |
+| Test.cs:30:42:30:86 | $"..." : String | semmle.label | $"..." : String |
+| Test.cs:30:68:30:78 | access to property ProductName : String | semmle.label | access to property ProductName : String |
+| Test.cs:32:41:32:98 | ... + ... : String | semmle.label | ... + ... : String |
+| Test.cs:32:50:32:60 | access to property ProductName : String | semmle.label | access to property ProductName : String |
+| Test.cs:64:26:64:34 | access to property Body | semmle.label | access to property Body |
+| Test.cs:90:22:90:32 | access to property Body | semmle.label | access to property Body |
+| Test.cs:96:13:96:19 | [post] access to local variable comment : Comment [property Body] : String | semmle.label | [post] access to local variable comment : Comment [property Body] : String |
+| Test.cs:96:13:96:24 | access to property Body : String | semmle.label | access to property Body : String |
+| Test.cs:96:13:96:34 | ... += ... : String | semmle.label | ... += ... : String |
+| Test.cs:97:22:97:28 | access to local variable comment : Comment [property Body] : String | semmle.label | access to local variable comment : Comment [property Body] : String |
+| Test.cs:97:22:97:33 | access to property Body | semmle.label | access to property Body |
+| Test.cs:118:35:118:57 | call to method ToSummaryHtml | semmle.label | call to method ToSummaryHtml |
+| Test.cs:119:39:119:60 | call to method ToDetailHtml | semmle.label | call to method ToDetailHtml |
+| Test.cs:131:37:131:48 | access to property Body | semmle.label | access to property Body |
+| Test.cs:138:28:138:39 | access to property Body | semmle.label | access to property Body |
+| Test.cs:162:28:162:39 | access to property Body | semmle.label | access to property Body |
+| Test.cs:170:28:170:39 | access to property Body | semmle.label | access to property Body |
+| Test.cs:178:28:178:39 | access to property Body | semmle.label | access to property Body |
+| Test.cs:189:28:189:39 | access to property Body | semmle.label | access to property Body |
+| Test.cs:198:28:198:39 | access to property Body | semmle.label | access to property Body |
+| Test.cs:206:28:206:39 | access to property Body | semmle.label | access to property Body |
+| Test.cs:225:28:225:39 | access to property Body | semmle.label | access to property Body |
+| Test.cs:233:28:233:39 | access to property Body | semmle.label | access to property Body |
+| Test.cs:242:28:242:39 | access to property Body | semmle.label | access to property Body |
+| Test.cs:316:52:316:74 | call to method ExecuteReader : DbDataReader | semmle.label | call to method ExecuteReader : DbDataReader |
+| Test.cs:341:17:341:24 | access to local variable comments : String | semmle.label | access to local variable comments : String |
+| Test.cs:341:57:341:68 | access to indexer : Object | semmle.label | access to indexer : Object |
+| Test.cs:341:57:341:68 | call to method ToString : String | semmle.label | call to method ToString : String |
+| Test.cs:342:17:342:24 | access to local variable comments : String | semmle.label | access to local variable comments : String |
+| Test.cs:342:64:342:77 | access to indexer : Object | semmle.label | access to indexer : Object |
+| Test.cs:342:64:342:77 | call to method ToString : String | semmle.label | call to method ToString : String |
+| Test.cs:344:32:344:39 | access to local variable comments | semmle.label | access to local variable comments |
+| Test.cs:407:26:407:31 | access to local variable reader : DbDataReader | semmle.label | access to local variable reader : DbDataReader |
+| Test.cs:407:35:407:56 | call to method GetCommentsReader : DbDataReader | semmle.label | call to method GetCommentsReader : DbDataReader |
+| Test.cs:411:17:411:24 | access to local variable comments : String | semmle.label | access to local variable comments : String |
+| Test.cs:411:37:411:42 | access to local variable reader : DbDataReader | semmle.label | access to local variable reader : DbDataReader |
+| Test.cs:411:37:411:53 | access to indexer : Object | semmle.label | access to indexer : Object |
+| Test.cs:411:37:411:53 | call to method ToString : String | semmle.label | call to method ToString : String |
+| Test.cs:413:38:413:45 | access to local variable comments | semmle.label | access to local variable comments |
+subpaths
+#select
+| CorpusVariants.cs:153:33:153:45 | call to method ToString | CorpusVariants.cs:148:70:148:84 | access to property Title : String | CorpusVariants.cs:153:33:153:45 | call to method ToString | This HTML or JavaScript write depends on a $@ that may contain stored user input. | CorpusVariants.cs:148:70:148:84 | access to property Title | stored value |
+| CorpusVariants.cs:153:33:153:45 | call to method ToString | CorpusVariants.cs:149:73:149:90 | access to property Contents : String | CorpusVariants.cs:153:33:153:45 | call to method ToString | This HTML or JavaScript write depends on a $@ that may contain stored user input. | CorpusVariants.cs:149:73:149:90 | access to property Contents | stored value |
+| CorpusVariants.cs:153:33:153:45 | call to method ToString | CorpusVariants.cs:150:71:150:86 | access to property Author : String | CorpusVariants.cs:153:33:153:45 | call to method ToString | This HTML or JavaScript write depends on a $@ that may contain stored user input. | CorpusVariants.cs:150:71:150:86 | access to property Author | stored value |
+| EntityInitialization.cs:43:22:43:49 | access to property Body | EntityInitialization.cs:43:22:43:49 | access to property Body | EntityInitialization.cs:43:22:43:49 | access to property Body | This HTML or JavaScript write depends on a $@ that may contain stored user input. | EntityInitialization.cs:43:22:43:49 | access to property Body | stored value |
+| EntityInitialization.cs:60:22:60:50 | access to property Body | EntityInitialization.cs:60:22:60:50 | access to property Body | EntityInitialization.cs:60:22:60:50 | access to property Body | This HTML or JavaScript write depends on a $@ that may contain stored user input. | EntityInitialization.cs:60:22:60:50 | access to property Body | stored value |
+| EntityInitialization.cs:61:22:61:54 | access to property Body | EntityInitialization.cs:61:22:61:54 | access to property Body | EntityInitialization.cs:61:22:61:54 | access to property Body | This HTML or JavaScript write depends on a $@ that may contain stored user input. | EntityInitialization.cs:61:22:61:54 | access to property Body | stored value |
+| EntityInitialization.cs:68:22:68:33 | access to property Body | EntityInitialization.cs:68:22:68:33 | access to property Body | EntityInitialization.cs:68:22:68:33 | access to property Body | This HTML or JavaScript write depends on a $@ that may contain stored user input. | EntityInitialization.cs:68:22:68:33 | access to property Body | stored value |
+| EntityInitialization.cs:69:22:69:72 | access to property Body | EntityInitialization.cs:69:22:69:72 | access to property Body | EntityInitialization.cs:69:22:69:72 | access to property Body | This HTML or JavaScript write depends on a $@ that may contain stored user input. | EntityInitialization.cs:69:22:69:72 | access to property Body | stored value |
+| EntityInitialization.cs:76:28:76:68 | access to property Body | EntityInitialization.cs:76:28:76:68 | access to property Body | EntityInitialization.cs:76:28:76:68 | access to property Body | This HTML or JavaScript write depends on a $@ that may contain stored user input. | EntityInitialization.cs:76:28:76:68 | access to property Body | stored value |
+| LiteralAssignments.cs:12:28:12:39 | access to property Body | LiteralAssignments.cs:12:28:12:39 | access to property Body | LiteralAssignments.cs:12:28:12:39 | access to property Body | This HTML or JavaScript write depends on a $@ that may contain stored user input. | LiteralAssignments.cs:12:28:12:39 | access to property Body | stored value |
+| LiteralAssignments.cs:18:13:18:40 | ... += ... | LiteralAssignments.cs:18:29:18:40 | access to property Body : String | LiteralAssignments.cs:18:13:18:40 | ... += ... | This HTML or JavaScript write depends on a $@ that may contain stored user input. | LiteralAssignments.cs:18:29:18:40 | access to property Body | stored value |
+| LiteralAssignments.cs:24:34:24:45 | access to property Body | LiteralAssignments.cs:24:34:24:45 | access to property Body | LiteralAssignments.cs:24:34:24:45 | access to property Body | This HTML or JavaScript write depends on a $@ that may contain stored user input. | LiteralAssignments.cs:24:34:24:45 | access to property Body | stored value |
+| LiteralAssignments.cs:37:22:37:33 | access to property Body | LiteralAssignments.cs:37:22:37:33 | access to property Body | LiteralAssignments.cs:37:22:37:33 | access to property Body | This HTML or JavaScript write depends on a $@ that may contain stored user input. | LiteralAssignments.cs:37:22:37:33 | access to property Body | stored value |
+| Test.cs:64:26:64:34 | access to property Body | Test.cs:64:26:64:34 | access to property Body | Test.cs:64:26:64:34 | access to property Body | This HTML or JavaScript write depends on a $@ that may contain stored user input. | Test.cs:64:26:64:34 | access to property Body | stored value |
+| Test.cs:90:22:90:32 | access to property Body | Test.cs:90:22:90:32 | access to property Body | Test.cs:90:22:90:32 | access to property Body | This HTML or JavaScript write depends on a $@ that may contain stored user input. | Test.cs:90:22:90:32 | access to property Body | stored value |
+| Test.cs:97:22:97:33 | access to property Body | Test.cs:96:13:96:24 | access to property Body : String | Test.cs:97:22:97:33 | access to property Body | This HTML or JavaScript write depends on a $@ that may contain stored user input. | Test.cs:96:13:96:24 | access to property Body | stored value |
+| Test.cs:97:22:97:33 | access to property Body | Test.cs:97:22:97:33 | access to property Body | Test.cs:97:22:97:33 | access to property Body | This HTML or JavaScript write depends on a $@ that may contain stored user input. | Test.cs:97:22:97:33 | access to property Body | stored value |
+| Test.cs:118:35:118:57 | call to method ToSummaryHtml | Test.cs:30:68:30:78 | access to property ProductName : String | Test.cs:118:35:118:57 | call to method ToSummaryHtml | This HTML or JavaScript write depends on a $@ that may contain stored user input. | Test.cs:30:68:30:78 | access to property ProductName | stored value |
+| Test.cs:119:39:119:60 | call to method ToDetailHtml | Test.cs:32:50:32:60 | access to property ProductName : String | Test.cs:119:39:119:60 | call to method ToDetailHtml | This HTML or JavaScript write depends on a $@ that may contain stored user input. | Test.cs:32:50:32:60 | access to property ProductName | stored value |
+| Test.cs:131:37:131:48 | access to property Body | Test.cs:131:37:131:48 | access to property Body | Test.cs:131:37:131:48 | access to property Body | This HTML or JavaScript write depends on a $@ that may contain stored user input. | Test.cs:131:37:131:48 | access to property Body | stored value |
+| Test.cs:138:28:138:39 | access to property Body | Test.cs:138:28:138:39 | access to property Body | Test.cs:138:28:138:39 | access to property Body | This HTML or JavaScript write depends on a $@ that may contain stored user input. | Test.cs:138:28:138:39 | access to property Body | stored value |
+| Test.cs:162:28:162:39 | access to property Body | Test.cs:162:28:162:39 | access to property Body | Test.cs:162:28:162:39 | access to property Body | This HTML or JavaScript write depends on a $@ that may contain stored user input. | Test.cs:162:28:162:39 | access to property Body | stored value |
+| Test.cs:170:28:170:39 | access to property Body | Test.cs:170:28:170:39 | access to property Body | Test.cs:170:28:170:39 | access to property Body | This HTML or JavaScript write depends on a $@ that may contain stored user input. | Test.cs:170:28:170:39 | access to property Body | stored value |
+| Test.cs:178:28:178:39 | access to property Body | Test.cs:178:28:178:39 | access to property Body | Test.cs:178:28:178:39 | access to property Body | This HTML or JavaScript write depends on a $@ that may contain stored user input. | Test.cs:178:28:178:39 | access to property Body | stored value |
+| Test.cs:189:28:189:39 | access to property Body | Test.cs:189:28:189:39 | access to property Body | Test.cs:189:28:189:39 | access to property Body | This HTML or JavaScript write depends on a $@ that may contain stored user input. | Test.cs:189:28:189:39 | access to property Body | stored value |
+| Test.cs:198:28:198:39 | access to property Body | Test.cs:198:28:198:39 | access to property Body | Test.cs:198:28:198:39 | access to property Body | This HTML or JavaScript write depends on a $@ that may contain stored user input. | Test.cs:198:28:198:39 | access to property Body | stored value |
+| Test.cs:206:28:206:39 | access to property Body | Test.cs:206:28:206:39 | access to property Body | Test.cs:206:28:206:39 | access to property Body | This HTML or JavaScript write depends on a $@ that may contain stored user input. | Test.cs:206:28:206:39 | access to property Body | stored value |
+| Test.cs:225:28:225:39 | access to property Body | Test.cs:225:28:225:39 | access to property Body | Test.cs:225:28:225:39 | access to property Body | This HTML or JavaScript write depends on a $@ that may contain stored user input. | Test.cs:225:28:225:39 | access to property Body | stored value |
+| Test.cs:233:28:233:39 | access to property Body | Test.cs:233:28:233:39 | access to property Body | Test.cs:233:28:233:39 | access to property Body | This HTML or JavaScript write depends on a $@ that may contain stored user input. | Test.cs:233:28:233:39 | access to property Body | stored value |
+| Test.cs:242:28:242:39 | access to property Body | Test.cs:242:28:242:39 | access to property Body | Test.cs:242:28:242:39 | access to property Body | This HTML or JavaScript write depends on a $@ that may contain stored user input. | Test.cs:242:28:242:39 | access to property Body | stored value |
+| Test.cs:344:32:344:39 | access to local variable comments | Test.cs:341:57:341:68 | access to indexer : Object | Test.cs:344:32:344:39 | access to local variable comments | This HTML or JavaScript write depends on a $@ that may contain stored user input. | Test.cs:341:57:341:68 | access to indexer | stored value |
+| Test.cs:344:32:344:39 | access to local variable comments | Test.cs:342:64:342:77 | access to indexer : Object | Test.cs:344:32:344:39 | access to local variable comments | This HTML or JavaScript write depends on a $@ that may contain stored user input. | Test.cs:342:64:342:77 | access to indexer | stored value |
+| Test.cs:413:38:413:45 | access to local variable comments | Test.cs:316:52:316:74 | call to method ExecuteReader : DbDataReader | Test.cs:413:38:413:45 | access to local variable comments | This HTML or JavaScript write depends on a $@ that may contain stored user input. | Test.cs:316:52:316:74 | call to method ExecuteReader | stored value |
+| Test.cs:413:38:413:45 | access to local variable comments | Test.cs:407:35:407:56 | call to method GetCommentsReader : DbDataReader | Test.cs:413:38:413:45 | access to local variable comments | This HTML or JavaScript write depends on a $@ that may contain stored user input. | Test.cs:407:35:407:56 | call to method GetCommentsReader | stored value |
