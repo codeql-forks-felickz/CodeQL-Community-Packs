@@ -19,7 +19,7 @@
  */
 
 import csharp
-import TaintedPathExtendedQuery
+import security.TaintedPathExtendedQuery
 import TaintedPathExtended::PathGraph
 
 from TaintedPathExtended::PathNode source, TaintedPathExtended::PathNode sink
